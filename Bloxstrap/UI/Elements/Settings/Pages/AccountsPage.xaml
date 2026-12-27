@@ -5,10 +5,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      mc:Ignorable="d"
-      d:DesignHeight="600" d:DesignWidth="800"
-      Title="AccountsPage"
-      Scrollable="False">
+      mc:Ignorable="d" d:DesignHeight="600" d:DesignWidth="800" Title="AccountsPage" Scrollable="False">
 
     <Grid Margin="0,0,14,14">
         <Grid.RowDefinitions>
@@ -22,21 +19,13 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="{x:Static resources:Strings.Nav_Accounts}" FontSize="20" FontWeight="Medium" />
-            <TextBlock Margin="0,4,0,12"
-                       TextWrapping="Wrap"
-                       FontSize="14"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                       Text="{x:Static resources:Strings.Accounts_Help}" />
+            <TextBlock Margin="0,4,0,12" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Strings.Accounts_Help}" />
         </StackPanel>
 
-        <ui:InfoBar Grid.Row="1" Margin="0,0,0,10" IsOpen="True" IsClosable="False" Severity="Warning"
-                    Title="{x:Static resources:Strings.Accounts_NoticeTitle}"
-                    Message="{x:Static resources:Strings.Accounts_NoticeMessage}" />
+        <ui:InfoBar Grid.Row="1" Margin="0,0,0,10" IsOpen="True" IsClosable="False" Severity="Warning" Title="{x:Static resources:Strings.Accounts_NoticeTitle}" Message="{x:Static resources:Strings.Accounts_NoticeMessage}" />
 
-        <!-- 当前登录的账号。列表里只放存过的号，这里单独显示现在用的是谁 -->
-        <Border Grid.Row="2" Margin="0,0,0,10" Padding="12" CornerRadius="6"
-                Background="{DynamicResource ControlFillColorDefaultBrush}"
-                BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        
+        <Border Grid.Row="2" Margin="0,0,0,10" Padding="12" CornerRadius="6" Background="{DynamicResource ControlFillColorDefaultBrush}" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -46,11 +35,9 @@
 
                 <Grid Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center">
                     <Border CornerRadius="22" Background="{DynamicResource ControlFillColorSecondaryBrush}">
-                        <TextBlock x:Name="CurrentInitial" Text="?" FontSize="17" FontWeight="SemiBold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="CurrentInitial" Text="?" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </Border>
-                    <!-- 头像默认透明，图片下完由代码淡入，别让首字母被硬切掉 -->
+                    
                     <Ellipse x:Name="CurrentAvatar" Opacity="0">
                         <Ellipse.Fill>
                             <ImageBrush x:Name="CurrentAvatarBrush" Stretch="UniformToFill" />
@@ -59,17 +46,11 @@
                 </Grid>
 
                 <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="CurrentName" FontSize="14" FontWeight="SemiBold"
-                               Text="{x:Static resources:Strings.Account_NotLoggedIn}"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock x:Name="CurrentMeta" FontSize="12" Margin="0,2,0,0"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="CurrentName" FontSize="14" FontWeight="SemiBold" Text="{x:Static resources:Strings.Account_NotLoggedIn}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="CurrentMeta" FontSize="12" Margin="0,2,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
 
-                <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="11"
-                           Text="{x:Static resources:Strings.Accounts_CurrentLogin}"
-                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="11" Text="{x:Static resources:Strings.Accounts_CurrentLogin}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
             </Grid>
         </Border>
 
@@ -89,18 +70,11 @@
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-                <ListBox x:Name="AccountList" Margin="4" Background="Transparent" BorderThickness="0"
-                         SelectionChanged="OnAccountSelected"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox x:Name="AccountList" Margin="4" Background="Transparent" BorderThickness="0" SelectionChanged="OnAccountSelected" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                                 <Border Padding="8" Margin="0,0,0,4" CornerRadius="4" Background="{DynamicResource ControlFillColorDefaultBrush}">
                                     <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -109,9 +83,7 @@
 
                                         <Grid Grid.Column="0" Width="38" Height="38" Margin="0,0,10,0" VerticalAlignment="Center">
                                             <Border CornerRadius="19" Background="{DynamicResource ControlFillColorSecondaryBrush}">
-                                                <TextBlock Text="{Binding Initial}" FontSize="15" FontWeight="SemiBold"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                <TextBlock Text="{Binding Initial}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                             </Border>
                                             <Ellipse DataContext="{Binding}">
                                                 <Ellipse.Fill>
@@ -132,13 +104,10 @@
 
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Subtitle}" FontSize="12"
-                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
 
-                                        <Border Grid.Column="2" VerticalAlignment="Center" Margin="6,0,0,0" Padding="6,2" CornerRadius="4"
-                                                Background="{DynamicResource SystemAccentColorSecondaryBrush}">
+                                        <Border Grid.Column="2" VerticalAlignment="Center" Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="{DynamicResource SystemAccentColorSecondaryBrush}">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -164,17 +133,12 @@
                     <TextBlock Margin="0,10,0,4" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Strings.Accounts_Alias}" />
                     <ui:TextBox x:Name="NameBox" PlaceholderText="{x:Static resources:Strings.Accounts_AliasPlaceholder}" />
                     <ui:Button Icon="Rename24" Content="{x:Static resources:Strings.Accounts_SaveAlias}" Margin="0,8,0,0" HorizontalAlignment="Stretch" Click="OnRename" />
-                    <TextBlock Margin="0,12,0,0" FontSize="11" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                               Text="{x:Static resources:Strings.Accounts_AliasHelp}" />
+                    <TextBlock Margin="0,12,0,0" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{x:Static resources:Strings.Accounts_AliasHelp}" />
 
-                    <TextBlock Margin="0,12,0,4" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="{x:Static resources:Strings.Accounts_Note_Label}" />
+                    <TextBlock Margin="0,12,0,4" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Strings.Accounts_Note_Label}" />
                     <ui:TextBox x:Name="NoteBox" PlaceholderText="{x:Static resources:Strings.Accounts_Note_Placeholder}" />
                     <ui:Button Icon="Save24" Content="{x:Static resources:Strings.Accounts_SaveNote}" Margin="0,8,0,0" HorizontalAlignment="Stretch" Click="OnSaveNote" />
-                    <TextBlock Margin="0,10,0,0" FontSize="11" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                               Text="{x:Static resources:Strings.Accounts_NoteHelp}" />
+                    <TextBlock Margin="0,10,0,0" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{x:Static resources:Strings.Accounts_NoteHelp}" />
                 </StackPanel>
             </Border>
         </Grid>
