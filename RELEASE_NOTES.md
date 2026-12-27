@@ -1,4 +1,4 @@
-﻿**v3.6.4**
+**v3.6.4**
 
 - Settings search now lands on the exact setting, not just the page: clicking a setting result (or pressing Enter on it) navigates to the page, switches to the matching Hub tab when needed, scrolls the matching card into view and flashes a green highlight border around it.
 - Settings search keyboard navigation is predictable now: Down/Up in the search box moves focus into the results list, Enter opens the selected result, Esc clears search and returns focus to the box. Clicking a result item jumps on mouse-up directly instead of relying on fragile ListBox selection state, so clicking an item never leaves the app on the old page.
