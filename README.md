@@ -34,7 +34,9 @@ A multi-purpose Roblox launcher based on [Bloxstrap](https://github.com/bloxstra
 
 Download a build from [Releases](https://github.com/hckerelauk-git/Luckstrap/releases).
 
-`Luckstrap-full.exe` is a single file and needs no runtime. `Luckstrap-lite.exe` needs the .NET 10 desktop runtime.
+`Luckstrap-lite.exe` is recommended: 13 MB, no self-extraction on launch, and needs the [.NET 10 Desktop Runtime](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) (install once, about 57 MB).
+
+If you do not want to install a runtime, `Luckstrap-full.exe` (~178 MB) is a single file with the runtime included. Checksums are in `SHA256SUMS.txt`.
 
 ## Migrating from Bloxstrap
 
