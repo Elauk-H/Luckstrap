@@ -2788,4 +2788,43 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Menu.UnsavedIndicator" xml:space="preserve">
     <value>有未保存的更改</value>
   </data>
+  <data name="Accounts.Note.Label" xml:space="preserve">
+    <value>备注（只在这个列表里显示）</value>
+  </data>
+  <data name="Accounts.Note.Placeholder" xml:space="preserve">
+    <value>例如：大号 / 小号 / 搬砖号</value>
+  </data>
+  <data name="Accounts.SaveNote" xml:space="preserve">
+    <value>保存备注</value>
+  </data>
+  <data name="Accounts.NoteSaved" xml:space="preserve">
+    <value>备注已保存</value>
+  </data>
+  <data name="Accounts.NoteSavedDetail" xml:space="preserve">
+    <value>备注已改为「{0}」</value>
+  </data>
+  <data name="Accounts.NoteCleared" xml:space="preserve">
+    <value>已清空备注</value>
+  </data>
+  <data name="Accounts.NoteHelp" xml:space="preserve">
+    <value>备注只是给自己看的标签，不会改 Roblox 登录名，也不影响切号。</value>
+  </data>
+  <data name="Accounts.ExportBundleTitle" xml:space="preserve">
+    <value>导出诊断包</value>
+  </data>
+  <data name="Accounts.ExportBundleDescription" xml:space="preserve">
+    <value>把近期日志、崩溃报告和系统信息打包成 zip。所有文件打包前都会去掉 Cookie、Token 等敏感信息。</value>
+  </data>
+  <data name="Accounts.ExportBundleButton" xml:space="preserve">
+    <value>导出诊断包</value>
+  </data>
+  <data name="Accounts.ExportBundleSaved" xml:space="preserve">
+    <value>诊断包已保存到 {0}</value>
+  </data>
+  <data name="Accounts.ExportBundleFailed" xml:space="preserve">
+    <value>导出诊断包失败：{0}</value>
+  </data>
+  <data name="Accounts.NoteCharacterLimit" xml:space="preserve">
+    <value>备注最长 {0} 个字符</value>
+  </data>
 </root>

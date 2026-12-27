@@ -61,6 +61,14 @@
                        Command="{Binding OpenCrashFolderCommand, Mode=OneWay}" />
         </StackPanel>
 
+        <controls:OptionControl
+            Header="{x:Static resources:Strings.Accounts_ExportBundleTitle}"
+            Description="{x:Static resources:Strings.Accounts_ExportBundleDescription}">
+            <ui:Button Content="{x:Static resources:Strings.Accounts_ExportBundleButton}"
+                       Icon="ArrowDownload24"
+                       Command="{Binding ExportBundleCommand, Mode=OneWay}" />
+        </controls:OptionControl>
+
         <!-- ── 行为 ─────────────────────────────────────────────── -->
         <TextBlock Text="{x:Static resources:Strings.Menu_Behaviour_Title}" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
 

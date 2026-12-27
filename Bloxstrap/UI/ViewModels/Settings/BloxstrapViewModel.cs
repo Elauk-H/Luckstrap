@@ -222,6 +222,37 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
         public ICommand ExportDataCommand => new RelayCommand(ExportData);
 
+        public ICommand ExportBundleCommand => new RelayCommand(ExportBundle);
+
+        private void ExportBundle()
+        {
+            string timestamp = DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'");
+
+            var dialog = new SaveFileDialog
+            {
+                FileName = $"Luckstrap-diagnostics-{timestamp}.zip",
+                Filter = $"{Strings.FileTypes_ZipArchive}|*.zip"
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                DiagnosticBundle.CreateZipOnDisk(dialog.FileName, App.Version, App.Variant.ToString());
+                Process.Start("explorer.exe", $"/select,\"{dialog.FileName}\"");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine("BloxstrapViewModel::ExportBundle", ex.ToString());
+                System.Windows.MessageBox.Show(
+                    String.Format(Strings.Accounts_ExportBundleFailed, ex.Message),
+                    Strings.Accounts_ExportBundleTitle,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
         private void ExportData()
         {
             string timestamp = DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'");

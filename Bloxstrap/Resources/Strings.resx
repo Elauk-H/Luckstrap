@@ -2778,4 +2778,43 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Menu.UnsavedIndicator" xml:space="preserve">
     <value>Unsaved changes</value>
   </data>
+  <data name="Accounts.Note.Label" xml:space="preserve">
+    <value>Note (shown only in this list)</value>
+  </data>
+  <data name="Accounts.Note.Placeholder" xml:space="preserve">
+    <value>e.g. Main / Alt 1 / Storage</value>
+  </data>
+  <data name="Accounts.SaveNote" xml:space="preserve">
+    <value>Save note</value>
+  </data>
+  <data name="Accounts.NoteSaved" xml:space="preserve">
+    <value>Note saved</value>
+  </data>
+  <data name="Accounts.NoteSavedDetail" xml:space="preserve">
+    <value>Note updated to "{0}".</value>
+  </data>
+  <data name="Accounts.NoteCleared" xml:space="preserve">
+    <value>Note cleared</value>
+  </data>
+  <data name="Accounts.NoteHelp" xml:space="preserve">
+    <value>Notes are only for your reference. They never change the real Roblox login name, and they do not affect switching accounts.</value>
+  </data>
+  <data name="Accounts.ExportBundleTitle" xml:space="preserve">
+    <value>Export diagnostic bundle</value>
+  </data>
+  <data name="Accounts.ExportBundleDescription" xml:space="preserve">
+    <value>Creates a zip with recent logs, crash reports and system info. Cookies and tokens are removed from every file before packing.</value>
+  </data>
+  <data name="Accounts.ExportBundleButton" xml:space="preserve">
+    <value>Export diagnostic bundle</value>
+  </data>
+  <data name="Accounts.ExportBundleSaved" xml:space="preserve">
+    <value>Diagnostic bundle saved to {0}</value>
+  </data>
+  <data name="Accounts.ExportBundleFailed" xml:space="preserve">
+    <value>Could not export diagnostic bundle: {0}</value>
+  </data>
+  <data name="Accounts.NoteCharacterLimit" xml:space="preserve">
+    <value>Note cannot exceed {0} characters</value>
+  </data>
 </root>

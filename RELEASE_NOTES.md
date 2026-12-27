@@ -1,3 +1,12 @@
+﻿**v3.6.4**
+
+- Settings search now lands on the exact setting, not just the page: clicking a setting result (or pressing Enter on it) navigates to the page, switches to the matching Hub tab when needed, scrolls the matching card into view and flashes a green highlight border around it.
+- Settings search keyboard navigation is predictable now: Down/Up in the search box moves focus into the results list, Enter opens the selected result, Esc clears search and returns focus to the box. Clicking a result item jumps on mouse-up directly instead of relying on fragile ListBox selection state, so clicking an item never leaves the app on the old page.
+- Settings search now also indexes Tools (Network test, Logs, Old versions), Games (Quick launch, Favorites, Shortcuts) and Servers (Region, Recently played), plus the new diagnostic bundle option.
+- Accounts: each saved account in the list now shows its Roblox headshot avatar (falls back to an initial letter if the avatar cannot be loaded) and supports an independent note/remark (max 40 characters). Notes are stored separately from the real Roblox username in Accounts.json, so labeling an account never changes the account name used when switching, and old Accounts.json files without notes keep working unchanged.
+- Diagnostics: new "Export diagnostic bundle" button on Settings -> Luckstrap writes a single zip containing system/version info, the most recent log files and the newest crash reports. Every text file is passed through the credential redaction filter (ROBLOSECURITY cookies, Authorization/Cookie headers, password/token/ticket fields) before it is written to the zip. All zip entry names are sanitized against path traversal, and logs are read with FileShare.ReadWrite so the current log can be included without locking it.
+- CI: builds on main now only create or overwrite a GitHub release when the version in Bloxstrap.csproj has been bumped and tag vX.Y.Z does not exist yet. Merging docs or website changes no longer overwrites the release assets of an already published version.
+
 **v3.6.3**
 
 - Settings search now shows a result list with the actual settings inside pages: typing 更新 / 帧率 / 主题 / 崩溃 lists matching pages and matching setting items (Check for updates, FPS limit, theme, crash reports, ...), each with the page it lives on. Click a result or press Enter to jump there.
