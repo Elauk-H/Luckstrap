@@ -125,6 +125,9 @@
   .pill { font-size: 10.5px; font-weight: 800; color: var(--ink); background: var(--green); padding: 2px 8px; border-radius: 5px; }
   .dl-desc { font-size: 13.5px; color: var(--fg-2); }
   .dl-desc a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+  .dl-links { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .dl-alt { font-size: 12.5px; color: var(--fg-3); }
+  .dl-alt:hover { color: var(--fg); }
   .dl-go { font-size: 13.5px; font-weight: 700; color: var(--green); white-space: nowrap; }
   .dl-go:hover { text-decoration: underline; }
   .fine { font-size: 12.5px; color: var(--fg-3); margin-top: 12px; }
@@ -181,7 +184,7 @@
       <a href="https://github.com/hckerelauk-git/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
       <a href="https://github.com/hckerelauk-git/Luckstrap" target="_blank" rel="noopener">GitHub</a>
       <a class="lang" href="../">中文</a>
-      <a class="btn-top" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-full.exe">Download</a>
+      <a class="btn-top" href="/dl/v3.6.4/Luckstrap-lite.exe" download>Download</a>
     </nav>
   </header>
 
@@ -192,13 +195,13 @@
         <h1>A different<br><em>Roblox launcher</em></h1>
         <p class="lead">Luckstrap is an alternative launcher for Roblox. Change the framerate limit and graphics, switch themes, see which friends are online, and switch between multiple accounts. It checks for updates every time it starts.</p>
         <div class="actions">
-          <a class="btn btn-solid" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-lite.exe">
+          <a class="btn btn-solid" href="/dl/v3.6.4/Luckstrap-lite.exe" download>
             <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M169.4 502.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7 224 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 370.7-105.4-105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
             Download for Windows
           </a>
           <a class="btn btn-ghost" href="https://github.com/hckerelauk-git/Luckstrap" target="_blank" rel="noopener">View source</a>
         </div>
-        <p class="meta">Free and open source (MIT) · Lite is 13 MB and needs the <a href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">.NET 10 Desktop Runtime</a> · <span style="white-space:nowrap">Inspired by <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap (formerly Bloxstrap)</a></span></p>
+        <p class="meta">Free and open source (MIT) · Lite is 13 MB and needs the <a href="/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>.NET 10 Desktop Runtime</a> · <span style="white-space:nowrap">Inspired by <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap (formerly Bloxstrap)</a></span></p>
       </div>
 
       <div class="art">
@@ -245,24 +248,24 @@
       <div class="sec-title"><h2>Download</h2><span>Lite is recommended for size; pick full to skip the runtime</span></div>
       <div class="dl-box">
         <div class="dl-row">
-          <div class="dl-name">Luckstrap-lite.exe <span class="pill">Recommended</span><small>13 MB</small></div>
-          <div class="dl-desc">Small and quick to download. Needs the .NET 10 Desktop Runtime</div>
-          <a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-lite.exe">Download</a>
+          <div class="dl-name">Luckstrap-lite.exe <span class="pill">Recommended</span><small>13 MB · Fast mirror</small></div>
+          <div class="dl-desc">Small and quick to download. Needs the .NET 10 Desktop Runtime installed once</div>
+          <div class="dl-links"><span class="dl-alt"><a class="dl-alt" href="https://github.com/hckerelauk-git/Luckstrap/releases/download/v3.6.4/Luckstrap-lite.exe" target="_blank" rel="noopener">GitHub</a></span><a class="dl-go" href="/dl/v3.6.4/Luckstrap-lite.exe" download>Download</a></div>
         </div>
         <div class="dl-row">
-          <div class="dl-name">.NET 10 Desktop Runtime <small>Official Microsoft · ~57 MB</small></div>
-          <div class="dl-desc">Only needed for the lite build. Install it once and you are done</div>
-          <a class="dl-go" href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">Download runtime</a>
+          <div class="dl-name">.NET 10 Desktop Runtime <small>Mirror · ~57 MB</small></div>
+          <div class="dl-desc">Only needed for lite. Install it once and you are done (version 10.0.16)</div>
+          <div class="dl-links"><span class="dl-alt"><a class="dl-alt" href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">Microsoft</a></span><a class="dl-go" href="/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>Download runtime</a></div>
         </div>
         <div class="dl-row">
-          <div class="dl-name">Luckstrap-full.exe <small>about 178 MB</small></div>
-          <div class="dl-desc">Full build with the runtime included, no setup needed</div>
-          <a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-full.exe">Download</a>
+          <div class="dl-name">Luckstrap-full.exe <small>~178 MB · Fast mirror</small></div>
+          <div class="dl-desc">Full build with the runtime included, nothing else to install</div>
+          <div class="dl-links"><span class="dl-alt"><a class="dl-alt" href="https://github.com/hckerelauk-git/Luckstrap/releases/download/v3.6.4/Luckstrap-full.exe" target="_blank" rel="noopener">GitHub</a></span><a class="dl-go" href="/dl/v3.6.4/Luckstrap-full.exe" download>Download</a></div>
         </div>
         <div class="dl-row">
-          <div class="dl-name">Zip archives <small>lite zip is only 4.9 MB</small></div>
-          <div class="dl-desc">Zip packages for both full and lite, with SHA256SUMS.txt</div>
-          <a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest" target="_blank" rel="noopener">Open Releases</a>
+          <div class="dl-name">Zip packages and older versions <small>lite zip is only 4.9 MB</small></div>
+          <div class="dl-desc">Zip builds and SHA256SUMS.txt are on GitHub Releases</div>
+          <div class="dl-links"><a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases" target="_blank" rel="noopener">Open Releases</a></div>
         </div>
       </div>
       <p class="fine">Luckstrap is not an official Roblox tool and does not modify Roblox client files.</p>
@@ -285,7 +288,7 @@
       </details>
       <details>
         <summary>Which file should I download?</summary>
-        <p>Pick Luckstrap-lite.exe (13 MB) for fast downloads; it just needs the .NET 10 Desktop Runtime. If you do not have that installed yet, grab the <a href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">official Microsoft installer</a> (~57 MB) once. If you would rather not install a runtime at all, download Luckstrap-full.exe (178 MB), which includes it.</p>
+        <p>Pick Luckstrap-lite.exe (13 MB) for fast downloads; it just needs the .NET 10 Desktop Runtime. If you do not have that installed yet, grab the <a href="/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>runtime installer</a> (~57 MB) once. If you would rather not install a runtime at all, download Luckstrap-full.exe (178 MB), which includes it.</p>
       </details>
       <details>
         <summary>Where are config and logs stored?</summary>

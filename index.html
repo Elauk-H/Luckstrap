@@ -125,6 +125,9 @@
   .pill { font-size: 10.5px; font-weight: 800; color: var(--ink); background: var(--green); padding: 2px 8px; border-radius: 5px; }
   .dl-desc { font-size: 13.5px; color: var(--fg-2); }
   .dl-desc a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+  .dl-links { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .dl-alt { font-size: 12.5px; color: var(--fg-3); }
+  .dl-alt:hover { color: var(--fg); }
   .dl-go { font-size: 13.5px; font-weight: 700; color: var(--green); white-space: nowrap; }
   .dl-go:hover { text-decoration: underline; }
   .fine { font-size: 12.5px; color: var(--fg-3); margin-top: 12px; }
@@ -181,7 +184,7 @@
       <a href="https://github.com/hckerelauk-git/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
       <a href="https://github.com/hckerelauk-git/Luckstrap" target="_blank" rel="noopener">GitHub</a>
       <a class="lang" href="en/">EN</a>
-      <a class="btn-top" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-full.exe">下载</a>
+      <a class="btn-top" href="/dl/v3.6.4/Luckstrap-lite.exe" download>下载</a>
     </nav>
   </header>
 
@@ -192,13 +195,13 @@
         <h1>给 Roblox<br><em>换个启动器</em></h1>
         <p class="lead">Luckstrap 是 Roblox 的替代启动器。可以改帧率上限和画质、换主题、看好友在线状态、切换多个账号，启动时自动检查更新。</p>
         <div class="actions">
-          <a class="btn btn-solid" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-lite.exe">
+          <a class="btn btn-solid" href="/dl/v3.6.4/Luckstrap-lite.exe" download>
             <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M169.4 502.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7 224 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 370.7-105.4-105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
             下载 Windows 版
           </a>
           <a class="btn btn-ghost" href="https://github.com/hckerelauk-git/Luckstrap" target="_blank" rel="noopener">查看源码</a>
         </div>
-        <p class="meta">免费开源（MIT） · 推荐 lite 版 13 MB，需要 <a href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">.NET 10 桌面运行时</a> · <span style="white-space:nowrap">灵感来自 <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap（原 Bloxstrap）</a></span></p>
+        <p class="meta">免费开源（MIT） · 推荐 lite 版 13 MB（国内镜像直连），需要 <a href="/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>.NET 10 桌面运行时</a> · <span style="white-space:nowrap">灵感来自 <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap（原 Bloxstrap）</a></span></p>
       </div>
 
       <div class="art">
@@ -242,27 +245,27 @@
     </section>
 
     <section class="download" id="download">
-      <div class="sec-title"><h2>下载</h2><span>推荐 lite 版，体积小下载快；不想装运行时选 full</span></div>
+      <div class="sec-title"><h2>下载</h2><span>国内镜像直连，免翻墙秒下；旁边可切 GitHub</span></div>
       <div class="dl-box">
         <div class="dl-row">
-          <div class="dl-name">Luckstrap-lite.exe <span class="pill">推荐</span><small>13 MB</small></div>
-          <div class="dl-desc">轻量版，下载快、打开也快。需要装过 .NET 10 桌面运行时</div>
-          <a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-lite.exe">下载</a>
+          <div class="dl-name">Luckstrap-lite.exe <span class="pill">推荐</span><small>13 MB · 国内镜像</small></div>
+          <div class="dl-desc">轻量版，国内下载快、打开也快。需要先装一次 .NET 10 桌面运行时</div>
+          <div class="dl-links"><span class="dl-alt">或 <a class="dl-alt" href="https://github.com/hckerelauk-git/Luckstrap/releases/download/v3.6.4/Luckstrap-lite.exe" target="_blank" rel="noopener">GitHub</a></span><a class="dl-go" href="/dl/v3.6.4/Luckstrap-lite.exe" download>下载</a></div>
         </div>
         <div class="dl-row">
-          <div class="dl-name">.NET 10 桌面运行时 <small>微软官方 · 约 57 MB</small></div>
-          <div class="dl-desc">只有 lite 版需要。没装过的点这里装一次就行，以后不用再装</div>
-          <a class="dl-go" href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">下载运行时</a>
+          <div class="dl-name">.NET 10 桌面运行时 <small>国内镜像 · 约 57 MB</small></div>
+          <div class="dl-desc">只有 lite 版需要。装一次以后不用再装（版本 10.0.16）</div>
+          <div class="dl-links"><span class="dl-alt"><a class="dl-alt" href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">微软官网</a></span><a class="dl-go" href="/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>下载运行时</a></div>
         </div>
         <div class="dl-row">
-          <div class="dl-name">Luckstrap-full.exe <small>约 178 MB</small></div>
+          <div class="dl-name">Luckstrap-full.exe <small>约 178 MB · 国内镜像</small></div>
           <div class="dl-desc">完整版，自带运行时，不想装 .NET 就下这个</div>
-          <a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest/download/Luckstrap-full.exe">下载</a>
+          <div class="dl-links"><span class="dl-alt"><a class="dl-alt" href="https://github.com/hckerelauk-git/Luckstrap/releases/download/v3.6.4/Luckstrap-full.exe" target="_blank" rel="noopener">GitHub</a></span><a class="dl-go" href="/dl/v3.6.4/Luckstrap-full.exe" download>下载</a></div>
         </div>
         <div class="dl-row">
-          <div class="dl-name">压缩包 zip <small>lite 压缩包只有 4.9 MB</small></div>
-          <div class="dl-desc">full 和 lite 的 zip 都在 Releases 里，附 SHA256SUMS.txt</div>
-          <a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases/latest" target="_blank" rel="noopener">打开 Releases</a>
+          <div class="dl-name">zip 压缩包与其他历史版本 <small>lite 压缩包只有 4.9 MB</small></div>
+          <div class="dl-desc">zip 包和 SHA256SUMS.txt 都在 GitHub Releases，附全部校验值</div>
+          <div class="dl-links"><a class="dl-go" href="https://github.com/hckerelauk-git/Luckstrap/releases" target="_blank" rel="noopener">打开 Releases</a></div>
         </div>
       </div>
       <p class="fine">Luckstrap 不是 Roblox 官方工具，也不会改动 Roblox 客户端文件。</p>
@@ -285,7 +288,7 @@
       </details>
       <details>
         <summary>下载哪个文件？</summary>
-        <p>一般选 Luckstrap-lite.exe（13 MB），装过 .NET 10 桌面运行时就能直接用，体积小下载快。没装运行时的话点<a href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">这里</a>下载微软官方的 .NET 10 桌面运行时安装一次（约 57 MB）。不想装运行时的话就下 Luckstrap-full.exe（178 MB），自带运行时。</p>
+        <p>一般选 Luckstrap-lite.exe（13 MB），装过 .NET 10 桌面运行时就能直接用，体积小下载快。没装运行时的话点<a href="/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>这里</a>下载微软官方的 .NET 10 桌面运行时安装一次（约 57 MB）。不想装运行时的话就下 Luckstrap-full.exe（178 MB），自带运行时。</p>
       </details>
       <details>
         <summary>配置和日志存在哪？</summary>
