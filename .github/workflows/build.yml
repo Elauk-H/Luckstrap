@@ -299,3 +299,19 @@ jobs:
               --notes-file RELEASE_NOTES.md `
               --latest
           }
+
+      # 发版成功后让国内官网服务器从 GitHub 拉取安装包并校验 SHA-256 到本站镜像目录。
+      # 同步失败只警告，不让已经发好的 Release 显示失败；下次同步脚本再跑也会补上。
+      - name: Sync release to site mirror
+        if: github.ref == 'refs/heads/main' && steps.ver.outputs.should_release == 'true'
+        continue-on-error: true
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.LUCKSTRAP_DL_SSH_KEY }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/dl_sync_key
+          chmod 600 ~/.ssh/dl_sync_key
+          ssh -i ~/.ssh/dl_sync_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 root@43.155.181.115 "bash /usr/local/bin/sync-luckstrap-dl.sh '$TAG'"
