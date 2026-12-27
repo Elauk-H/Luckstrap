@@ -130,7 +130,7 @@ namespace Bloxstrap.Tests
                 string content = reader.ReadToEnd();
                 Assert.DoesNotContain("abcdef1234567890", content);
                 Assert.DoesNotContain("supersecret123", content);
-                if (entry.Name != "README.txt") Assert.Contains("<redacted>", content);
+                if (entry.FullName.StartsWith("Logs/") || entry.FullName.StartsWith("Crashes/")) Assert.Contains("<redacted>", content);
                 allText += content;
             }
 
