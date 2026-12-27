@@ -7318,5 +7318,122 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Menu.UnsavedIndicator", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Note (shown only in this list).
+        /// </summary>
+        public static string Accounts_Note_Label {
+            get {
+                return ResourceManager.GetString("Accounts.Note.Label", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to e.g. Main / Alt 1 / Storage.
+        /// </summary>
+        public static string Accounts_Note_Placeholder {
+            get {
+                return ResourceManager.GetString("Accounts.Note.Placeholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save note.
+        /// </summary>
+        public static string Accounts_SaveNote {
+            get {
+                return ResourceManager.GetString("Accounts.SaveNote", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Note saved.
+        /// </summary>
+        public static string Accounts_NoteSaved {
+            get {
+                return ResourceManager.GetString("Accounts.NoteSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Note updated to ""{0}""..
+        /// </summary>
+        public static string Accounts_NoteSavedDetail {
+            get {
+                return ResourceManager.GetString("Accounts.NoteSavedDetail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Note cleared.
+        /// </summary>
+        public static string Accounts_NoteCleared {
+            get {
+                return ResourceManager.GetString("Accounts.NoteCleared", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Notes are only for your reference. They never change the real Roblox login name, and they do not affect switching accounts..
+        /// </summary>
+        public static string Accounts_NoteHelp {
+            get {
+                return ResourceManager.GetString("Accounts.NoteHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Export diagnostic bundle.
+        /// </summary>
+        public static string Accounts_ExportBundleTitle {
+            get {
+                return ResourceManager.GetString("Accounts.ExportBundleTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Creates a zip with recent logs, crash reports and system info. Cookies and tokens are removed from every file before packing..
+        /// </summary>
+        public static string Accounts_ExportBundleDescription {
+            get {
+                return ResourceManager.GetString("Accounts.ExportBundleDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Export diagnostic bundle.
+        /// </summary>
+        public static string Accounts_ExportBundleButton {
+            get {
+                return ResourceManager.GetString("Accounts.ExportBundleButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Diagnostic bundle saved to {0}.
+        /// </summary>
+        public static string Accounts_ExportBundleSaved {
+            get {
+                return ResourceManager.GetString("Accounts.ExportBundleSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not export diagnostic bundle: {0}.
+        /// </summary>
+        public static string Accounts_ExportBundleFailed {
+            get {
+                return ResourceManager.GetString("Accounts.ExportBundleFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Note cannot exceed {0} characters.
+        /// </summary>
+        public static string Accounts_NoteCharacterLimit {
+            get {
+                return ResourceManager.GetString("Accounts.NoteCharacterLimit", resourceCulture);
+            }
+        }
     }
 }

@@ -106,5 +106,9 @@
 
         <Border x:Name="Divider" Height="1" VerticalAlignment="Bottom" Margin="16,0,16,0"
                 Background="{DynamicResource DividerStrokeColorDefaultBrush}" Visibility="Collapsed" />
+
+        <!-- 搜索跳转过来时的高亮描边：独立浮层，不参与布局，避免卡片跳动 -->
+        <Border x:Name="HighlightBorder" Margin="-2" CornerRadius="8" BorderThickness="2"
+                BorderBrush="#3DDC5A" Background="Transparent" Opacity="0" IsHitTestVisible="False" />
     </Grid>
 </UserControl>

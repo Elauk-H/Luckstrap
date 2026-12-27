@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
@@ -9,6 +10,7 @@ using Wpf.Ui.Controls.Interfaces;
 using Wpf.Ui.Mvvm.Contracts;
 
 using Bloxstrap.Integrations;
+using Bloxstrap.UI.Elements.Controls;
 using Bloxstrap.UI.Elements.Settings.Pages;
 using Bloxstrap.UI.ViewModels.Settings;
 
@@ -160,14 +162,47 @@ namespace Bloxstrap.UI.Elements.Settings
                 return;
             }
 
-            if (e.Key != Key.Enter || String.IsNullOrWhiteSpace(SearchBox.Text))
+            if (String.IsNullOrWhiteSpace(SearchBox.Text) || _results.Count == 0)
                 return;
 
-            // 回车跳第一个结果（页面在前，设置项在后）
-            if (_resultTags.Count > 0)
+            if (e.Key is Key.Down or Key.Up)
             {
-                SelectSearchResult(_resultTags[0]);
+                SearchResultsList.Focus();
+                SearchResultsList.SelectedIndex = e.Key == Key.Down ? 0 : _results.Count - 1;
+                SearchResultsList.ScrollIntoView(SearchResultsList.SelectedItem);
                 e.Handled = true;
+                return;
+            }
+
+            if (e.Key != Key.Enter)
+                return;
+
+            OpenSearchResult(_results[0]);
+            e.Handled = true;
+        }
+
+        private void OnSearchResultsKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+            {
+                SearchBox.Text = "";
+                SearchBox.Focus();
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.Enter && SearchResultsList.SelectedItem is SearchResultEntry entry)
+            {
+                OpenSearchResult(entry);
+                e.Handled = true;
+                return;
+            }
+
+            // 在列表里继续输入字符时，自动把焦点还给搜索框接着打字
+            if (e.Key is >= Key.A and <= Key.Z || e.Key is >= Key.D0 and <= Key.D9)
+            {
+                SearchBox.Focus();
+                SearchBox.CaretIndex = SearchBox.Text.Length;
             }
         }
 
@@ -194,7 +229,7 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             string title = item.Content?.ToString() ?? "";
 
-            if (title.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+            if (SettingSearch.Matches(title, query))
                 return true;
 
             // XAML 里写的是 FrameworkElement.Tag（如 Tag="bloxstrap"）。
@@ -219,20 +254,21 @@ namespace Bloxstrap.UI.Elements.Settings
             return false;
         }
 
-        // ── 设置项索引：搜到页面里的具体设置项时列进结果，点一下跳到所在页面 ──
+        // ── 设置项索引：搜到页面里的具体设置项时列进结果，点一下跳到所在页并高亮该卡片 ──
 
-        /// <summary>设置项标题 → 所在页面 tag。文案取资源类，跟随当前语言</summary>
-        private readonly List<(string PageTag, string Text)> _settingIndex = new();
+        private sealed record SettingEntry(string PageTag, string Text);
 
-        /// <summary>当前结果列表每一项对应的页面 tag（顺序一致），回车跳第一个</summary>
-        private readonly List<string> _resultTags = new();
+        private sealed record SearchResultEntry(string PageTag, string Title, string Subtitle, string HighlightText);
+
+        private readonly List<SettingEntry> _settingIndex = new();
+        private readonly List<SearchResultEntry> _results = new();
 
         private void BuildSettingIndex()
         {
             void Add(string tag, string text)
             {
                 if (!String.IsNullOrWhiteSpace(text))
-                    _settingIndex.Add((tag, text));
+                    _settingIndex.Add(new SettingEntry(tag, text));
             }
 
             // Luckstrap 页
@@ -243,6 +279,7 @@ namespace Bloxstrap.UI.Elements.Settings
             Add("bloxstrap", Strings.Menu_Behaviour_AutoUpdate_Title);
             Add("bloxstrap", Strings.Menu_Behaviour_ProcessPriority_Title);
             Add("bloxstrap", Strings.Menu_Behaviour_ShowFriends_Title);
+            Add("bloxstrap", Strings.Accounts_ExportBundleTitle);
 
             // 启动器页
             Add("bootstrapper", Strings.Menu_Behaviour_BackgroundUpdates_Title);
@@ -286,6 +323,16 @@ namespace Bloxstrap.UI.Elements.Settings
             Add("mods", Strings.Menu_Mods_Misc_CompatibilitySettings_Title);
             Add("mods", Strings.Menu_Mods_Presets_EmojiType_Title);
             Add("mods", Strings.Menu_Mods_OpenModsFolder_Title);
+
+            // 工具 / 游戏 / 服务器页（Hub 内的 Tab 或具体设置项）
+            Add("tools", Strings.Hub_Tools_Network);
+            Add("tools", Strings.Hub_Tools_Logs);
+            Add("tools", Strings.Hub_Tools_Versions);
+            Add("games", Strings.Hub_Games_QuickLaunch);
+            Add("games", Strings.Favorites_Title);
+            Add("games", Strings.Shortcut_Title);
+            Add("servers", Strings.Region_Title);
+            Add("servers", Strings.Recent_Title);
         }
 
         private void ApplySearch(string? text)
@@ -293,7 +340,7 @@ namespace Bloxstrap.UI.Elements.Settings
             string query = (text ?? "").Trim();
 
             SearchResultsList.Items.Clear();
-            _resultTags.Clear();
+            _results.Clear();
 
             if (query.Length == 0)
             {
@@ -318,23 +365,37 @@ namespace Bloxstrap.UI.Elements.Settings
                 IsNavItemAvailable(item) &&
                 NavItemMatches(item, query)).ToList();
 
-            // 匹配的设置项：设置项标题包含搜索词
+            // 匹配的设置项：设置项标题包含搜索词；如果所在页面本身没被列出来，也照样显示该设置项
             var settings = _settingIndex
-                .Where(x => x.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                .Where(x => SettingSearch.Matches(x.Text, query))
                 .GroupBy(x => x.PageTag + "|" + x.Text)
                 .Select(g => g.First())
                 .ToList();
 
             foreach (var item in pages)
-                AddSearchResult(item.Content?.ToString() ?? "", "", TagOf(item));
+            {
+                string tag = TagOf(item);
+                // 如果某个具体设置项刚好等于页名或紧挨页名，页项排在前面方便直接跳页
+                AddSearchResult(new SearchResultEntry(tag, item.Content?.ToString() ?? "", "", ""));
+            }
 
             foreach (var setting in settings)
             {
                 var owner = _navItems.FirstOrDefault(x => String.Equals(TagOf(x), setting.PageTag, StringComparison.OrdinalIgnoreCase));
-                AddSearchResult(setting.Text, owner?.Content?.ToString() ?? "", setting.PageTag);
+
+                // 同名的页项已经存在时不重复列设置项，页项跳转后一样能看到这块区域
+                if (pages.Any(p => String.Equals(TagOf(p), setting.PageTag, StringComparison.OrdinalIgnoreCase)
+                                   && String.Equals(p.Content?.ToString(), setting.Text, StringComparison.CurrentCultureIgnoreCase)))
+                    continue;
+
+                AddSearchResult(new SearchResultEntry(
+                    setting.PageTag,
+                    setting.Text,
+                    owner?.Content?.ToString() ?? "",
+                    setting.Text));
             }
 
-            bool any = SearchResultsList.Items.Count > 0;
+            bool any = _results.Count > 0;
 
             // 搜索时导航让位给结果列表，清空后恢复
             RootNavigation.Visibility = Visibility.Collapsed;
@@ -351,26 +412,26 @@ namespace Bloxstrap.UI.Elements.Settings
                 ? App.Settings.Prop.ShowFriends
                 : _defaultNavVisibility.TryGetValue(item, out Visibility def) && def == Visibility.Visible;
 
-        private void AddSearchResult(string title, string subtitle, string tag)
+        private void AddSearchResult(SearchResultEntry entry)
         {
-            if (String.IsNullOrEmpty(tag) || String.IsNullOrEmpty(title))
+            if (String.IsNullOrEmpty(entry.PageTag) || String.IsNullOrEmpty(entry.Title))
                 return;
 
-            _resultTags.Add(tag);
+            _results.Add(entry);
 
             var content = new StackPanel();
 
             content.Children.Add(new TextBlock
             {
-                Text = title,
+                Text = entry.Title,
                 TextTrimming = TextTrimming.CharacterEllipsis
             });
 
-            if (!String.IsNullOrEmpty(subtitle))
+            if (!String.IsNullOrEmpty(entry.Subtitle))
             {
                 var sub = new TextBlock
                 {
-                    Text = subtitle,
+                    Text = entry.Subtitle,
                     FontSize = 11,
                     Opacity = 0.6,
                     Margin = new Thickness(0, 1, 0, 0),
@@ -380,37 +441,164 @@ namespace Bloxstrap.UI.Elements.Settings
                 content.Children.Add(sub);
             }
 
-            var item = new ListBoxItem
+            SearchResultsList.Items.Add(new ListBoxItem
             {
                 Content = content,
-                Tag = tag,
+                Tag = entry,
                 Padding = new Thickness(10, 7, 10, 7),
                 HorizontalContentAlignment = HorizontalAlignment.Stretch
-            };
-
-            SearchResultsList.Items.Add(item);
+            });
         }
 
         private void OnSearchResultSelected(object sender, SelectionChangedEventArgs e)
         {
-            if (SearchResultsList.SelectedItem is ListBoxItem { Tag: string tag })
+            // 鼠标点击由 PreviewMouseLeftButtonUp 处理；键盘在列表里选中后再按 Enter 才跳，
+            // 不在 SelectionChanged 里跳，避免方向键上下移动时页面乱跳。
+        }
+
+        private void OnSearchResultMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            // 只在点中了某个结果项本体时响应
+            DependencyObject? node = e.OriginalSource as DependencyObject;
+            while (node is not null and not ListBoxItem)
+                node = VisualTreeHelper.GetParent(node);
+
+            if (node is ListBoxItem { Tag: SearchResultEntry entry })
             {
-                // 先清掉选中，避免下次搜同一个结果时 SelectionChanged 不触发
-                SearchResultsList.SelectedItem = null;
-                SelectSearchResult(tag);
+                OpenSearchResult(entry);
+                e.Handled = true;
             }
         }
 
-        private void SelectSearchResult(string tag)
+        private void OpenSearchResult(SearchResultEntry entry)
         {
-            var item = _navItems.FirstOrDefault(x => String.Equals(TagOf(x), tag, StringComparison.OrdinalIgnoreCase));
-
+            var item = _navItems.FirstOrDefault(x => String.Equals(TagOf(x), entry.PageTag, StringComparison.OrdinalIgnoreCase));
             if (item?.PageType is null)
                 return;
 
-            // 清空搜索框会触发 ApplySearch，把导航恢复出来
+            string highlight = entry.HighlightText;
+
+            // 先清空搜索框恢复左侧导航（会触发 ApplySearch），再切页，最后等页面布局完再滚动高亮
             SearchBox.Text = "";
+
+            // 清一下 SelectedIndex，防止切页后左侧导航高亮停在别的项上
+            RootNavigation.SelectedPageIndex = -1;
             RootNavigation.Navigate(item.PageType);
+
+            if (String.IsNullOrEmpty(highlight))
+                return;
+
+            // 等 Wpf.Ui 切页动画完成后再找卡片；若在 Hub 内，需要先切到对应 Tab
+            var timer = new DispatcherTimer(DispatcherPriority.ApplicationIdle)
+            {
+                Interval = TimeSpan.FromMilliseconds(180)
+            };
+            int tries = 0;
+            bool switchedTab = false;
+            timer.Tick += (_, _) =>
+            {
+                tries++;
+                if (!switchedTab)
+                {
+                    switchedTab = TryHighlightOnCurrentPage(highlight, out bool done);
+                    if (done)
+                        timer.Stop();
+                }
+                else
+                {
+                    // 刚切了 Tab，内容已加载后高亮；最多等 1 秒
+                    if (TryHighlightInLoadedContent(highlight) || tries >= 5)
+                        timer.Stop();
+                }
+            };
+            timer.Start();
+        }
+
+        private bool TryHighlightOnCurrentPage(string targetText, out bool done)
+        {
+            done = false;
+            try
+            {
+                DependencyObject? root = RootFrame.Content as DependencyObject ?? RootFrame;
+                if (root is null)
+                    return false;
+
+                if (HighlightInRoot(root, targetText))
+                {
+                    done = true;
+                    return true;
+                }
+
+                // 当前页直接没找到目标卡片（多半在 Hub 的另一个 Tab 里）：只在 Tab 标题能匹配时切一次
+                foreach (var tabControl in FindVisualChildren<TabControl>(root).ToList())
+                {
+                    foreach (TabItem tab in tabControl.Items.OfType<TabItem>())
+                    {
+                        string header = tab.Header?.ToString() ?? "";
+                        if (!String.IsNullOrWhiteSpace(header) && SettingSearch.Matches(header, targetText))
+                        {
+                            tabControl.SelectedItem = tab;
+                            return true;
+                        }
+                    }
+                }
+
+                done = true; // 没有更多 Tab 可找，停止重试
+                return false;
+            }
+            catch
+            {
+                done = true;
+                return false;
+            }
+        }
+
+        private bool TryHighlightInLoadedContent(string targetText)
+        {
+            try
+            {
+                DependencyObject? root = RootFrame.Content as DependencyObject ?? RootFrame;
+                return root is not null && HighlightInRoot(root, targetText);
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        private static bool HighlightInRoot(DependencyObject root, string targetText)
+        {
+            var cards = FindVisualChildren<OptionControl>(root).ToList();
+            var names = cards.Select(c => (string?)c.Header).ToList();
+            int idx = SettingSearch.BestMatchIndex(names, targetText);
+
+            if (idx >= 0 && idx < cards.Count)
+            {
+                var card = cards[idx];
+                card.UpdateLayout();
+                card.FlashHighlight();
+                return true;
+            }
+
+            return false;
+        }
+
+        private static IEnumerable<T> FindVisualChildren<T>(DependencyObject root) where T : DependencyObject
+        {
+            if (root is null)
+                yield break;
+
+            int count = VisualTreeHelper.GetChildrenCount(root);
+            for (int i = 0; i < count; i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(root, i);
+
+                if (child is T typed)
+                    yield return typed;
+
+                foreach (T descendant in FindVisualChildren<T>(child))
+                    yield return descendant;
+            }
         }
 
         private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)

@@ -11,12 +11,40 @@ using InfoBarSeverity = Wpf.Ui.Controls.InfoBarSeverity;
 namespace Bloxstrap.UI.Elements.Settings.Pages
 {
     /// <summary>列表里的一行。IsCurrent 用来给「当前」那个小标签控制显示。</summary>
-    public class AccountItem
+    public class AccountItem : System.ComponentModel.INotifyPropertyChanged
     {
+        private System.Windows.Media.ImageSource? _avatar;
+
         public string Title { get; set; } = "";
         public string Subtitle { get; set; } = "";
         public bool IsCurrent { get; set; }
         public SavedAccount Account { get; set; } = new();
+
+        public string Initial
+        {
+            get
+            {
+                string t = Title.TrimStart('@');
+                return t.Length > 0 ? t.Substring(0, 1).ToUpperInvariant() : "?";
+            }
+        }
+
+        public System.Windows.Media.ImageSource? Avatar
+        {
+            get => _avatar;
+            set
+            {
+                if (_avatar == value)
+                    return;
+                _avatar = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Avatar)));
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasAvatar)));
+            }
+        }
+
+        public bool HasAvatar => _avatar is not null;
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
     }
 
     /// <summary>
@@ -140,7 +168,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             {
                 _items.Add(new AccountItem
                 {
-                    Title = string.IsNullOrWhiteSpace(account.DisplayName) ? account.Name : account.DisplayName,
+                    Title = AccountNotes.DisplayTitle(account.Note, account.DisplayName, account.Name),
                     Subtitle = BuildSubtitle(account),
                     IsCurrent = currentBlob is not null && currentBlob == account.CookieBlob,
                     Account = account
@@ -153,27 +181,50 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
             if (_items.Count > 0)
                 AccountList.SelectedItem = _items.FirstOrDefault(i => i.Account.CookieBlob == selectBlob) ?? _items[0];
+
+            LoadListAvatarsAsync();
+        }
+
+        private int _avatarLoadGeneration;
+
+        private async void LoadListAvatarsAsync()
+        {
+            int generation = ++_avatarLoadGeneration;
+
+            foreach (AccountItem item in _items.ToList())
+            {
+                long userId = item.Account.UserId;
+                if (userId <= 0)
+                    continue;
+
+                try
+                {
+                    var image = await AvatarLoader.LoadAsync(userId);
+
+                    // 切页/刷新后旧任务结果不能盖到新列表上
+                    if (generation != _avatarLoadGeneration)
+                        return;
+
+                    if (image is not null && _items.Contains(item))
+                        item.Avatar = image;
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteLine("AccountsPage::Avatar", ex.Message);
+                }
+            }
         }
 
         private static string BuildSubtitle(SavedAccount account)
-        {
-            var parts = new List<string>();
-
-            if (!string.IsNullOrWhiteSpace(account.DisplayName) && !string.IsNullOrWhiteSpace(account.Name))
-                parts.Add("@" + account.Name);
-
-            if (account.UserId > 0)
-                parts.Add("ID " + account.UserId);
-
-            parts.Add(Strings.Dlg_004 + account.SavedAt.ToString("MM-dd HH:mm"));
-
-            return string.Join(" · ", parts);
-        }
+            => AccountNotes.BuildSubtitle(account.Name, account.UserId, Strings.Dlg_004, account.SavedAt.ToString("MM-dd HH:mm"));
 
         private void OnAccountSelected(object sender, SelectionChangedEventArgs e)
         {
             if (AccountList.SelectedItem is AccountItem item)
+            {
                 NameBox.Text = item.Account.Name;
+                NoteBox.Text = item.Account.Note;
+            }
         }
 
         // ── 操作 ──────────────────────────────────────────────────────
@@ -376,6 +427,33 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             catch (Exception ex)
             {
                 Fail("AccountsPage::Rename", ex);
+            }
+        }
+
+        private void OnSaveNote(object sender, RoutedEventArgs e)
+        {
+            if (AccountList.SelectedItem is not AccountItem item)
+            {
+                Warn(Strings.Dlg_012, Strings.Dlg_027);
+                return;
+            }
+
+            string? note = AccountNotes.Normalize(NoteBox.Text);
+
+            try
+            {
+                item.Account.Note = note ?? "";
+                AccountManager.Save(_accounts);
+                Reload(item.Account.CookieBlob);
+
+                if (note is null)
+                    Info(Strings.Accounts_NoteCleared, Strings.Accounts_NoteCleared, InfoBarSeverity.Success);
+                else
+                    Info(Strings.Accounts_NoteSaved, String.Format(Strings.Accounts_NoteSavedDetail, note), InfoBarSeverity.Success);
+            }
+            catch (Exception ex)
+            {
+                Fail("AccountsPage::SaveNote", ex);
             }
         }
 

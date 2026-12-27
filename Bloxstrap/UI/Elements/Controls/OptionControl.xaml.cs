@@ -18,7 +18,7 @@ namespace Bloxstrap.UI.Elements.Controls
 {
     /// <summary>
     /// Interaction logic for OptionControl.xaml
-    /// </summary
+    /// </summary>
     [ContentProperty(nameof(InnerContent))]
     public partial class OptionControl : UserControl
     {
@@ -120,6 +120,37 @@ namespace Bloxstrap.UI.Elements.Controls
                     isFirst ? 8 : 0, isFirst ? 8 : 0,
                     isLast ? 8 : 0, isLast ? 8 : 0);
                 item.Divider.Visibility = isLast ? Visibility.Collapsed : Visibility.Visible;
+            }
+        }
+
+        /// <summary>
+        /// 搜索跳转到这个设置项时调用：滚进视野，然后让绿色边框呼吸闪两下，方便一眼定位。
+        /// </summary>
+        public void FlashHighlight()
+        {
+            try
+            {
+                BringIntoView();
+
+                HighlightBorder.CornerRadius = new CornerRadius(
+                    CardBorder.CornerRadius.TopLeft, CardBorder.CornerRadius.TopRight,
+                    CardBorder.CornerRadius.BottomRight, CardBorder.CornerRadius.BottomLeft);
+
+                HighlightBorder.BeginAnimation(OpacityProperty, null);
+                var storyboard = new System.Windows.Media.Animation.Storyboard();
+                var anim = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
+                anim.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(160)));
+                anim.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(0.2, TimeSpan.FromMilliseconds(520)));
+                anim.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(800)));
+                anim.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(0, TimeSpan.FromMilliseconds(1700)));
+                System.Windows.Media.Animation.Storyboard.SetTarget(anim, HighlightBorder);
+                System.Windows.Media.Animation.Storyboard.SetTargetProperty(anim, new PropertyPath(OpacityProperty));
+                storyboard.Children.Add(anim);
+                storyboard.Begin();
+            }
+            catch
+            {
+                // 视觉树尚未完成布局时不能 BringIntoView，静默跳过，不影响切页
             }
         }
 

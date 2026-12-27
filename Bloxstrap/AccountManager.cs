@@ -12,6 +12,9 @@ namespace Bloxstrap
         public string DisplayName { get; set; } = "";
         public DateTime SavedAt { get; set; } = DateTime.Now;
         public string CookieBlob { get; set; } = "";
+
+        /// <summary>用户备注（只用于列表展示，不影响真实登录用户名）。旧存档没有该字段，默认空串。</summary>
+        public string Note { get; set; } = "";
     }
 
     /// <summary>
