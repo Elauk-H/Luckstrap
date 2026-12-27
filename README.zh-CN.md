@@ -34,7 +34,9 @@
 
 从 [Releases](https://github.com/hckerelauk-git/Luckstrap/releases) 下载。
 
-`Luckstrap-full.exe` 是单文件，不需要运行时。`Luckstrap-lite.exe` 需要 .NET 10 桌面运行时。
+`Luckstrap-lite.exe`（13 MB）是推荐版本，体积小、下载快、启动也不用自解压，需要安装一次 [.NET 10 桌面运行时](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe)（约 57 MB，装一次以后不用再装）。
+
+如果不想装运行时，`Luckstrap-full.exe`（约 178 MB）自带运行时，下载就能用。校验值见 `SHA256SUMS.txt`。
 
 ## 从 Bloxstrap 迁移
 
