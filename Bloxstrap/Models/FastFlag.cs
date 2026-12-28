@@ -5,5 +5,7 @@
         // public bool Enabled { get; set; }
         public string Name { get; set; } = null!;
         public string Value { get; set; } = null!;
+
+        public string Status { get; set; } = "";
     }
 }

@@ -15,6 +15,8 @@
     <StackPanel Margin="0,0,14,14">
         <TextBlock Margin="0,0,0,16" Text="{x:Static resources:Strings.Menu_FastFlags_Description}" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
+        <ui:InfoBar x:Name="PresetAllowlistBar" Severity="Warning" IsOpen="False" IsClosable="True" Margin="0,0,0,16" />
+
         <ui:CardAction Icon="BookQuestionMark24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags">
             <StackPanel>
                 <TextBlock FontSize="14" Text="{x:Static resources:Strings.Common_Help}" />
@@ -45,22 +47,26 @@
         </controls:OptionControl>
 
         <controls:OptionControl 
+            x:Name="ShadowsOption"
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_DisablePlayerShadows_Title}">
             <ui:ToggleSwitch IsChecked="{Binding DisablePlayerShadows, Mode=TwoWay}" />
         </controls:OptionControl>
 
         <controls:OptionControl 
+            x:Name="PostFxOption"
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_DisablePostFX_Title}"
             HelpLink="https://create.roblox.com/docs/environment/post-processing-effects">
             <ui:ToggleSwitch IsChecked="{Binding DisablePostFX, Mode=TwoWay}" />
         </controls:OptionControl>
 
         <controls:OptionControl 
+            x:Name="TerrainOption"
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_DisableTerrainTextures_Title}">
             <ui:ToggleSwitch IsChecked="{Binding DisableTerrainTextures, Mode=TwoWay}" />
         </controls:OptionControl>
 
         <controls:OptionControl 
+            x:Name="FpsOption"
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_FPSLimit_Title}" 
             Description="{x:Static resources:Strings.Menu_FastFlags_Presets_FPSLimit_Description}" 
             HelpLink="https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags#framerate-limit">
@@ -68,6 +74,7 @@
         </controls:OptionControl>
 
         <controls:OptionControl 
+            x:Name="LightingOption"
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_LightingTechnology_Title}" 
             Description="{Binding Source={x:Static resources:Strings.Menu_FastFlags_Presets_LightingTechnology_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags#preferred-lighting-technology'}"  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             HelpLink="https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags#preferred-lighting-technology">
@@ -112,6 +119,7 @@
         <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_Categories_UserInterface}" FontSize="16" FontWeight="Medium" Margin="0,16,0,0" />
 
         <controls:OptionControl 
+            x:Name="TitlebarOption"
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_FullscreenTitlebar_Title}" 
             Description="{x:Static resources:Strings.Menu_FastFlags_Presets_FullscreenTitlebar_Description}">
             <ui:ToggleSwitch IsChecked="{Binding FullscreenTitlebarDisabled, Mode=TwoWay}" />

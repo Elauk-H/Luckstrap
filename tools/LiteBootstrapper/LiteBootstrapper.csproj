@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Luckstrap</AssemblyName>
+    <RootNamespace>Luckstrap.LiteBootstrapper</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StackTraceSupport>false</StackTraceSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <IlcOptimizationPreference>Size</IlcOptimizationPreference>
+    <StripSymbols>true</StripSymbols>
+    <DebugType>none</DebugType>
+    <ApplicationIcon>$(MSBuildThisFileDirectory)../../Bloxstrap/Luckstrap.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(LitePayloadPath)" Condition="'$(LitePayloadPath)' != ''">
+      <LogicalName>payload.gz</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

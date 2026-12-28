@@ -2817,4 +2817,94 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Accounts.NoteCharacterLimit" xml:space="preserve">
     <value>Note cannot exceed {0} characters</value>
   </data>
+  <data name="Menu.FastFlagEditor.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Menu.FastFlagEditor.RemoveDisallowed" xml:space="preserve">
+    <value>Remove disallowed flags</value>
+  </data>
+  <data name="Menu.FastFlagEditor.Allowed" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="Menu.FastFlagEditor.Disallowed" xml:space="preserve">
+    <value>Disabled by Roblox</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistLoading" xml:space="preserve">
+    <value>Checking Roblox official FastFlag allowlist...</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistOnline" xml:space="preserve">
+    <value>Synced Roblox official allowlist ({0} flags). Flags marked "Disabled by Roblox" are ignored by the client.</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistCache" xml:space="preserve">
+    <value>Could not fetch the online allowlist. Using last saved list ({0} flags).</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistUnavailable" xml:space="preserve">
+    <value>Allowlist is unavailable right now, flags are not marked.</value>
+  </data>
+  <data name="Menu.FastFlagEditor.RemoveDisallowedConfirm" xml:space="preserve">
+    <value>{0} FastFlags are not on Roblox's official allowlist and have no effect. Remove them from your configuration?</value>
+  </data>
+  <data name="Menu.FastFlagEditor.NoDisallowed" xml:space="preserve">
+    <value>No disallowed FastFlags found.</value>
+  </data>
+  <data name="Menu.FastFlags.AllowlistNotice" xml:space="preserve">
+    <value>Some preset options use FastFlags outside Roblox's official allowlist and have been disabled below because they would have no effect.</value>
+  </data>
+  <data name="Menu.FastFlags.DisallowedSuffix" xml:space="preserve">
+    <value>Not in Roblox's official allowlist: this setting has no effect.</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Section" xml:space="preserve">
+    <value>Migrate from another launcher</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Title" xml:space="preserve">
+    <value>Import from Corestrap / Bloxstrap</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Description" xml:space="preserve">
+    <value>Import FastFlags and custom mod files from an existing installation. Cookies and accounts are never touched, and existing mod files are not overwritten.</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Button" xml:space="preserve">
+    <value>Start import</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.NoneFound" xml:space="preserve">
+    <value>No Corestrap or Bloxstrap configuration folders were found on this PC.</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Confirm" xml:space="preserve">
+    <value>Found configuration in {0}.&#xA;&#xA;Import FastFlags and custom mod files into Luckstrap now?</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Done" xml:space="preserve">
+    <value>Import finished: {0} FastFlags added, {1} updated, {2} custom mod files copied ({3} existing skipped).&#xA;&#xA;Restart Luckstrap if FastFlags do not apply.</value>
+  </data>
+  <data name="Menu.Mods.TermsNotice" xml:space="preserve">
+    <value>Custom fonts, cursors, sounds and UI assets replace local Roblox files. Roblox's Terms of Use list replacing local assets as prohibited, and game updates may revert them. Use at your own discretion.</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Title" xml:space="preserve">
+    <value>Restore default mods</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Description" xml:space="preserve">
+    <value>Turn off all active mod presets and remove the custom font. Roblox will restore official files on next launch.</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Button" xml:space="preserve">
+    <value>Restore all</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Confirm" xml:space="preserve">
+    <value>Reset all mod presets and remove the custom font? Official Roblox files will be restored on next launch.</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Done" xml:space="preserve">
+    <value>All mods have been reset to default. Restart Roblox to finish restoring original files.</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_Fleasion" xml:space="preserve">
+    <value>Conflicting tool: Fleasion</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_Hosts" xml:space="preserve">
+    <value>Hosts file Roblox entries</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_FleasionFound" xml:space="preserve">
+    <value>Fleasion files detected on this PC. Older Fleasion versions (2.4.0 and below) are known to cause Roblox join error 529. Uninstall it completely if you do not need it.</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_HostsFound" xml:space="preserve">
+    <value>Found {0} hosts override(s) for Roblox domains. If you are not intentionally redirecting Roblox traffic, comment out or remove these lines and restart your PC:</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_Clean" xml:space="preserve">
+    <value>No local hosts overrides for Roblox domains found.</value>
+  </data>
 </root>

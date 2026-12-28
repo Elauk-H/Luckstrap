@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Shell;
 using System.Windows.Threading;
+using Bloxstrap.Utility;
 
 using Microsoft.Win32;
 
@@ -644,6 +645,19 @@ namespace Bloxstrap
                 Logger.WriteLine(LOG_IDENT, $"Startup complete in {startupWatch.ElapsedMilliseconds}ms, handing off to UI");
 
                 LaunchHandler.ProcessLaunchArgs();
+
+                // One-time migration prompt for users coming from Corestrap / Bloxstrap.
+                // Only on interactive menu/settings launches — never during game launches, upgrades or quiet runs.
+                if (!LaunchSettings.QuietFlag.Active &&
+                    !LaunchSettings.UninstallFlag.Active &&
+                    !LaunchSettings.WatcherFlag.Active &&
+                    !LaunchSettings.BackgroundUpdaterFlag.Active &&
+                    !LaunchSettings.UpgradeFlag.Active &&
+                    LaunchSettings.RobloxLaunchMode == Enums.LaunchMode.None &&
+                    LegacyImportPrompt.ShouldPromptFirstRun())
+                {
+                    LegacyImportPrompt.ScheduleFirstRunPrompt();
+                }
             }
 
             // you must *explicitly* call terminate when everything is done, it won't be called implicitly

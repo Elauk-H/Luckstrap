@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using Wpf.Ui.Mvvm.Contracts;
 
 using Bloxstrap.UI.Elements.Dialogs;
+using Bloxstrap.Utility;
 using Newtonsoft.Json.Linq;
 using System.Xml.Linq;
 
@@ -59,7 +60,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 {
                     // Enabled = true,
                     Name = pair.Key,
-                    Value = pair.Value.ToString()!
+                    Value = pair.Value.ToString()!,
+                    Status = GetAllowlistStatus(pair.Key)
                 };
 
                 /* if (entry.Name.StartsWith("Disable"))
@@ -303,7 +305,79 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         }
 
         // refresh list on page load to synchronize with preset page
-        private void Page_Loaded(object sender, RoutedEventArgs e) => ReloadList();
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            ReloadList();
+            await LoadAllowlistAsync();
+        }
+
+        private static string GetAllowlistStatus(string flagName)
+        {
+            var allow = RobloxFastFlagAllowlist.Current;
+            if (allow is null || allow.Count == 0)
+                return "";
+            return RobloxFastFlagAllowlist.IsAllowed(flagName, allow) ? Strings.Menu_FastFlagEditor_Allowed : Strings.Menu_FastFlagEditor_Disallowed;
+        }
+
+        private async System.Threading.Tasks.Task LoadAllowlistAsync()
+        {
+            AllowlistBar.Message = Strings.Menu_FastFlagEditor_AllowlistLoading;
+            AllowlistBar.IsOpen = true;
+
+            string cachePath = Path.Combine(Paths.Base, "Cache", "FastFlagAllowlist.json");
+            var (online, count) = await RobloxFastFlagAllowlist.RefreshAsync(App.HttpClient, cachePath, force: true);
+
+            ReloadList();
+
+            if (online && count > 0)
+            {
+                AllowlistBar.Severity = Wpf.Ui.Controls.InfoBarSeverity.Informational;
+                AllowlistBar.Message = String.Format(Strings.Menu_FastFlagEditor_AllowlistOnline, count);
+            }
+            else if (count > 0)
+            {
+                AllowlistBar.Severity = Wpf.Ui.Controls.InfoBarSeverity.Warning;
+                AllowlistBar.Message = String.Format(Strings.Menu_FastFlagEditor_AllowlistCache, count);
+            }
+            else
+            {
+                AllowlistBar.Severity = Wpf.Ui.Controls.InfoBarSeverity.Warning;
+                AllowlistBar.Message = Strings.Menu_FastFlagEditor_AllowlistUnavailable;
+            }
+
+            AllowlistBar.IsOpen = true;
+        }
+
+        private void CleanDisallowedButton_Click(object sender, RoutedEventArgs e)
+        {
+            var allow = RobloxFastFlagAllowlist.Current;
+            if (allow is null || allow.Count == 0)
+            {
+                Frontend.ShowMessageBox(Strings.Menu_FastFlagEditor_AllowlistUnavailable, MessageBoxImage.Warning);
+                return;
+            }
+
+            var badKeys = App.FastFlags.Prop.Keys.Where(k => !allow.Contains(k)).ToList();
+            if (badKeys.Count == 0)
+            {
+                Frontend.ShowMessageBox(Strings.Menu_FastFlagEditor_NoDisallowed, MessageBoxImage.Information);
+                return;
+            }
+
+            var result = Frontend.ShowMessageBox(
+                String.Format(Strings.Menu_FastFlagEditor_RemoveDisallowedConfirm, badKeys.Count),
+                MessageBoxImage.Question,
+                MessageBoxButton.YesNo);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            foreach (string key in badKeys)
+                App.FastFlags.SetValue(key, null);
+
+            App.FastFlags.Save();
+            ReloadList();
+        }
 
         private void DataGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
         {
