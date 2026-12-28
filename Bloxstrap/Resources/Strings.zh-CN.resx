@@ -2858,7 +2858,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>没有发现已失效的 FFlag。</value>
   </data>
   <data name="Menu.FastFlags.AllowlistNotice" xml:space="preserve">
-    <value>以下选项依赖的 FFlag 不在 Roblox 官方白名单内，开启也不会生效，已在下方暂时停用：</value>
+    <value>以下选项的 FFlag 不在 Roblox 官方白名单内、不会生效，已在下方暂时停用：</value>
   </data>
   <data name="Menu.FastFlags.DisallowedSuffix" xml:space="preserve">
     <value>不在 Roblox 官方白名单内：此设置不会生效。</value>
@@ -2924,6 +2924,6 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>恢复白名单限制</value>
   </data>
   <data name="Menu.FastFlags.EnableAnywayNotice" xml:space="preserve">
-    <value>已选择「仍要启用」：下方选项已解锁，可正常开启并保存。注意：不在官方白名单内的 FFlag 官方客户端仍会忽略，不保证生效。</value>
+    <value>已选择「仍要启用」：下方选项已解锁，可正常开启并保存。&#x0A;注意：不在官方白名单内的 FFlag 官方客户端仍会忽略，不保证生效。</value>
   </data>
 </root>
