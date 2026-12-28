@@ -94,13 +94,18 @@
   .art:hover .shot-sm { transform: rotate(2.4deg) translateY(-4px); }
 
   /* ---------- video ---------- */
-  .video-band { display: block; margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color .2s; }
-  .video-band:hover { border-color: var(--green); }
-  .video-band-inner { display: grid; grid-template-columns: 240px 1fr auto; gap: 22px; align-items: center; }
-  .video-band img { display: block; width: 240px; height: 136px; object-fit: cover; }
-  .video-txt b { display: block; font-size: 16.5px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
-  .video-txt span { font-size: 13.5px; color: var(--fg-3); }
-  .video-go { padding-right: 24px; font-size: 14px; font-weight: 700; color: var(--green); white-space: nowrap; }
+  .video-card { margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .video-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .video-head b { font-size: 15px; font-weight: 700; color: var(--fg); }
+  .video-head span.sub { font-size: 12.5px; color: var(--fg-3); margin-left: 8px; font-weight: 400; }
+  .video-head a { font-size: 13px; font-weight: 700; color: var(--green); }
+  .video-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #050706; max-height: 640px; margin: 0 auto; }
+  .video-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .video-poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #050706 url('assets/bili-cover.jpg') center/cover no-repeat; display: flex; align-items: center; justify-content: center; transition: filter .2s; }
+  .video-poster:hover { filter: brightness(1.12); }
+  .video-play-btn { width: 78px; height: 78px; border-radius: 50%; background: rgba(61,220,90,.92); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 32px rgba(0,0,0,.55); }
+  .video-play-btn svg { width: 34px; height: 34px; fill: #04170a; margin-left: 5px; }
+  .video-poster-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 22px 18px; background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; font-size: 15px; font-weight: 600; text-align: left; }
 
   /* ---------- features ---------- */
   .features { padding: 52px 0 0; }
@@ -210,13 +215,18 @@
       </div>
     </section>
 
-    <a class="video-band" href="https://www.bilibili.com/video/BV1aqS7zyEwD/" target="_blank" rel="noopener">
-      <div class="video-band-inner">
-        <img src="../assets/bili-cover.jpg" alt="Luckstrap demo video cover" loading="lazy">
-        <div class="video-txt"><b>Luckstrap demo video (Bilibili, Chinese UI)</b><span>46 seconds of the interface, themes, FFlags, friends and accounts</span></div>
-        <span class="video-go">Watch on Bilibili</span>
+    <div class="video-card">
+      <div class="video-head">
+        <div><b>Luckstrap demo video</b><span class="sub">46s · via Bilibili</span></div>
+        <a href="https://www.bilibili.com/video/BV1aqS7zyEwD/" target="_blank" rel="noopener">Watch on Bilibili ↗</a>
       </div>
-    </a>
+      <div class="video-stage">
+        <button type="button" class="video-poster" onclick="loadBiliVideo(this)" aria-label="Luckstrap demo video">
+          <span class="video-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="video-poster-cap">Click to play demo video</span>
+        </button>
+      </div>
+    </div>
 
     <section class="features" id="features">
       <div class="sec-title"><h2>Features</h2><span>What Luckstrap adds on top of the stock Roblox launcher</span></div>
@@ -321,5 +331,19 @@
   </footer>
 </div>
 
+
+<script>
+function loadBiliVideo(btn) {
+  var stage = btn.parentElement;
+  var iframe = document.createElement('iframe');
+  iframe.src = 'https://player.bilibili.com/player.html?bvid=BV1aqS7zyEwD&page=1&autoplay=1&danmaku=0';
+  iframe.setAttribute('scrolling', 'no');
+  iframe.setAttribute('frameborder', 'no');
+  iframe.setAttribute('allowfullscreen', 'true');
+  iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
+  stage.innerHTML = '';
+  stage.appendChild(iframe);
+}
+</script>
 </body>
 </html>
