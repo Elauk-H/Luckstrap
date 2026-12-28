@@ -112,7 +112,10 @@ namespace Bloxstrap.Utility
                         try
                         {
                             var parsed = ParseFlagsJson(File.ReadAllText(flagsFile));
-                            MergeFlags(liveFlags, parsed, ref result.FlagsAdded, ref result.FlagsUpdated);
+                            int added = 0, updated = 0;
+                            MergeFlags(liveFlags, parsed, ref added, ref updated);
+                            result.FlagsAdded += added;
+                            result.FlagsUpdated += updated;
                         }
                         catch
                         {
