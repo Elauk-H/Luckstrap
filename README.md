@@ -20,14 +20,14 @@
   <a href="https://github.com/hckerelauk-git/Luckstrap/blob/main/LICENSE"><img src="https://img.shields.io/github/license/hckerelauk-git/Luckstrap?label=%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE&color=blue" alt="License"></a>
 </p>
 
-## ▶ 实机演示视频（B站 · 46 秒）
+## ▶ 实机演示视频（B站 · 68 秒 · v3.7.1）
 
 <p align="center">
-  <a href="https://www.bilibili.com/video/BV1aqS7zyEwD/">
-    <img src="https://luckstrap.elauk.top/assets/bili-cover.jpg" alt="Luckstrap 实机演示视频（点击在 B 站观看）" width="720">
+  <a href="https://www.bilibili.com/video/BV1L92pztEQ5/">
+    <img src="https://luckstrap.elauk.top/assets/bili-cover-v371.jpg" alt="Luckstrap 实机演示视频（点击在 B 站观看）" width="720">
   </a>
   <br>
-  <a href="https://www.bilibili.com/video/BV1aqS7zyEwD/"><b>👉 点击图片去 B 站看完整演示</b></a>
+  <a href="https://www.bilibili.com/video/BV1L92pztEQ5/"><b>👉 点击图片去 B 站看完整演示</b></a>
 </p>
 
 ## ⚡ 国内高速下载（镜像直连，无需翻墙）
@@ -125,7 +125,7 @@ MIT
 <h1 align="center">Luckstrap</h1>
 
 <p align="center">
-  <a href="https://www.bilibili.com/video/BV1aqS7zyEwD/"><b>▶ Demo video (Bilibili, 46s, Chinese UI)</b></a>
+  <a href="https://www.bilibili.com/video/BV1L92pztEQ5/"><b>▶ Demo video (Bilibili, 68s, v3.7.1, Chinese UI)</b></a>
 </p>
 
 ----
