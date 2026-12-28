@@ -22,6 +22,17 @@
         <TextBlock Margin="0,0,0,8" Text="{x:Static resources:Strings.Menu_Bloxstrap_Description}" FontSize="14" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
+        <!-- ── 迁移导入 ───────────────────────────────────────────── -->
+        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_Import_Section}" FontSize="20" FontWeight="Medium" Margin="0,8,0,0" />
+
+        <controls:OptionControl
+            Header="{x:Static resources:Strings.Menu_Bloxstrap_Import_Title}"
+            Description="{x:Static resources:Strings.Menu_Bloxstrap_Import_Description}">
+            <ui:Button Icon="ArrowSync24"
+                       Content="{x:Static resources:Strings.Menu_Bloxstrap_Import_Button}"
+                       Click="ImportFromLegacyButton_Click" />
+        </controls:OptionControl>
+
         <!-- ── 更新 ─────────────────────────────────────────────── -->
         <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_Updates_Section}" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
 
@@ -65,7 +76,7 @@
             Header="{x:Static resources:Strings.Accounts_ExportBundleTitle}"
             Description="{x:Static resources:Strings.Accounts_ExportBundleDescription}">
             <ui:Button Content="{x:Static resources:Strings.Accounts_ExportBundleButton}"
-                       Icon="ArrowDownload24"
+                       Icon="ArrowSync24"
                        Command="{Binding ExportBundleCommand, Mode=OneWay}" />
         </controls:OptionControl>
 

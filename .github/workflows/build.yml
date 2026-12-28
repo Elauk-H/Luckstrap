@@ -100,7 +100,10 @@ jobs:
           -p:DebugType=None -p:DebugSymbols=false
           -o publish/full
 
-      - name: Publish lite
+      # lite 外层包一层不依赖 .NET 的 NativeAOT 原生引导壳：
+      # 没装 .NET 10 桌面运行时的电脑双击 lite 也能弹窗并一键下载安装运行时（托管代码在缺 CLR 时根本进不去 Main）。
+      # 引导壳装好运行时后释放内嵌的托管主程序并启动；主程序的安装/自更新仍按原逻辑处理纯托管 exe。
+      - name: Publish lite payload (framework-dependent app)
         run: >
           dotnet publish Bloxstrap/Bloxstrap.csproj
           -c Release -r win-x64 --self-contained false
@@ -110,7 +113,42 @@ jobs:
           -p:CommitHash=${{ github.sha }}
           -p:CommitRef=${{ github.ref_type }}/${{ github.ref_name }}
           -p:DebugType=None -p:DebugSymbols=false
-          -o publish/lite
+          -o publish/lite-app
+
+      - name: Build lite native bootstrapper
+        shell: pwsh
+        run: |
+          $payload = (Resolve-Path 'publish/lite-app/Luckstrap.exe').Path
+          $gzPath = Join-Path $PWD 'tools/LiteBootstrapper/payload.gz'
+
+          $inFs = [IO.File]::OpenRead($payload)
+          $outFs = [IO.File]::Create($gzPath)
+          try {
+            $gz = [IO.Compression.GZipStream]::new($outFs, [IO.Compression.CompressionMode]::Compress, $true)
+            try { $inFs.CopyTo($gz) } finally { $gz.Dispose() }
+          } finally {
+            $outFs.Dispose()
+            $inFs.Dispose()
+          }
+
+          dotnet publish tools/LiteBootstrapper/LiteBootstrapper.csproj `
+            -c Release -r win-x64 `
+            -p:LitePayloadPath="$gzPath" `
+            -p:CommitHash=${{ github.sha }} `
+            -p:CommitRef=${{ github.ref_type }}/${{ github.ref_name }} `
+            -o publish/lite
+          if ($LASTEXITCODE -ne 0) { throw "NativeAOT lite bootstrapper build failed" }
+
+          Remove-Item $gzPath -Force -ErrorAction SilentlyContinue
+
+      - name: Smoke test lite native bootstrapper
+        shell: pwsh
+        run: |
+          # Runner has .NET 10 SDK installed, so --check-runtime must return 0 without showing UI or launching payload.
+          # This proves the outer native stub runs on its own (NativeAOT) and detects runtime presence accurately.
+          & './publish/lite/Luckstrap.exe' --check-runtime
+          if ($LASTEXITCODE -ne 0) { throw "Lite bootstrapper --check-runtime failed with exit code $LASTEXITCODE" }
+          Write-Host "Lite native bootstrapper smoke test passed"
 
       - name: Publish full-compressed
         run: >
@@ -144,7 +182,7 @@ jobs:
         run: |
           $expect = [ordered]@{
             'full'            = @{ Min = 140; Max = 220; Single = $true }
-            'lite'            = @{ Min = 10;  Max = 60;  Single = $true }
+            'lite'            = @{ Min = 5;   Max = 60;  Single = $true }
             'full-compressed' = @{ Min = 60;  Max = 110; Single = $true }
             'lite-folder'     = @{ Min = 8;   Max = 40;  Single = $false }
           }
@@ -184,7 +222,8 @@ jobs:
           # 变体标识必须真的写进程序集。没写进去的话自更新会静默退回默认的
           # full-compressed，用户下错版本不会报错，但会被悄悄换掉发行形态。
           # 压缩单文件里的程序集是打包过的，扫不出来，只查没压缩的那份和 lite-folder 的 dll
-          $liteText = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes('publish/lite/Luckstrap.exe'))
+          # 最终外层是 NativeAOT 原生引导壳，LuckstrapVariant 元数据在内嵌的托管主程序里
+          $liteText = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes('publish/lite-app/Luckstrap.exe'))
 
           if ($liteText -notmatch 'LuckstrapVariant') {
             throw 'publish/lite/Luckstrap.exe 里没有 LuckstrapVariant 元数据'

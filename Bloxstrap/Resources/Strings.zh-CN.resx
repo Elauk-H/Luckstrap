@@ -2827,4 +2827,94 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Accounts.NoteCharacterLimit" xml:space="preserve">
     <value>备注最长 {0} 个字符</value>
   </data>
+  <data name="Menu.FastFlagEditor.Status" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Menu.FastFlagEditor.RemoveDisallowed" xml:space="preserve">
+    <value>清理已失效项</value>
+  </data>
+  <data name="Menu.FastFlagEditor.Allowed" xml:space="preserve">
+    <value>生效中</value>
+  </data>
+  <data name="Menu.FastFlagEditor.Disallowed" xml:space="preserve">
+    <value>已被官方禁用</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistLoading" xml:space="preserve">
+    <value>正在同步 Roblox 官方 FFlag 白名单…</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistOnline" xml:space="preserve">
+    <value>已同步 Roblox 官方白名单（共 {0} 项）。标为「已被官方禁用」的 FFlag 不会生效，可点击「清理已失效项」批量移除。</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistCache" xml:space="preserve">
+    <value>在线同步白名单失败，正在使用上次保存的名单（{0} 项）。</value>
+  </data>
+  <data name="Menu.FastFlagEditor.AllowlistUnavailable" xml:space="preserve">
+    <value>暂时无法获取官方白名单，本次不标记失效项。</value>
+  </data>
+  <data name="Menu.FastFlagEditor.RemoveDisallowedConfirm" xml:space="preserve">
+    <value>有 {0} 条 FFlag 不在 Roblox 官方白名单内，设置后不会生效。确定把它们从当前配置中移除吗？</value>
+  </data>
+  <data name="Menu.FastFlagEditor.NoDisallowed" xml:space="preserve">
+    <value>没有发现已失效的 FFlag。</value>
+  </data>
+  <data name="Menu.FastFlags.AllowlistNotice" xml:space="preserve">
+    <value>以下选项依赖的 FFlag 不在 Roblox 官方白名单内，开启也不会生效，已在下方暂时停用：</value>
+  </data>
+  <data name="Menu.FastFlags.DisallowedSuffix" xml:space="preserve">
+    <value>不在 Roblox 官方白名单内：此设置不会生效。</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Section" xml:space="preserve">
+    <value>从其他启动器迁移</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Title" xml:space="preserve">
+    <value>从 Corestrap / Bloxstrap 导入</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Description" xml:space="preserve">
+    <value>从本机已有的 Corestrap 或 Bloxstrap 目录导入 FFlag 和自定义模组文件。不会读取账号 Cookie，也不会覆盖你已存在的模组文件。</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Button" xml:space="preserve">
+    <value>开始导入</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.NoneFound" xml:space="preserve">
+    <value>没有在这台电脑上找到 Corestrap 或 Bloxstrap 的配置目录。</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Confirm" xml:space="preserve">
+    <value>在 {0} 中检测到旧启动器配置。&#xA;&#xA;现在把 FFlag 和自定义模组文件导入 Luckstrap 吗？</value>
+  </data>
+  <data name="Menu.Bloxstrap.Import.Done" xml:space="preserve">
+    <value>导入完成：新增 {0} 条 FFlag、更新 {1} 条，复制 {2} 个自定义模组文件（跳过 {3} 个已存在文件）。&#xA;&#xA;如部分 FFlag 未生效，重启 Luckstrap 后再试。</value>
+  </data>
+  <data name="Menu.Mods.TermsNotice" xml:space="preserve">
+    <value>自定义字体、光标、音效和界面素材会替换本地 Roblox 文件。Roblox 官方用户条款将替换本地素材列为违规行为，且游戏更新后可能被还原。请自行权衡后使用。</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Title" xml:space="preserve">
+    <value>一键还原默认模组</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Description" xml:space="preserve">
+    <value>关闭所有模组预设并移除自定义字体。Roblox 会在下次启动时自动恢复官方原版文件。</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Button" xml:space="preserve">
+    <value>全部还原</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Confirm" xml:space="preserve">
+    <value>确定把所有模组预设和自定义字体恢复默认吗？Roblox 会在下次启动时恢复官方原版文件。</value>
+  </data>
+  <data name="Menu.Mods.RestoreAll.Done" xml:space="preserve">
+    <value>所有模组已恢复默认。重启 Roblox 即可恢复官方原版文件。</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_Fleasion" xml:space="preserve">
+    <value>冲突软件残留：Fleasion</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_Hosts" xml:space="preserve">
+    <value>Hosts 文件 Roblox 相关条目</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_FleasionFound" xml:space="preserve">
+    <value>检测到 Fleasion 相关文件残留。旧版 Fleasion（2.4.0 及以下）已知会导致 Roblox 加入游戏报错 529。如不再使用建议彻底卸载并重启电脑。</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_HostsFound" xml:space="preserve">
+    <value>发现 {0} 条针对 Roblox 域名的 hosts 指向规则。若非你本人刻意设置，建议注释或删除以下条目并重启电脑：</value>
+  </data>
+  <data name="Menu.Network.LocalConflict_Clean" xml:space="preserve">
+    <value>Hosts 文件中没有针对 Roblox 域名的异常指向。</value>
+  </data>
 </root>

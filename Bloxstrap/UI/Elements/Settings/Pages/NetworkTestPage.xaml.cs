@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Windows;
 using Bloxstrap.Models.Entities;
+using Bloxstrap.Utility;
 using Wpf.Ui.Controls;
 
 namespace Bloxstrap.UI.Elements.Settings.Pages
@@ -106,15 +107,83 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 }
             }
 
+            int localWarnings = AppendLocalConflictChecks(results);
+
             _running = false;
             RunButton.IsEnabled = true;
 
-            int failed = results.Count - passed;
+            int networkFailed = Targets.Length - passed;
+            int failed = networkFailed + localWarnings;
 
             if (failed == 0)
                 ShowStatus(Strings.Dlg_118, String.Format(Strings.DlgF_AllPassed, passed), InfoBarSeverity.Success);
             else
                 ShowStatus(String.Format(Strings.DlgF_SomeFailed, failed), String.Format(Strings.DlgF_FailedDetail, passed, failed), InfoBarSeverity.Warning);
+        }
+
+        private static int AppendLocalConflictChecks(List<NetworkProbeResult> results)
+        {
+            int warnings = 0;
+
+            // 1. Fleasion residue check (older Fleasion <= 2.4.0 breaks Roblox game joins with error 529)
+            try
+            {
+                var candidates = new List<string>
+                {
+                    Path.Combine(Paths.LocalAppData, "Fleasion"),
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Fleasion"),
+                    Path.Combine(Paths.System, "Fleasion")
+                };
+                var found = NetworkConflictChecker.FindExistingPaths(candidates);
+                bool running = false;
+                try { running = Process.GetProcessesByName("Fleasion").Length > 0; } catch { }
+
+                if (found.Count > 0 || running)
+                {
+                    warnings++;
+                    results.Add(new NetworkProbeResult
+                    {
+                        Name = Strings.Menu_Network_LocalConflict_Fleasion,
+                        Status = "⚠",
+                        Ok = false,
+                        Detail = Strings.Menu_Network_LocalConflict_FleasionFound + (found.Count > 0 ? "\n" + string.Join("\n", found.Take(3)) : "")
+                    });
+                }
+            }
+            catch { }
+
+            // 2. Hosts file overrides pointing Roblox domains away from official IPs
+            try
+            {
+                string hostsPath = Path.Combine(Paths.System, "drivers", "etc", "hosts");
+                string content = File.Exists(hostsPath) ? File.ReadAllText(hostsPath) : "";
+                var entries = NetworkConflictChecker.FindRobloxHostsEntries(content);
+
+                if (entries.Count > 0)
+                {
+                    warnings++;
+                    results.Add(new NetworkProbeResult
+                    {
+                        Name = Strings.Menu_Network_LocalConflict_Hosts,
+                        Status = "⚠",
+                        Ok = false,
+                        Detail = String.Format(Strings.Menu_Network_LocalConflict_HostsFound, entries.Count) + "\n" + string.Join("\n", entries.Take(5))
+                    });
+                }
+                else
+                {
+                    results.Add(new NetworkProbeResult
+                    {
+                        Name = Strings.Menu_Network_LocalConflict_Hosts,
+                        Status = "✓",
+                        Ok = true,
+                        Detail = Strings.Menu_Network_LocalConflict_Clean
+                    });
+                }
+            }
+            catch { }
+
+            return warnings;
         }
 
         private void OnCopy(object sender, RoutedEventArgs e)

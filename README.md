@@ -91,7 +91,7 @@
 
 **会被封号吗**
 
-不会。不修改游戏进程，不读写游戏内存。
+Luckstrap 不注入游戏进程、不读写游戏内存。FFlag 不在 Roblox 官方白名单内时只是被客户端忽略（不生效，官方说明不因此处罚）；但自定义字体、光标、音效等模组会替换本地游戏资源，属于官方用户条款中的灰色地带，请自行权衡使用。多账号登录态仅保存在本机，请勿把账号 Cookie 分享给他人。
 
 **提示缺少 DLL**
 
@@ -178,7 +178,7 @@ The `?` next to each setting links to its page.
 
 **Will this get me banned**
 
-No. The game process is not modified, and game memory is not read or written.
+Luckstrap does not inject into or read/write game process memory. FastFlags that are not on Roblox's official allowlist are simply ignored by the client (per Roblox's official announcement, no punishment is applied for that). However, mods that replace local game assets (such as custom fonts, cursors or sounds) fall into a grey area under Roblox's Terms of Use — use them at your own discretion. Saved account sessions stay on your local machine; never share your cookies.
 
 **Missing DLL**
 

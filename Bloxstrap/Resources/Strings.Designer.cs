@@ -7435,5 +7435,274 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Accounts.NoteCharacterLimit", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Status.
+        /// </summary>
+        public static string Menu_FastFlagEditor_Status {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.Status", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove disallowed flags.
+        /// </summary>
+        public static string Menu_FastFlagEditor_RemoveDisallowed {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.RemoveDisallowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allowed.
+        /// </summary>
+        public static string Menu_FastFlagEditor_Allowed {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.Allowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disabled by Roblox.
+        /// </summary>
+        public static string Menu_FastFlagEditor_Disallowed {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.Disallowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Checking Roblox official FastFlag allowlist....
+        /// </summary>
+        public static string Menu_FastFlagEditor_AllowlistLoading {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.AllowlistLoading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Synced Roblox official allowlist ({0} flags). Flags marked ".
+        /// </summary>
+        public static string Menu_FastFlagEditor_AllowlistOnline {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.AllowlistOnline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not fetch the online allowlist. Using last saved list .
+        /// </summary>
+        public static string Menu_FastFlagEditor_AllowlistCache {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.AllowlistCache", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allowlist is unavailable right now, flags are not marked..
+        /// </summary>
+        public static string Menu_FastFlagEditor_AllowlistUnavailable {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.AllowlistUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} FastFlags are not on Roblox's official allowlist and hav.
+        /// </summary>
+        public static string Menu_FastFlagEditor_RemoveDisallowedConfirm {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.RemoveDisallowedConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No disallowed FastFlags found..
+        /// </summary>
+        public static string Menu_FastFlagEditor_NoDisallowed {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.NoDisallowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Some preset options use FastFlags outside Roblox's official .
+        /// </summary>
+        public static string Menu_FastFlags_AllowlistNotice {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.AllowlistNotice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not in Roblox's official allowlist: this setting has no effe.
+        /// </summary>
+        public static string Menu_FastFlags_DisallowedSuffix {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.DisallowedSuffix", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Migrate from another launcher.
+        /// </summary>
+        public static string Menu_Bloxstrap_Import_Section {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Import.Section", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Import from Corestrap / Bloxstrap.
+        /// </summary>
+        public static string Menu_Bloxstrap_Import_Title {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Import.Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Import FastFlags and custom mod files from an existing insta.
+        /// </summary>
+        public static string Menu_Bloxstrap_Import_Description {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Import.Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Start import.
+        /// </summary>
+        public static string Menu_Bloxstrap_Import_Button {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Import.Button", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No Corestrap or Bloxstrap configuration folders were found o.
+        /// </summary>
+        public static string Menu_Bloxstrap_Import_NoneFound {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Import.NoneFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Found configuration in {0}.  Import FastFlags and custom mod.
+        /// </summary>
+        public static string Menu_Bloxstrap_Import_Confirm {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Import.Confirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Import finished: {0} FastFlags added, {1} updated, {2} custo.
+        /// </summary>
+        public static string Menu_Bloxstrap_Import_Done {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Import.Done", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Custom fonts, cursors, sounds and UI assets replace local Ro.
+        /// </summary>
+        public static string Menu_Mods_TermsNotice {
+            get {
+                return ResourceManager.GetString("Menu.Mods.TermsNotice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Restore default mods.
+        /// </summary>
+        public static string Menu_Mods_RestoreAll_Title {
+            get {
+                return ResourceManager.GetString("Menu.Mods.RestoreAll.Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Turn off all active mod presets and remove the custom font. .
+        /// </summary>
+        public static string Menu_Mods_RestoreAll_Description {
+            get {
+                return ResourceManager.GetString("Menu.Mods.RestoreAll.Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Restore all.
+        /// </summary>
+        public static string Menu_Mods_RestoreAll_Button {
+            get {
+                return ResourceManager.GetString("Menu.Mods.RestoreAll.Button", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reset all mod presets and remove the custom font? Official R.
+        /// </summary>
+        public static string Menu_Mods_RestoreAll_Confirm {
+            get {
+                return ResourceManager.GetString("Menu.Mods.RestoreAll.Confirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to All mods have been reset to default. Restart Roblox to finis.
+        /// </summary>
+        public static string Menu_Mods_RestoreAll_Done {
+            get {
+                return ResourceManager.GetString("Menu.Mods.RestoreAll.Done", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Conflicting tool: Fleasion.
+        /// </summary>
+        public static string Menu_Network_LocalConflict_Fleasion {
+            get {
+                return ResourceManager.GetString("Menu.Network.LocalConflict_Fleasion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hosts file Roblox entries.
+        /// </summary>
+        public static string Menu_Network_LocalConflict_Hosts {
+            get {
+                return ResourceManager.GetString("Menu.Network.LocalConflict_Hosts", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fleasion files detected on this PC. Older Fleasion versions .
+        /// </summary>
+        public static string Menu_Network_LocalConflict_FleasionFound {
+            get {
+                return ResourceManager.GetString("Menu.Network.LocalConflict_FleasionFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Found {0} hosts override(s) for Roblox domains. If you are n.
+        /// </summary>
+        public static string Menu_Network_LocalConflict_HostsFound {
+            get {
+                return ResourceManager.GetString("Menu.Network.LocalConflict_HostsFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No local hosts overrides for Roblox domains found..
+        /// </summary>
+        public static string Menu_Network_LocalConflict_Clean {
+            get {
+                return ResourceManager.GetString("Menu.Network.LocalConflict_Clean", resourceCulture);
+            }
+        }
     }
 }
