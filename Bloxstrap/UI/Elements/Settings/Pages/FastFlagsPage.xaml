@@ -16,14 +16,13 @@
         <TextBlock Margin="0,0,0,16" Text="{x:Static resources:Strings.Menu_FastFlags_Description}" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
         <Grid Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <ui:InfoBar x:Name="PresetAllowlistBar" Grid.Column="0" Severity="Warning" IsOpen="False" IsClosable="False" Margin="0,0,10,0" VerticalAlignment="Center" />
-            <ui:Button x:Name="EnableAnywayButton" Grid.Column="1"
+            <ui:InfoBar x:Name="PresetAllowlistBar"
+                        Severity="Warning" IsOpen="False" IsClosable="False"
+                        Padding="14,16,155,16" VerticalAlignment="Center" />
+            <ui:Button x:Name="EnableAnywayButton"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
                        Content="{x:Static resources:Strings.Menu_FastFlags_EnableAnyway}"
-                       Click="EnableAnywayButton_Click" Visibility="Collapsed" VerticalAlignment="Center" />
+                       Click="EnableAnywayButton_Click" Visibility="Collapsed" />
         </Grid>
 
         <ui:CardAction Icon="BookQuestionMark24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags">

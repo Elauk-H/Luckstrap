@@ -1,4 +1,9 @@
-# Luckstrap v3.7.1
+# Luckstrap v3.7.2
+
+## What's new in v3.7.2
+
+- **"Enable anyway" button is now placed inside the yellow allowlist warning bar itself** (right-aligned inside the bar), instead of floating outside to its right.
+- Reserved right-side padding inside the warning bar keeps the notice text clear of the button, and formatted the override notice onto short lines so it never gets clipped.
 
 ## What's new in v3.7.1
 
