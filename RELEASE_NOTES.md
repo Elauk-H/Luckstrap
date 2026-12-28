@@ -1,13 +1,8 @@
-# Luckstrap v3.7.2
-
-## What's new in v3.7.2
-
-- **"Enable anyway" button is now placed inside the yellow allowlist warning bar itself** (right-aligned inside the bar), instead of floating outside to its right.
-- Reserved right-side padding inside the warning bar keeps the notice text clear of the button, and formatted the override notice onto short lines so it never gets clipped.
+# Luckstrap v3.7.1
 
 ## What's new in v3.7.1
 
-- **"Enable anyway" button on the FastFlag preset allowlist warning bar**: presets that rely on flags outside Roblox's official allowlist (such as FPS cap, shadows and post-processing) are disabled by default, and can now be unlocked directly from the warning bar via **Enable anyway**.
+- **"Enable anyway" button inside the FastFlag preset allowlist warning bar**: presets that rely on flags outside Roblox's official allowlist (such as FPS cap, shadows and post-processing) are disabled by default, and can now be unlocked directly via **Enable anyway** placed on the right side inside the yellow warning bar (with reserved padding so the button never overlaps the notice text).
 - Unlocked presets can be toggled and saved to `ClientAppSettings.json` normally. The warning bar keeps an explicit notice that Roblox's official client still ignores non-allowlisted flags (so they are not guaranteed to take effect), and the button switches to **Restore allowlist limits** so you can re-lock them anytime.
 - The choice is persisted in `Settings.json` (`FFlagAllowlistOverride`, default `false`).
 
