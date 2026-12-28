@@ -7528,6 +7528,33 @@ namespace Bloxstrap.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Some preset options use FastFlags outside Roblox's official .
         /// </summary>
+        /// <summary>
+        ///   Looks up a localized string similar to Enable anyway.
+        /// </summary>
+        public static string Menu_FastFlags_EnableAnyway {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.EnableAnyway", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Restore allowlist limits.
+        /// </summary>
+        public static string Menu_FastFlags_RestoreLock {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.RestoreLock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enable anyway is on: options below are unlocked and can be saved normally.
+        /// </summary>
+        public static string Menu_FastFlags_EnableAnywayNotice {
+            get {
+                return ResourceManager.GetString("Menu.FastFlags.EnableAnywayNotice", resourceCulture);
+            }
+        }
+
         public static string Menu_FastFlags_AllowlistNotice {
             get {
                 return ResourceManager.GetString("Menu.FastFlags.AllowlistNotice", resourceCulture);

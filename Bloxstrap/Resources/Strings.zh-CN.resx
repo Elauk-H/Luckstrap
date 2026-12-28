@@ -2917,4 +2917,13 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Menu.Network.LocalConflict_Clean" xml:space="preserve">
     <value>Hosts 文件中没有针对 Roblox 域名的异常指向。</value>
   </data>
+  <data name="Menu.FastFlags.EnableAnyway" xml:space="preserve">
+    <value>仍要启用</value>
+  </data>
+  <data name="Menu.FastFlags.RestoreLock" xml:space="preserve">
+    <value>恢复白名单限制</value>
+  </data>
+  <data name="Menu.FastFlags.EnableAnywayNotice" xml:space="preserve">
+    <value>已选择「仍要启用」：下方选项已解锁，可正常开启并保存。注意：不在官方白名单内的 FFlag 官方客户端仍会忽略，不保证生效。</value>
+  </data>
 </root>

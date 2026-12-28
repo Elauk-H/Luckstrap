@@ -2907,4 +2907,13 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Menu.Network.LocalConflict_Clean" xml:space="preserve">
     <value>No local hosts overrides for Roblox domains found.</value>
   </data>
+  <data name="Menu.FastFlags.EnableAnyway" xml:space="preserve">
+    <value>Enable anyway</value>
+  </data>
+  <data name="Menu.FastFlags.RestoreLock" xml:space="preserve">
+    <value>Restore allowlist limits</value>
+  </data>
+  <data name="Menu.FastFlags.EnableAnywayNotice" xml:space="preserve">
+    <value>Enable anyway is on: options below are unlocked and can be saved normally. Note: FFlags outside Roblox's official allowlist are still ignored by the official client, so they are not guaranteed to take effect.</value>
+  </data>
 </root>
