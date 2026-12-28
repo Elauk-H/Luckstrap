@@ -75,6 +75,12 @@ namespace Bloxstrap.Models.Persistable
         /// </summary>
         public bool StudioCheckForUpdates { get; set; } = true;
 
+        /// <summary>
+        /// 用户在 FFlags 白名单警告条点了「仍要启用」：允许编辑并保存不在官方白名单内的预设 FFlag。
+        /// 默认 false（仍按官方白名单停用）。
+        /// </summary>
+        public bool FFlagAllowlistOverride { get; set; } = false;
+
         /// <summary>Roblox 进程优先级，启动后由 Watcher 应用一次。Normal 表示不修改。</summary>
         public ProcessPriorityOption ProcessPriority { get; set; } = ProcessPriorityOption.Normal;
     }
