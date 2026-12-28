@@ -5,6 +5,7 @@
 - **"Enable anyway" button inside the FastFlag preset allowlist warning bar**: presets that rely on flags outside Roblox's official allowlist (such as FPS cap, shadows and post-processing) are disabled by default, and can now be unlocked directly via **Enable anyway** placed on the right side inside the yellow warning bar (with reserved padding so the button never overlaps the notice text).
 - Unlocked presets can be toggled and saved to `ClientAppSettings.json` normally. The warning bar keeps an explicit notice that Roblox's official client still ignores non-allowlisted flags (so they are not guaranteed to take effect), and the button switches to **Restore allowlist limits** so you can re-lock them anytime.
 - The choice is persisted in `Settings.json` (`FFlagAllowlistOverride`, default `false`).
+- **Network diagnostics local checks display fix**: Fleasion residue and hosts-file Roblox entries checks now also show up as rows in the on-screen result list (previously they were computed and written to the copied report but not rendered due to list rebinding), and a clean Fleasion status row is shown when no residue is found.
 
 ## v3.7.0 Highlights
 

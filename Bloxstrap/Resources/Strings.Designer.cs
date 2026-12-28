@@ -7731,5 +7731,14 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Menu.Network.LocalConflict_Clean", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Fleasion leftover files or running process found..
+        /// </summary>
+        public static string Menu_Network_LocalConflict_FleasionClean {
+            get {
+                return ResourceManager.GetString("Menu.Network.LocalConflict_FleasionClean", resourceCulture);
+            }
+        }
     }
 }

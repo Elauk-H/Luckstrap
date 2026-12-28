@@ -2907,6 +2907,9 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Menu.Network.LocalConflict_Clean" xml:space="preserve">
     <value>No local hosts overrides for Roblox domains found.</value>
   </data>
+  <data name="Menu.Network.LocalConflict_FleasionClean" xml:space="preserve">
+    <value>No Fleasion leftover files or running process found.</value>
+  </data>
   <data name="Menu.FastFlags.EnableAnyway" xml:space="preserve">
     <value>Enable anyway</value>
   </data>

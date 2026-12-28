@@ -108,6 +108,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             }
 
             int localWarnings = AppendLocalConflictChecks(results);
+            // Rebind a fresh list instance so appended local check rows are rendered by ItemsControl.
+            ResultList.ItemsSource = results.ToList();
 
             _running = false;
             RunButton.IsEnabled = true;
@@ -147,6 +149,16 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                         Status = "⚠",
                         Ok = false,
                         Detail = Strings.Menu_Network_LocalConflict_FleasionFound + (found.Count > 0 ? "\n" + string.Join("\n", found.Take(3)) : "")
+                    });
+                }
+                else
+                {
+                    results.Add(new NetworkProbeResult
+                    {
+                        Name = Strings.Menu_Network_LocalConflict_Fleasion,
+                        Status = "✓",
+                        Ok = true,
+                        Detail = Strings.Menu_Network_LocalConflict_FleasionClean
                     });
                 }
             }
