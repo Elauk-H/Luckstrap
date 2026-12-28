@@ -101,7 +101,7 @@
   .video-head a { font-size: 13px; font-weight: 700; color: var(--green); }
   .video-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #050706; max-height: 640px; margin: 0 auto; }
   .video-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  .video-poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #050706 url('assets/bili-cover.jpg') center/cover no-repeat; display: flex; align-items: center; justify-content: center; transition: filter .2s; }
+  .video-poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #050706 url('/assets/bili-cover-v371.jpg') center/cover no-repeat; display: flex; align-items: center; justify-content: center; transition: filter .2s; }
   .video-poster:hover { filter: brightness(1.12); }
   .video-play-btn { width: 78px; height: 78px; border-radius: 50%; background: rgba(61,220,90,.92); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 32px rgba(0,0,0,.55); }
   .video-play-btn svg { width: 34px; height: 34px; fill: #04170a; margin-left: 5px; }
@@ -217,8 +217,8 @@
 
     <div class="video-card">
       <div class="video-head">
-        <div><b>Luckstrap demo video</b><span class="sub">46s · via Bilibili</span></div>
-        <a href="https://www.bilibili.com/video/BV1aqS7zyEwD/" target="_blank" rel="noopener">Watch on Bilibili ↗</a>
+        <div><b>Luckstrap v3.7.1 demo video</b><span class="sub">68s · v3.7.1 · via Bilibili</span></div>
+        <a href="https://www.bilibili.com/video/BV1L92pztEQ5/" target="_blank" rel="noopener">Watch on Bilibili ↗</a>
       </div>
       <div class="video-stage">
         <button type="button" class="video-poster" onclick="loadBiliVideo(this)" aria-label="Luckstrap demo video">
@@ -340,7 +340,7 @@
 function loadBiliVideo(btn) {
   var stage = btn.parentElement;
   var iframe = document.createElement('iframe');
-  iframe.src = 'https://player.bilibili.com/player.html?bvid=BV1aqS7zyEwD&page=1&autoplay=1&danmaku=0';
+  iframe.src = 'https://player.bilibili.com/player.html?bvid=BV1L92pztEQ5&page=1&autoplay=1&danmaku=0';
   iframe.setAttribute('scrolling', 'no');
   iframe.setAttribute('frameborder', 'no');
   iframe.setAttribute('allowfullscreen', 'true');
@@ -355,7 +355,7 @@ function loadBiliVideo(btn) {
   function cls(u){
     if(!u) return null;
     try { u = new URL(u, location.href).href; } catch(e){ return null; }
-    if(u.indexOf('bilibili.com/video/BV1aqS7zyEwD') !== -1) return 'bili_open';
+    if(u.indexOf('bilibili.com/video/BV1L92pztEQ5') !== -1) return 'bili_open';
     if(u.indexOf('/dl/v') !== -1 && u.indexOf('Luckstrap-lite.exe') !== -1) return 'dl_lite';
     if(u.indexOf('/dl/v') !== -1 && u.indexOf('Luckstrap-full.exe') !== -1) return 'dl_full';
     if(u.indexOf('/dl/runtime/dotnet-') !== -1 || u.indexOf('aka.ms/dotnet/10.0/') !== -1) return 'dl_runtime';
