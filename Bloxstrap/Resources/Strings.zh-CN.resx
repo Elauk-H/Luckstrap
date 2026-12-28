@@ -2917,6 +2917,9 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Menu.Network.LocalConflict_Clean" xml:space="preserve">
     <value>Hosts 文件中没有针对 Roblox 域名的异常指向。</value>
   </data>
+  <data name="Menu.Network.LocalConflict_FleasionClean" xml:space="preserve">
+    <value>未检测到 Fleasion 残留文件或运行中的进程。</value>
+  </data>
   <data name="Menu.FastFlags.EnableAnyway" xml:space="preserve">
     <value>仍要启用</value>
   </data>
