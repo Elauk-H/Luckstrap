@@ -97,9 +97,9 @@ namespace Bloxstrap.Utility
             }
         }
 
-        public static ImportResult RunImport(IEnumerable<string> sourceDirs, string targetBaseDir, IDictionary<string, string> liveFlags)
+        public static LegacyImportResult RunImport(IEnumerable<string> sourceDirs, string targetBaseDir, IDictionary<string, string> liveFlags)
         {
-            var result = new ImportResult();
+            var result = new LegacyImportResult();
             string targetMods = Path.Combine(targetBaseDir, "Modifications");
 
             foreach (string src in sourceDirs)
