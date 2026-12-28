@@ -145,9 +145,10 @@ jobs:
         shell: pwsh
         run: |
           # Runner has .NET 10 SDK installed, so --check-runtime must return 0 without showing UI or launching payload.
-          # This proves the outer native stub runs on its own (NativeAOT) and detects runtime presence accurately.
-          & './publish/lite/Luckstrap.exe' --check-runtime
-          if ($LASTEXITCODE -ne 0) { throw "Lite bootstrapper --check-runtime failed with exit code $LASTEXITCODE" }
+          # WinExe is a GUI-subsystem binary, so use Start-Process -Wait -PassThru to read its real exit code.
+          $p = Start-Process -FilePath (Resolve-Path './publish/lite/Luckstrap.exe') -ArgumentList '--check-runtime' -Wait -PassThru
+          Write-Host "Lite bootstrapper --check-runtime exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "Lite bootstrapper --check-runtime failed with exit code $($p.ExitCode)" }
           Write-Host "Lite native bootstrapper smoke test passed"
 
       - name: Publish full-compressed
