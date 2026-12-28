@@ -345,5 +345,38 @@ function loadBiliVideo(btn) {
   stage.appendChild(iframe);
 }
 </script>
+
+<script>
+(function(){
+  function cls(u){
+    if(!u) return null;
+    try { u = new URL(u, location.href).href; } catch(e){ return null; }
+    if(u.indexOf('bilibili.com/video/BV1aqS7zyEwD') !== -1) return 'bili_open';
+    if(u.indexOf('/dl/v') !== -1 && u.indexOf('Luckstrap-lite.exe') !== -1) return 'dl_lite';
+    if(u.indexOf('/dl/v') !== -1 && u.indexOf('Luckstrap-full.exe') !== -1) return 'dl_full';
+    if(u.indexOf('/dl/runtime/dotnet-') !== -1 || u.indexOf('aka.ms/dotnet/10.0/') !== -1) return 'dl_runtime';
+    if(u.indexOf('github.com/hckerelauk-git/Luckstrap/releases/download/') !== -1 && u.indexOf('Luckstrap-lite.exe') !== -1) return 'gh_lite';
+    if(u.indexOf('github.com/hckerelauk-git/Luckstrap/releases/download/') !== -1 && u.indexOf('Luckstrap-full.exe') !== -1) return 'gh_full';
+    if(u.indexOf('github.com/hckerelauk-git/Luckstrap/releases') !== -1) return 'gh_releases';
+    return null;
+  }
+  function send(e){
+    try {
+      var body = JSON.stringify({e:e, p:location.pathname, r:document.referrer||''});
+      if(navigator.sendBeacon) navigator.sendBeacon('/_t', body);
+      else fetch('/_t', {method:'POST', body:body, keepalive:true}).catch(function(){});
+    } catch(err){}
+  }
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(t && t.closest){
+      var poster = t.closest('.video-poster');
+      if(poster) send('bili_play');
+      var a = t.closest('a[href]');
+      if(a){ var e = cls(a.getAttribute('href')); if(e) send(e); }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
