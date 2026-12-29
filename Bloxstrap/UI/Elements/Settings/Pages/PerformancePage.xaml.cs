@@ -186,7 +186,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private void SelectCard(CardBinding selected, bool fromClick)
         {
             _selectedProfile = selected.Profile;
-            if (!selected.Radio.IsChecked)
+            if (selected.Radio.IsChecked != true)
                 selected.Radio.IsChecked = true;
 
             foreach (var other in _cards)
