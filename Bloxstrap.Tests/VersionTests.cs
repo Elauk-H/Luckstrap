@@ -55,4 +55,26 @@ public class VersionTests
         Assert.Null(Integrations.UpdateService.ExtractTagFromUri(null));
         Assert.Null(Integrations.UpdateService.ExtractTagFromUri(new Uri("https://github.com/Elauk-H/Luckstrap/releases")));
     }
+
+    [Theory]
+    [InlineData("3.7.1", "v1.1.0-beta.1", -1)]
+    [InlineData("3.7.1", "1.0.0", -1)]
+    [InlineData("3.7.1", "1.0.1", -1)]
+    [InlineData("3.7.1", "1.0.2", -1)]
+    [InlineData("v3.7.0", "3.7.1", -1)]
+    [InlineData("3.4.3", "3.5.0", -1)]
+    [InlineData("1.0.0", "1.0.1", -1)]
+    [InlineData("1.0.2", "1.1.0-beta.1", -1)]
+    [InlineData("1.1.0-beta.1", "1.1.0-beta.1", 0)]
+    [InlineData("v1.1.0-beta.1", "1.1.0-beta.1", 0)]
+    [InlineData("1.1.0-beta.1", "1.1.0-beta.2", -1)]
+    [InlineData("1.1beta1", "1.1.0-beta.1", 0)]
+    [InlineData("1.1.0-beta.1", "1.1.0", -1)]
+    [InlineData("1.1.0-beta.2", "1.1.0-beta.1", 1)]
+    [InlineData("1.0.0", "2.2.0", 1)]           // 1.0.0 高于旧版迁移门槛 2.2.0（不会重跑远古迁移）
+    [InlineData("1.1.0-beta.1", "2.9.0", 1)]    // 1.1 Beta 高于全部 2.x 迁移门槛
+    public void CompareVersions_NewVersioningLine(string left, string right, int expected)
+    {
+        Assert.Equal(expected, (int)Utilities.CompareVersions(left, right));
+    }
 }

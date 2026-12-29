@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Input;
 using Bloxstrap.Integrations;
 using Bloxstrap.UI.Elements.Settings;
@@ -19,7 +19,7 @@ namespace Bloxstrap.UI.ViewModels.Settings
             _openCrashFolderCommand = new RelayCommand(OpenCrashFolder);
 
             // 初始状态显示当前版本，点了「立即检查」之后变成检查结果
-            UpdateStatusText = String.Format(Strings.Menu_Bloxstrap_Version_Description, App.Version, App.Variant);
+            UpdateStatusText = String.Format(Strings.Menu_Bloxstrap_Version_Description, App.DisplayVersion, App.Variant);
         }
 
         public WebEnvironment[] WebEnvironments => Enum.GetValues<WebEnvironment>();

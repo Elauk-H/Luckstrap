@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -200,10 +200,8 @@ namespace Bloxstrap
 
         public static void LaunchMenu()
         {
-            var dialog = new LaunchMenuDialog();
-            dialog.ShowDialog();
-
-            ProcessNextAction(dialog.CloseAction);
+            // 双击桌面图标直接进入新版启动器主界面，不再弹三行小中转菜单
+            LaunchSettings();
         }
 
         public static void LaunchRoblox(LaunchMode launchMode)

@@ -2929,4 +2929,181 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Menu.FastFlags.EnableAnywayNotice" xml:space="preserve">
     <value>已选择「仍要启用」：下方选项已解锁，可正常开启并保存。&#x0A;注意：不在官方白名单内的 FFlag 官方客户端仍会忽略，不保证生效。</value>
   </data>
+  <data name="Nav_Home" xml:space="preserve">
+    <value>首页</value>
+  </data>
+  <data name="Nav_AppearanceWorkshop" xml:space="preserve">
+    <value>外观工坊</value>
+  </data>
+  <data name="Nav_Performance" xml:space="preserve">
+    <value>性能与画质</value>
+  </data>
+  <data name="Nav_AllSettings" xml:space="preserve">
+    <value>全部设置</value>
+  </data>
+  <data name="Backdrop_LiquidGlass" xml:space="preserve">
+    <value>液态玻璃</value>
+  </data>
+  <data name="Backdrop_Mica" xml:space="preserve">
+    <value>毛玻璃</value>
+  </data>
+  <data name="Backdrop_Acrylic" xml:space="preserve">
+    <value>亚克力</value>
+  </data>
+  <data name="Backdrop_Solid" xml:space="preserve">
+    <value>纯色</value>
+  </data>
+  <data name="Backdrop_MaterialLabel" xml:space="preserve">
+    <value>窗口材质</value>
+  </data>
+  <data name="Backdrop_MaterialHint" xml:space="preserve">
+    <value>立即应用到主界面和安装界面窗口。</value>
+  </data>
+  <data name="Home_Subtitle" xml:space="preserve">
+    <value>选好账号与画面方案，一键进入 Roblox。</value>
+  </data>
+  <data name="Home_LaunchRoblox" xml:space="preserve">
+    <value>立即启动 Roblox</value>
+  </data>
+  <data name="Home_CurrentProfile" xml:space="preserve">
+    <value>当前性能方案</value>
+  </data>
+  <data name="Home_ApplyProfile" xml:space="preserve">
+    <value>应用所选方案</value>
+  </data>
+  <data name="Home_ThemeQuick" xml:space="preserve">
+    <value>主题与玻璃材质</value>
+  </data>
+  <data name="Home_OpenWorkshop" xml:space="preserve">
+    <value>进入外观工坊</value>
+  </data>
+  <data name="Home_QuickActions" xml:space="preserve">
+    <value>快捷操作</value>
+  </data>
+  <data name="Home_SwitchAccount" xml:space="preserve">
+    <value>切换账号</value>
+  </data>
+  <data name="Home_SwitchAccountDesc" xml:space="preserve">
+    <value>切换到已保存的登录状态</value>
+  </data>
+  <data name="Home_Friends" xml:space="preserve">
+    <value>好友动态</value>
+  </data>
+  <data name="Home_FriendsDesc" xml:space="preserve">
+    <value>一键加入好友所在服务器</value>
+  </data>
+  <data name="Home_Migrate" xml:space="preserve">
+    <value>导入旧配置</value>
+  </data>
+  <data name="Home_MigrateDesc" xml:space="preserve">
+    <value>从 Bloxstrap / Corestrap 搬家</value>
+  </data>
+  <data name="Home_Network" xml:space="preserve">
+    <value>网络诊断</value>
+  </data>
+  <data name="Home_NetworkDesc" xml:space="preserve">
+    <value>排查 529 报错与 hosts 异常</value>
+  </data>
+  <data name="Home_GameLibrary" xml:space="preserve">
+    <value>游戏库</value>
+  </data>
+  <data name="Perf_Title" xml:space="preserve">
+    <value>性能与画质</value>
+  </data>
+  <data name="Perf_Subtitle" xml:space="preserve">
+    <value>选择一套预设方案，下次启动 Roblox 时生效。</value>
+  </data>
+  <data name="Perf_Apply" xml:space="preserve">
+    <value>应用方案</value>
+  </data>
+  <data name="Perf_Customize" xml:space="preserve">
+    <value>细调参数与自定义方案</value>
+  </data>
+  <data name="Perf_AppliedPrefix" xml:space="preserve">
+    <value>已应用：</value>
+  </data>
+  <data name="Perf_Notice" xml:space="preserve">
+    <value>部分方案包含官方白名单外的参数，Roblox 官方客户端可能会忽略这些参数。</value>
+  </data>
+  <data name="Perf_Tags_FPS_Default" xml:space="preserve">
+    <value>默认帧率</value>
+  </data>
+  <data name="Perf_Tags_FPS_Value" xml:space="preserve">
+    <value>帧率上限：</value>
+  </data>
+  <data name="Workshop_Title" xml:space="preserve">
+    <value>外观工坊</value>
+  </data>
+  <data name="Workshop_Subtitle" xml:space="preserve">
+    <value>配色、玻璃材质、光标、音效与字体，集中在这里调整。</value>
+  </data>
+  <data name="Workshop_ThemeColors" xml:space="preserve">
+    <value>配色主题</value>
+  </data>
+  <data name="Workshop_Material" xml:space="preserve">
+    <value>玻璃材质</value>
+  </data>
+  <data name="Workshop_SoundAndCursor" xml:space="preserve">
+    <value>光标与音效</value>
+  </data>
+  <data name="Workshop_Font" xml:space="preserve">
+    <value>游戏字体</value>
+  </data>
+  <data name="Workshop_DefaultFont" xml:space="preserve">
+    <value>默认字体</value>
+  </data>
+  <data name="Workshop_ApplyNow" xml:space="preserve">
+    <value>立即应用模组改动</value>
+  </data>
+  <data name="Workshop_ModsSaved" xml:space="preserve">
+    <value>外观改动已生效。若 Roblox 正在运行，重进游戏后生效。</value>
+  </data>
+  <data name="AllSettings_Title" xml:space="preserve">
+    <value>全部设置</value>
+  </data>
+  <data name="AllSettings_Subtitle" xml:space="preserve">
+    <value>全部高级与经典设置项都在这里，原有功能一个不少。</value>
+  </data>
+  <data name="AllSettings_Section_Launcher" xml:space="preserve">
+    <value>启动器与系统</value>
+  </data>
+  <data name="AllSettings_Section_Gameplay" xml:space="preserve">
+    <value>游戏与个性化</value>
+  </data>
+  <data name="Perf_Tag_Low" xml:space="preserve">
+    <value>核显 / 老电脑适用</value>
+  </data>
+  <data name="Perf_Tag_Balanced" xml:space="preserve">
+    <value>日常通用</value>
+  </data>
+  <data name="Perf_Tag_Pro" xml:space="preserve">
+    <value>射击 / 竞技对局</value>
+  </data>
+  <data name="Perf_Tag_Eco" xml:space="preserve">
+    <value>笔记本省电降温</value>
+  </data>
+  <data name="Perf_Tag_Clean" xml:space="preserve">
+    <value>简洁低干扰</value>
+  </data>
+  <data name="Perf_Tag_Hq" xml:space="preserve">
+    <value>高配独显 / 看风景</value>
+  </data>
+  <data name="Perf_CustomCurrent" xml:space="preserve">
+    <value>自定义配置</value>
+  </data>
+  <data name="Perf_CustomCurrentDesc" xml:space="preserve">
+    <value>当前 FastFlags 与单一内置方案不完全一致，可点击下方卡片切换为预设方案。</value>
+  </data>
+  <data name="Perf_TexLevel_Value" xml:space="preserve">
+    <value>贴图档位：</value>
+  </data>
+  <data name="Perf_Tag_NoPostFx" xml:space="preserve">
+    <value>关闭后期特效</value>
+  </data>
+  <data name="Perf_Tag_NoShadow" xml:space="preserve">
+    <value>关闭阴影</value>
+  </data>
+  <data name="Perf_ApplyDone" xml:space="preserve">
+    <value>方案已应用。若 Roblox 正在运行，重进后生效。</value>
+  </data>
 </root>

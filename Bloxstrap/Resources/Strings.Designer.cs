@@ -33,6 +33,478 @@ namespace Bloxstrap.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Low-end friendly.
+        /// </summary>
+        public static string Perf_Tag_Low {
+            get {
+                return ResourceManager.GetString("Perf_Tag_Low", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Everyday balance.
+        /// </summary>
+        public static string Perf_Tag_Balanced {
+            get {
+                return ResourceManager.GetString("Perf_Tag_Balanced", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Competitive.
+        /// </summary>
+        public static string Perf_Tag_Pro {
+            get {
+                return ResourceManager.GetString("Perf_Tag_Pro", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Power saver.
+        /// </summary>
+        public static string Perf_Tag_Eco {
+            get {
+                return ResourceManager.GetString("Perf_Tag_Eco", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Clean visuals.
+        /// </summary>
+        public static string Perf_Tag_Clean {
+            get {
+                return ResourceManager.GetString("Perf_Tag_Clean", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Best quality.
+        /// </summary>
+        public static string Perf_Tag_Hq {
+            get {
+                return ResourceManager.GetString("Perf_Tag_Hq", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Custom.
+        /// </summary>
+        public static string Perf_CustomCurrent {
+            get {
+                return ResourceManager.GetString("Perf_CustomCurrent", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current FastFlags do not match one single built-in profile..
+        /// </summary>
+        public static string Perf_CustomCurrentDesc {
+            get {
+                return ResourceManager.GetString("Perf_CustomCurrentDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Texture level: .
+        /// </summary>
+        public static string Perf_TexLevel_Value {
+            get {
+                return ResourceManager.GetString("Perf_TexLevel_Value", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No post FX.
+        /// </summary>
+        public static string Perf_Tag_NoPostFx {
+            get {
+                return ResourceManager.GetString("Perf_Tag_NoPostFx", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No player shadows.
+        /// </summary>
+        public static string Perf_Tag_NoShadow {
+            get {
+                return ResourceManager.GetString("Perf_Tag_NoShadow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Profile applied. Restart Roblox if it is running to take effect..
+        /// </summary>
+        public static string Perf_ApplyDone {
+            get {
+                return ResourceManager.GetString("Perf_ApplyDone", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Home.
+        /// </summary>
+        public static string Nav_Home {
+            get {
+                return ResourceManager.GetString("Nav_Home", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Appearance Workshop.
+        /// </summary>
+        public static string Nav_AppearanceWorkshop {
+            get {
+                return ResourceManager.GetString("Nav_AppearanceWorkshop", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Performance & Graphics.
+        /// </summary>
+        public static string Nav_Performance {
+            get {
+                return ResourceManager.GetString("Nav_Performance", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to All Settings.
+        /// </summary>
+        public static string Nav_AllSettings {
+            get {
+                return ResourceManager.GetString("Nav_AllSettings", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Liquid Glass.
+        /// </summary>
+        public static string Backdrop_LiquidGlass {
+            get {
+                return ResourceManager.GetString("Backdrop_LiquidGlass", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Mica.
+        /// </summary>
+        public static string Backdrop_Mica {
+            get {
+                return ResourceManager.GetString("Backdrop_Mica", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Acrylic.
+        /// </summary>
+        public static string Backdrop_Acrylic {
+            get {
+                return ResourceManager.GetString("Backdrop_Acrylic", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Solid Color.
+        /// </summary>
+        public static string Backdrop_Solid {
+            get {
+                return ResourceManager.GetString("Backdrop_Solid", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Window Material.
+        /// </summary>
+        public static string Backdrop_MaterialLabel {
+            get {
+                return ResourceManager.GetString("Backdrop_MaterialLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Applies immediately to the launcher and installer windows..
+        /// </summary>
+        public static string Backdrop_MaterialHint {
+            get {
+                return ResourceManager.GetString("Backdrop_MaterialHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Pick an account and profile, then jump straight into Roblox..
+        /// </summary>
+        public static string Home_Subtitle {
+            get {
+                return ResourceManager.GetString("Home_Subtitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Launch Roblox.
+        /// </summary>
+        public static string Home_LaunchRoblox {
+            get {
+                return ResourceManager.GetString("Home_LaunchRoblox", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current Graphics Profile.
+        /// </summary>
+        public static string Home_CurrentProfile {
+            get {
+                return ResourceManager.GetString("Home_CurrentProfile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Apply Selected Profile.
+        /// </summary>
+        public static string Home_ApplyProfile {
+            get {
+                return ResourceManager.GetString("Home_ApplyProfile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Theme & Material.
+        /// </summary>
+        public static string Home_ThemeQuick {
+            get {
+                return ResourceManager.GetString("Home_ThemeQuick", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open Appearance Workshop.
+        /// </summary>
+        public static string Home_OpenWorkshop {
+            get {
+                return ResourceManager.GetString("Home_OpenWorkshop", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Quick Actions.
+        /// </summary>
+        public static string Home_QuickActions {
+            get {
+                return ResourceManager.GetString("Home_QuickActions", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Switch Account.
+        /// </summary>
+        public static string Home_SwitchAccount {
+            get {
+                return ResourceManager.GetString("Home_SwitchAccount", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Use another saved login.
+        /// </summary>
+        public static string Home_SwitchAccountDesc {
+            get {
+                return ResourceManager.GetString("Home_SwitchAccountDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Friends.
+        /// </summary>
+        public static string Home_Friends {
+            get {
+                return ResourceManager.GetString("Home_Friends", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Join a friend in-game.
+        /// </summary>
+        public static string Home_FriendsDesc {
+            get {
+                return ResourceManager.GetString("Home_FriendsDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Import Config.
+        /// </summary>
+        public static string Home_Migrate {
+            get {
+                return ResourceManager.GetString("Home_Migrate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Import from Bloxstrap / Corestrap.
+        /// </summary>
+        public static string Home_MigrateDesc {
+            get {
+                return ResourceManager.GetString("Home_MigrateDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Network Test.
+        /// </summary>
+        public static string Home_Network {
+            get {
+                return ResourceManager.GetString("Home_Network", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Diagnose error 529 & hosts.
+        /// </summary>
+        public static string Home_NetworkDesc {
+            get {
+                return ResourceManager.GetString("Home_NetworkDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Game Library.
+        /// </summary>
+        public static string Home_GameLibrary {
+            get {
+                return ResourceManager.GetString("Home_GameLibrary", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Performance & Graphics.
+        /// </summary>
+        public static string Perf_Title {
+            get {
+                return ResourceManager.GetString("Perf_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a preset profile. Changes apply to your next Roblox launch..
+        /// </summary>
+        public static string Perf_Subtitle {
+            get {
+                return ResourceManager.GetString("Perf_Subtitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Apply Profile.
+        /// </summary>
+        public static string Perf_Apply {
+            get {
+                return ResourceManager.GetString("Perf_Apply", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Fine-tune Flags.
+        /// </summary>
+        public static string Perf_Customize {
+            get {
+                return ResourceManager.GetString("Perf_Customize", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Applied: .
+        /// </summary>
+        public static string Perf_AppliedPrefix {
+            get {
+                return ResourceManager.GetString("Perf_AppliedPrefix", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Some presets adjust flags outside Roblox's official allowlist; the official client may ignore them..
+        /// </summary>
+        public static string Perf_Notice {
+            get {
+                return ResourceManager.GetString("Perf_Notice", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Default FPS.
+        /// </summary>
+        public static string Perf_Tags_FPS_Default {
+            get {
+                return ResourceManager.GetString("Perf_Tags_FPS_Default", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to FPS limit: .
+        /// </summary>
+        public static string Perf_Tags_FPS_Value {
+            get {
+                return ResourceManager.GetString("Perf_Tags_FPS_Value", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Appearance Workshop.
+        /// </summary>
+        public static string Workshop_Title {
+            get {
+                return ResourceManager.GetString("Workshop_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Customize colors, glass material, cursor, sounds and fonts in one place..
+        /// </summary>
+        public static string Workshop_Subtitle {
+            get {
+                return ResourceManager.GetString("Workshop_Subtitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Color Theme.
+        /// </summary>
+        public static string Workshop_ThemeColors {
+            get {
+                return ResourceManager.GetString("Workshop_ThemeColors", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Glass Material.
+        /// </summary>
+        public static string Workshop_Material {
+            get {
+                return ResourceManager.GetString("Workshop_Material", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Sounds & Cursor.
+        /// </summary>
+        public static string Workshop_SoundAndCursor {
+            get {
+                return ResourceManager.GetString("Workshop_SoundAndCursor", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Game Font.
+        /// </summary>
+        public static string Workshop_Font {
+            get {
+                return ResourceManager.GetString("Workshop_Font", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Default font.
+        /// </summary>
+        public static string Workshop_DefaultFont {
+            get {
+                return ResourceManager.GetString("Workshop_DefaultFont", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Apply Mod Changes.
+        /// </summary>
+        public static string Workshop_ApplyNow {
+            get {
+                return ResourceManager.GetString("Workshop_ApplyNow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Appearance changes applied. Restart Roblox if it is currently running..
+        /// </summary>
+        public static string Workshop_ModsSaved {
+            get {
+                return ResourceManager.GetString("Workshop_ModsSaved", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to All Settings.
+        /// </summary>
+        public static string AllSettings_Title {
+            get {
+                return ResourceManager.GetString("AllSettings_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to All advanced and classic settings pages, unchanged..
+        /// </summary>
+        public static string AllSettings_Subtitle {
+            get {
+                return ResourceManager.GetString("AllSettings_Subtitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Launcher & System.
+        /// </summary>
+        public static string AllSettings_Section_Launcher {
+            get {
+                return ResourceManager.GetString("AllSettings_Section_Launcher", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Gameplay & Customization.
+        /// </summary>
+        public static string AllSettings_Section_Gameplay {
+            get {
+                return ResourceManager.GetString("AllSettings_Section_Gameplay", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]

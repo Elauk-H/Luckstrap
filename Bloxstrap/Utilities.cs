@@ -61,6 +61,15 @@ namespace Bloxstrap
 
         public static Version GetVersionFromString(string version)
         {
+            string numeric = ExtractNumericPart(version);
+            return NormalizeVersion(new Version(numeric));
+        }
+
+        /// <summary>
+        /// 拆出版本号的数字部分。兼容 "v1.1.0-beta.1"、"1.1beta1"、"1.1-beta" 等写法
+        /// </summary>
+        private static string ExtractNumericPart(string version)
+        {
             if (version.StartsWith('v') || version.StartsWith('V'))
                 version = version[1..];
 
@@ -68,13 +77,79 @@ namespace Bloxstrap
             if (idx != -1)
                 version = version[..idx];
 
-            // 预发布后缀（-beta.1 之类）截掉按基础版本算。上游没有发预发布版的流程，
-            // 留着只是防止 tag 里出现连字符时 new Version() 直接抛异常把更新检查打断
             int dash = version.IndexOf('-');
             if (dash != -1)
                 version = version[..dash];
 
-            return NormalizeVersion(new Version(version));
+            int betaIdx = version.IndexOf("beta", StringComparison.OrdinalIgnoreCase);
+            if (betaIdx != -1)
+                version = version[..betaIdx];
+
+            return version.Trim();
+        }
+
+        /// <summary>
+        /// 把版本字符串拆成「四段标准版本号 + 预发布权重」。正式版权重为 int.MaxValue，
+        /// beta 权重为 beta 序号（beta.1 -> 1，beta.2 -> 2），让 beta.1 能正确升级到 beta.2 和正式版
+        /// </summary>
+        private static (Version Version, int PreReleaseWeight) ParseForComparison(string raw)
+        {
+            string s = (raw ?? "").Trim();
+            if (s.StartsWith('v') || s.StartsWith('V'))
+                s = s[1..];
+
+            int plus = s.IndexOf('+');
+            if (plus != -1)
+                s = s[..plus];
+
+            int preWeight = int.MaxValue;
+
+            int dash = s.IndexOf('-');
+            if (dash != -1)
+            {
+                string pre = s[(dash + 1)..];
+                s = s[..dash];
+                preWeight = ParsePreReleaseWeight(pre);
+            }
+            else
+            {
+                int betaIdx = s.IndexOf("beta", StringComparison.OrdinalIgnoreCase);
+                if (betaIdx != -1)
+                {
+                    string pre = s[betaIdx..];
+                    s = s[..betaIdx];
+                    preWeight = ParsePreReleaseWeight(pre);
+                }
+            }
+
+            Version v = NormalizeVersion(new Version(s.Trim()));
+            return (RemapLegacyVersion(v), preWeight);
+        }
+
+        private static int ParsePreReleaseWeight(string pre)
+        {
+            string digits = new string(pre.Where(char.IsDigit).ToArray());
+            int n = 1;
+            if (digits.Length > 0 && int.TryParse(digits, out int parsed))
+                n = Math.Max(parsed, 1);
+
+            if (pre.StartsWith("rc", StringComparison.OrdinalIgnoreCase))
+                return 5000 + n;
+
+            return Math.Min(n, 4999);
+        }
+
+        /// <summary>
+        /// 历史版本重排：1.1 Beta 之前发布的是 3.0.1 ~ 3.7.1 系列（现已归档为 1.0.0 ~ 1.0.2）。
+        /// 把 2.x 映射为 0.2.x、3.x 映射为 0.3.x，既能保留老 2.x / 3.x 之间的相对大小，
+        /// 又能让已装的 3.7.1 用户正确升级到 1.0.x 和 1.1 Beta，不会误判「3.7 比 1.1 新」。
+        /// </summary>
+        private static Version RemapLegacyVersion(Version v)
+        {
+            if (v.Major is 2 or 3)
+                return new Version(0, v.Major, v.Minor, v.Build);
+
+            return v;
         }
 
         /// <summary>
@@ -100,10 +175,14 @@ namespace Bloxstrap
         {
             try
             {
-                var version1 = GetVersionFromString(versionStr1);
-                var version2 = GetVersionFromString(versionStr2);
+                var (version1, pre1) = ParseForComparison(versionStr1);
+                var (version2, pre2) = ParseForComparison(versionStr2);
 
-                return (VersionComparison)version1.CompareTo(version2);
+                int cmp = version1.CompareTo(version2);
+                if (cmp == 0)
+                    cmp = pre1.CompareTo(pre2);
+
+                return cmp < 0 ? VersionComparison.LessThan : cmp > 0 ? VersionComparison.GreaterThan : VersionComparison.Equal;
             }
             catch (Exception)
             {

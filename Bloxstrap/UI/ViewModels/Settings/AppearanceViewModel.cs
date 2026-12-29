@@ -9,6 +9,7 @@ using ICSharpCode.SharpZipLib.Zip;
 
 using Microsoft.Win32;
 
+using Bloxstrap.UI.Elements.Base;
 using Bloxstrap.UI.Elements.Settings;
 using Bloxstrap.UI.Elements.Editor;
 using Bloxstrap.UI.Elements.Dialogs;
@@ -74,7 +75,15 @@ namespace Bloxstrap.UI.ViewModels.Settings
             Preset(Strings.Theme_Forest, Theme.Dark, "#22C55E", "Forest", null, "#233A2C", "#22C55E", "#E3F0E7", "#0F1A14"),
             Preset(Strings.Theme_Violet, Theme.Dark, "#A855F7", "Violet", null, "#33294A", "#A855F7", "#EDE6F7", "#16121F"),
             Preset(Strings.Theme_Amber, Theme.Dark, "#F97316", "Amber", null, "#3D3128", "#F97316", "#F5EAE0", "#1A1512"),
-            Preset(Strings.Theme_Paper, Theme.Light, "#0078D4", "Paper", null, "#E5E3E1", "#0078D4", "#1A1A1A", "#F3F2F1")
+            Preset(Strings.Theme_Paper, Theme.Light, "#0078D4", "Paper", null, "#E5E3E1", "#0078D4", "#1A1A1A", "#F3F2F1"),
+            Preset("Glacier", Theme.Dark, "#22D3EE", "Glacier", null, "#18333D", "#22D3EE", "#E4F5FA", "#0D1B20"),
+            Preset("Rose Noir", Theme.Dark, "#F43F5E", "Rose", null, "#331F2B", "#F43F5E", "#F8E8EF", "#1D1117"),
+            Preset("Sakura", Theme.Light, "#EC4899", "Sakura", null, "#FFFFFF", "#EC4899", "#331A24", "#FDF2F6"),
+            Preset("Aurora", Theme.Dark, "#818CF8", "Aurora", null, "#22274A", "#818CF8", "#ECEEFF", "#111326"),
+            Preset("Mint", Theme.Dark, "#2DD4BF", "Mint", null, "#1C3633", "#2DD4BF", "#E3F7F3", "#0E1D1C"),
+            Preset("Sunset", Theme.Dark, "#FB7185", "Sunset", null, "#38262B", "#FB7185", "#FBECEE", "#1E1518"),
+            Preset("OLED Black", Theme.Dark, "#22C55E", "OLED", null, "#101010", "#22C55E", "#F2F2F2", "#000000"),
+            Preset("Deep Ocean", Theme.Dark, "#38BDF8", "Ocean", null, "#17314D", "#38BDF8", "#E8F2FF", "#0A1929")
         };
 
         private static Brush FrozenColor(string hex)
@@ -128,9 +137,42 @@ namespace Bloxstrap.UI.ViewModels.Settings
                 App.Settings.Prop.AccentColor = value.Accent;
                 App.Settings.Prop.ThemeStyle = value.Style;
 
-                // 设置页被单独拿出来预览时窗口可能还不存在，拿不到就跳过即时换肤
-                if (Window.GetWindow(_page) is MainWindow mainWindow)
-                    mainWindow.ApplyTheme();
+                // 全部已打开的窗口一起换肤，并重刷左侧色板高亮
+                WpfUiWindow.ApplyThemeToAllWindows();
+                OnPropertyChanged(nameof(SelectedTheme));
+            }
+        }
+
+        public IEnumerable<string> BackdropModes { get; } = new[]
+        {
+            Strings.Backdrop_LiquidGlass,
+            Strings.Backdrop_Mica,
+            Strings.Backdrop_Acrylic,
+            Strings.Backdrop_Solid
+        };
+
+        public string SelectedBackdropMode
+        {
+            get => App.Settings.Prop.BackdropMode switch
+            {
+                BackdropMode.Mica => Strings.Backdrop_Mica,
+                BackdropMode.Acrylic => Strings.Backdrop_Acrylic,
+                BackdropMode.Solid => Strings.Backdrop_Solid,
+                _ => Strings.Backdrop_LiquidGlass
+            };
+            set
+            {
+                BackdropMode mode = value switch
+                {
+                    var v when v == Strings.Backdrop_Mica => BackdropMode.Mica,
+                    var v when v == Strings.Backdrop_Acrylic => BackdropMode.Acrylic,
+                    var v when v == Strings.Backdrop_Solid => BackdropMode.Solid,
+                    _ => BackdropMode.LiquidGlass
+                };
+
+                App.Settings.Prop.BackdropMode = mode;
+                App.Settings.Save();
+                WpfUiWindow.ApplyThemeToAllWindows();
             }
         }
 

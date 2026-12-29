@@ -1,4 +1,4 @@
-﻿namespace Bloxstrap.UI.ViewModels.Installer
+namespace Bloxstrap.UI.ViewModels.Installer
 {
     public class WelcomeViewModel : NotifyPropertyChangedViewModel
     {
@@ -29,7 +29,7 @@
                 {
                     if (Utilities.CompareVersions(App.Version, releaseInfo.TagName) == VersionComparison.LessThan)
                     {
-                        VersionNotice = String.Format(Strings.Installer_Welcome_UpdateNotice, App.Version, releaseInfo.TagName.Replace("v", ""));
+                        VersionNotice = String.Format(Strings.Installer_Welcome_UpdateNotice, App.DisplayVersion, releaseInfo.TagName.Replace("v", ""));
                         OnPropertyChanged(nameof(VersionNotice));
                     }
                 }

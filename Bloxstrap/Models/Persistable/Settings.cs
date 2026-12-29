@@ -16,6 +16,9 @@ namespace Bloxstrap.Models.Persistable
 
         /// <summary>UI/Style 下的配色文件名，空表示用默认的 Light/Dark</summary>
         public string ThemeStyle { get; set; } = "";
+
+        /// <summary>窗口玻璃材质：液态玻璃（默认）/ 毛玻璃 / 亚克力 / 纯色</summary>
+        public BackdropMode BackdropMode { get; set; } = BackdropMode.LiquidGlass;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool DeveloperMode { get; set; } = false;
         public bool CheckForUpdates { get; set; } = true;

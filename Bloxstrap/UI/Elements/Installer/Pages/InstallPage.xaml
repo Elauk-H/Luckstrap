@@ -8,34 +8,34 @@
       xmlns:local="clr-namespace:Bloxstrap.UI.Elements.Installer.Pages"
       xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="450" d:DesignWidth="620"
       Title="InstallPage"
       Scrollable="True"
       Loaded="UiPage_Loaded">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Install_Location_Title}" TextWrapping="Wrap" />
-        <TextBlock FontSize="14" Text="{x:Static resources:Strings.Installer_Install_Location_Text}" TextWrapping="Wrap" />
+    <StackPanel Margin="0,0,8,8">
+        <TextBlock FontSize="26" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Install_Title}" />
 
-        <ui:Card Margin="0,8,0,0" Padding="12">
+        <TextBlock Margin="0,22,0,4" FontSize="14" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Install_Location_Title}" />
+        <TextBlock FontSize="12.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Strings.Installer_Install_Location_Text}" TextWrapping="Wrap" />
+
+        <Border Margin="0,10,0,0" Padding="14" CornerRadius="8"
+                Background="{DynamicResource ControlFillColorSecondaryBrush}">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox Grid.Column="0" Margin="0,0,4,0" Text="{Binding InstallLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <ui:Button Grid.Column="1" Margin="4,0,4,0" Height="35" Icon="Folder24" Content="{x:Static resources:Strings.Common_Browse}" Command="{Binding BrowseInstallLocationCommand}" />
-                <ui:Button Grid.Column="2" Margin="4,0,0,0" Height="35" Icon="ArrowCounterclockwise24" Content="{x:Static resources:Strings.Common_Reset}" Command="{Binding ResetInstallLocationCommand}" />
+                <ui:TextBox Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center"
+                            Text="{Binding InstallLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <ui:Button Grid.Column="1" Margin="0,0,8,0" Height="34" Icon="Folder24" Content="{x:Static resources:Strings.Common_Browse}" Command="{Binding BrowseInstallLocationCommand}" />
+                <ui:Button Grid.Column="2" Height="34" Icon="ArrowCounterclockwise24" Content="{x:Static resources:Strings.Common_Reset}" Command="{Binding ResetInstallLocationCommand}" />
             </Grid>
-        </ui:Card>
+        </Border>
 
-        <TextBlock Margin="0,8,0,0" FontSize="14" Text="{x:Static resources:Strings.Installer_Install_Location_DataFound}" Visibility="{Binding DataFoundMessageVisibility, Mode=OneWay}" TextWrapping="Wrap" />
-        <TextBlock Margin="0,8,0,0" FontSize="14" Text="{Binding ErrorMessage, Mode=OneWay}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap">
+        <TextBlock Margin="0,8,0,0" FontSize="12.5" Text="{x:Static resources:Strings.Installer_Install_Location_DataFound}" Visibility="{Binding DataFoundMessageVisibility, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock Margin="0,8,0,0" FontSize="13" Text="{Binding ErrorMessage, Mode=OneWay}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap">
             <TextBlock.Style>
                 <Style>
                     <Style.Triggers>
@@ -47,26 +47,28 @@
             </TextBlock.Style>
         </TextBlock>
 
-        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{x:Static resources:Strings.Common_Shortcuts}" TextWrapping="Wrap" Margin="0,16,0,0" />
-        <TextBlock FontSize="14" Text="{x:Static resources:Strings.Installer_Install_Shortcuts_Description}" TextWrapping="Wrap" />
+        <TextBlock FontSize="14" FontWeight="SemiBold" Text="{x:Static resources:Strings.Common_Shortcuts}" TextWrapping="Wrap" Margin="0,22,0,4" />
+        <TextBlock FontSize="12.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Strings.Installer_Install_Shortcuts_Description}" TextWrapping="Wrap" />
 
-        <Grid>
+        <Grid Margin="0,8,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <controls:OptionControl Grid.Column="0" Margin="0,0,4,0"
-                Header="{x:Static resources:Strings.Common_Shortcuts_Desktop}">
-                <ui:ToggleSwitch IsChecked="{Binding CreateDesktopShortcuts, Mode=TwoWay}" />
-            </controls:OptionControl>
+            <ui:Card Grid.Column="0" Margin="0,0,6,0" Padding="4">
+                <controls:OptionControl Margin="12,0,12,0"
+                    Header="{x:Static resources:Strings.Common_Shortcuts_Desktop}">
+                    <ui:ToggleSwitch IsChecked="{Binding CreateDesktopShortcuts, Mode=TwoWay}" />
+                </controls:OptionControl>
+            </ui:Card>
 
-            <controls:OptionControl Grid.Column="1" Margin="4,0,0,0"
-            Header="{x:Static resources:Strings.Common_Shortcuts_StartMenu}">
-                <ui:ToggleSwitch IsChecked="{Binding CreateStartMenuShortcuts, Mode=TwoWay}" />
-            </controls:OptionControl>
+            <ui:Card Grid.Column="1" Margin="6,0,0,0" Padding="4">
+                <controls:OptionControl Margin="12,0,12,0"
+                    Header="{x:Static resources:Strings.Common_Shortcuts_StartMenu}">
+                    <ui:ToggleSwitch IsChecked="{Binding CreateStartMenuShortcuts, Mode=TwoWay}" />
+                </controls:OptionControl>
+            </ui:Card>
         </Grid>
-
-        <!-- 统计上报已经停用，安装时不再问 -->
     </StackPanel>
 </ui:UiPage>

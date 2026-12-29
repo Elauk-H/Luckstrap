@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -80,15 +80,18 @@ namespace Bloxstrap.UI.Elements.Settings
             PreviewKeyDown += MainWindow_PreviewKeyDown;
 
             // 右上角账号卡要读登录态再打网络请求，异步做，别卡窗口
+            RootNavigation.Navigated += RootNavigation_Navigated;
+
             Loaded += (_, _) =>
             {
+                RootTitleBar.Title = "Luckstrap  " + App.DisplayVersion;
                 RefreshFriendNav();
                 LoadCurrentAccount();
             };
 
             // 默认页放在窗口画出来之后再导航。
             // 在 Loaded 里导航会和 Wpf.Ui 的切页动画抢时序，页面停在透明度 0，右边一片空白
-            ContentRendered += (_, _) => RootNavigation.Navigate(typeof(IntegrationsPage));
+            ContentRendered += (_, _) => RootNavigation.Navigate(typeof(HomePage));
 
             // 切号后刷新
             Activated += (_, _) =>
@@ -98,6 +101,73 @@ namespace Bloxstrap.UI.Elements.Settings
                 if (blob != _shownBlob)
                     LoadCurrentAccount();
             };
+        }
+
+        // ── 新启动器主界面导航辅助 ────────────────────────────────────
+
+        private static readonly HashSet<string> PrimaryNavTags = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "home", "workshop", "performance", "games", "accounts", "friends", "allsettings"
+        };
+
+        private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
+        {
+            var pageType = RootFrame.Content?.GetType();
+            if (pageType is null)
+                return;
+
+            bool isPrimary = false;
+            foreach (var item in _navItems)
+            {
+                if (item.PageType == pageType && item.Tag is string s && PrimaryNavTags.Contains(s))
+                {
+                    isPrimary = true;
+                    break;
+                }
+            }
+
+            if (BackToAllSettingsBar is not null)
+            {
+                BackToAllSettingsBar.Visibility = isPrimary ? Visibility.Collapsed : Visibility.Visible;
+                AllSettingsNavItem.IsActive = !isPrimary;
+            }
+        }
+
+        private void BackToAllSettings_Click(object sender, RoutedEventArgs e)
+            => NavigateToTag("allsettings");
+
+        /// <summary>供首页、性能页、外观工坊等内页跳转左侧导航项或全部设置卡片</summary>
+        public void NavigateToTag(string tag)
+        {
+            var item = _navItems.FirstOrDefault(x => String.Equals(TagOf(x), tag, StringComparison.OrdinalIgnoreCase) && x.PageType is not null);
+            if (item?.PageType is not null)
+            {
+                RootNavigation.Navigate(item.PageType);
+                // Footer 里的隐藏项在左侧高亮上不显示，手动把「全部设置」高亮并露出返回条
+                if (!PrimaryNavTags.Contains(tag))
+                {
+                    RootNavigation.SelectedPageIndex = -1;
+                    AllSettingsNavItem.IsActive = true;
+                    BackToAllSettingsBar.Visibility = Visibility.Visible;
+                }
+            }
+        }
+
+        /// <summary>跳转到未直接挂在左侧的完整页面（FastFlag 编辑器、详细预设等）</summary>
+        public void OpenLegacyPage(Type pageType)
+        {
+            RootNavigation.Navigate(pageType);
+            RootNavigation.SelectedPageIndex = -1;
+            AllSettingsNavItem.IsActive = true;
+            if (BackToAllSettingsBar is not null)
+                BackToAllSettingsBar.Visibility = Visibility.Visible;
+        }
+
+        /// <summary>内部方法直接改完配置并已落盘后调用，清除「有未保存更改」状态</summary>
+        public void MarkAllSaved()
+        {
+            CommitPendingTextBindings(this);
+            MarkSaved();
         }
 
         // ── 未保存状态 ────────────────────────────────────────────────
@@ -344,13 +414,16 @@ namespace Bloxstrap.UI.Elements.Settings
 
             if (query.Length == 0)
             {
-                // 清空搜索：还原导航
+                // 清空搜索：只显示核心入口（首页/工坊/性能/游戏/账号/好友/全部设置），老页面继续收起
                 foreach (var item in _navItems)
                 {
-                    var def = _defaultNavVisibility.TryGetValue(item, out Visibility d) ? d : Visibility.Collapsed;
-                    item.Visibility = item == FriendsNavItem
-                        ? (App.Settings.Prop.ShowFriends ? Visibility.Visible : Visibility.Collapsed)
-                        : def;
+                    string tag = TagOf(item);
+                    if (PrimaryNavTags.Contains(tag))
+                        item.Visibility = item == FriendsNavItem
+                            ? (App.Settings.Prop.ShowFriends ? Visibility.Visible : Visibility.Collapsed)
+                            : Visibility.Visible;
+                    else
+                        item.Visibility = Visibility.Collapsed;
                 }
 
                 SearchNoResults.Visibility = Visibility.Collapsed;
@@ -408,9 +481,19 @@ namespace Bloxstrap.UI.Elements.Settings
 
         /// <summary>搜索时只列本来就该出现的页面：隐藏的编辑器页、好友开关关掉的项都不能被搜出来</summary>
         private bool IsNavItemAvailable(Wpf.Ui.Controls.NavigationItem item)
-            => item == FriendsNavItem
-                ? App.Settings.Prop.ShowFriends
-                : _defaultNavVisibility.TryGetValue(item, out Visibility def) && def == Visibility.Visible;
+        {
+            if (item.PageType is null)
+                return false;
+
+            string tag = TagOf(item);
+            if (tag == "fastflageditorwarning")
+                return false;
+
+            if (item == FriendsNavItem)
+                return App.Settings.Prop.ShowFriends;
+
+            return true;
+        }
 
         private void AddSearchResult(SearchResultEntry entry)
         {

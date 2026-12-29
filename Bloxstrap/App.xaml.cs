@@ -100,6 +100,17 @@ namespace Bloxstrap
 
         private static string GetVersionString()
         {
+            // 程序集 Name.Version 不含 "-beta.1" 后缀，必须优先读 InformationalVersion，
+            // 否则 beta.1 检查 beta.2 更新时永远觉得自己是正式版而不升级
+            var infoAttr = Assembly.GetExecutingAssembly().GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>();
+            string? raw = infoAttr?.InformationalVersion;
+
+            if (!String.IsNullOrWhiteSpace(raw))
+            {
+                int plus = raw.IndexOf('+');
+                return plus != -1 ? raw[..plus] : raw;
+            }
+
             System.Version? version = Assembly.GetExecutingAssembly().GetName().Version;
 
             if (version is null)
@@ -108,6 +119,30 @@ namespace Bloxstrap
             return version.Build > 0
                 ? $"{version.Major}.{version.Minor}.{version.Build}"
                 : $"{version.Major}.{version.Minor}";
+        }
+
+        /// <summary>
+        /// 给用户看的界面版本文字（如 "1.1 Beta"）。文件版本和更新比较用 App.Version，
+        /// 界面展示统一走 DisplayVersion，避免把 "1.1.0-beta.1" 这种工程字符串直接拍给用户
+        /// </summary>
+        public static string DisplayVersion
+        {
+            get
+            {
+                string v = Version;
+                int dash = v.IndexOf('-');
+                string core = dash != -1 ? v[..dash] : v;
+                string[] parts = core.Split('.');
+
+                string shortCore = parts.Length >= 2 && (parts.Length < 3 || parts[2] == "0")
+                    ? $"{parts[0]}.{parts[1]}"
+                    : core;
+
+                if (v.Contains("beta", StringComparison.OrdinalIgnoreCase))
+                    return $"{shortCore} Beta";
+
+                return core;
+            }
         }
 
         public static Bootstrapper? Bootstrapper { get; set; } = null!;

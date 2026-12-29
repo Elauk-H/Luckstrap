@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Xml.Linq;
@@ -195,7 +195,7 @@ namespace Bloxstrap.UI.Elements.Bootstrapper
             string resourceName = text[1..^1];
 
             if (resourceName == "Version")
-                return App.Version;
+                return App.DisplayVersion;
 
             return Strings.ResourceManager.GetStringSafe(resourceName);
         }
