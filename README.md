@@ -12,12 +12,12 @@
   <a href="https://luckstrap.elauk.top/">🌐 中文官网</a> ·
   <a href="https://luckstrap.elauk.top/en/">English Site</a> ·
   <a href="#english">English README</a> ·
-  <a href="https://github.com/hckerelauk-git/Luckstrap/releases">GitHub Releases</a>
+  <a href="https://github.com/Elauk-H/Luckstrap/releases">GitHub Releases</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hckerelauk-git/Luckstrap/releases/latest"><img src="https://img.shields.io/github/v/release/hckerelauk-git/Luckstrap?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=3ddc5a" alt="Latest release"></a>
-  <a href="https://github.com/hckerelauk-git/Luckstrap/blob/main/LICENSE"><img src="https://img.shields.io/github/license/hckerelauk-git/Luckstrap?label=%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE&color=blue" alt="License"></a>
+  <a href="https://github.com/Elauk-H/Luckstrap/releases/latest"><img src="https://img.shields.io/github/v/release/Elauk-H/Luckstrap?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=3ddc5a" alt="Latest release"></a>
+  <a href="https://github.com/Elauk-H/Luckstrap/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Elauk-H/Luckstrap?label=%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE&color=blue" alt="License"></a>
 </p>
 
 ## ▶ 实机演示视频（B站 · 68 秒 · v3.7.1）
@@ -34,13 +34,13 @@
 
 | 版本 | 体积 | 适合谁 | 国内镜像下载（推荐） | GitHub 备用 |
 | --- | --- | --- | --- | --- |
-| **Lite 轻量版**（推荐） | 6.7 MB | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v3.7.1/Luckstrap-lite.exe)** | [GitHub](https://github.com/hckerelauk-git/Luckstrap/releases/download/v3.7.1/Luckstrap-lite.exe) |
-| **Full 完整版** | 178 MB | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v3.7.1/Luckstrap-full.exe)** | [GitHub](https://github.com/hckerelauk-git/Luckstrap/releases/download/v3.7.1/Luckstrap-full.exe) |
+| **Lite 轻量版**（推荐） | 6.7 MB | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v3.7.1/Luckstrap-lite.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v3.7.1/Luckstrap-lite.exe) |
+| **Full 完整版** | 178 MB | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v3.7.1/Luckstrap-full.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v3.7.1/Luckstrap-full.exe) |
 | .NET 10 桌面运行时 | 57 MB | 一般不用手动下：Lite 缺运行时会自动引导安装，也可在这里手动装一次 | **[📦 国内秒下运行时](https://luckstrap.elauk.top/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe)** | [微软官网](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) |
 
 > **Lite 提示缺少 .NET 10 运行时？** v3.7.0 起 Lite 内置原生引导壳，缺运行时会弹窗确认后自动从国内镜像（失败时回退微软官方）下载并以 `/passive` 静默安装；若自动安装失败，可点上面第三行手动安装，或直接换 **Full 完整版**。
 >
-> 版本校验文件：`SHA256SUMS.txt`（见 [Releases](https://github.com/hckerelauk-git/Luckstrap/releases)）。也可以去 [官网首页](https://luckstrap.elauk.top/) 查看图文说明。
+> 版本校验文件：`SHA256SUMS.txt`（见 [Releases](https://github.com/Elauk-H/Luckstrap/releases)）。也可以去 [官网首页](https://luckstrap.elauk.top/) 查看图文说明。
 
 ## 界面预览
 
@@ -79,13 +79,13 @@
 
 设置里每个选项右边的 `?` 都指向对应的说明页。
 
-- [FastFlags 预设](https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags)
-- [游戏跟踪与 Discord 状态](https://github.com/hckerelauk-git/Luckstrap/wiki/Activity-Tracking)
-- [模组](https://github.com/hckerelauk-git/Luckstrap/wiki/Mods)
-- [快捷方式图标](https://github.com/hckerelauk-git/Luckstrap/wiki/Shortcut-Icons)
-- [游戏语言](https://github.com/hckerelauk-git/Luckstrap/wiki/Localisation)
-- [下载 Roblox 失败](https://github.com/hckerelauk-git/Luckstrap/wiki/Unable-to-download-Roblox)
-- [Roblox 崩溃或无法启动](https://github.com/hckerelauk-git/Luckstrap/wiki/Roblox-crashes-or-does-not-launch)
+- [FastFlags 预设](https://github.com/Elauk-H/Luckstrap/wiki/FastFlags)
+- [游戏跟踪与 Discord 状态](https://github.com/Elauk-H/Luckstrap/wiki/Activity-Tracking)
+- [模组](https://github.com/Elauk-H/Luckstrap/wiki/Mods)
+- [快捷方式图标](https://github.com/Elauk-H/Luckstrap/wiki/Shortcut-Icons)
+- [游戏语言](https://github.com/Elauk-H/Luckstrap/wiki/Localisation)
+- [下载 Roblox 失败](https://github.com/Elauk-H/Luckstrap/wiki/Unable-to-download-Roblox)
+- [Roblox 崩溃或无法启动](https://github.com/Elauk-H/Luckstrap/wiki/Roblox-crashes-or-does-not-launch)
 
 ## 常见问题
 
@@ -152,7 +152,7 @@ A multi-purpose Roblox launcher based on [Bloxstrap](https://github.com/bloxstra
 
 ## Install
 
-Download a build from [Releases](https://github.com/hckerelauk-git/Luckstrap/releases).
+Download a build from [Releases](https://github.com/Elauk-H/Luckstrap/releases).
 
 `Luckstrap-lite.exe` is recommended: 6.7 MB with a native bootstrapper — if the [.NET 10 Desktop Runtime](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) is missing, it prompts to download and install it automatically (or you can install it manually once, about 57 MB).
 
@@ -166,13 +166,13 @@ In Settings → Luckstrap, click the migration/import button to merge FastFlags 
 
 The `?` next to each setting links to its page.
 
-- [FastFlags presets](https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags)
-- [Game tracking and Discord status](https://github.com/hckerelauk-git/Luckstrap/wiki/Activity-Tracking)
-- [Mods](https://github.com/hckerelauk-git/Luckstrap/wiki/Mods)
-- [Shortcut icons](https://github.com/hckerelauk-git/Luckstrap/wiki/Shortcut-Icons)
-- [Game language](https://github.com/hckerelauk-git/Luckstrap/wiki/Localisation)
-- [Roblox download fails](https://github.com/hckerelauk-git/Luckstrap/wiki/Unable-to-download-Roblox)
-- [Roblox crashes or does not launch](https://github.com/hckerelauk-git/Luckstrap/wiki/Roblox-crashes-or-does-not-launch)
+- [FastFlags presets](https://github.com/Elauk-H/Luckstrap/wiki/FastFlags)
+- [Game tracking and Discord status](https://github.com/Elauk-H/Luckstrap/wiki/Activity-Tracking)
+- [Mods](https://github.com/Elauk-H/Luckstrap/wiki/Mods)
+- [Shortcut icons](https://github.com/Elauk-H/Luckstrap/wiki/Shortcut-Icons)
+- [Game language](https://github.com/Elauk-H/Luckstrap/wiki/Localisation)
+- [Roblox download fails](https://github.com/Elauk-H/Luckstrap/wiki/Unable-to-download-Roblox)
+- [Roblox crashes or does not launch](https://github.com/Elauk-H/Luckstrap/wiki/Roblox-crashes-or-does-not-launch)
 
 ## FAQ
 

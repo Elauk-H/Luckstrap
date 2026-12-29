@@ -222,9 +222,9 @@ public class CrashReporterTests : IDisposable
     [Fact]
     public void BuildIssueUrl_PrefillsTemplateFields()
     {
-        string url = CrashReporter.BuildIssueUrl("hckerelauk-git/Luckstrap", "[BUG] boom", "report body", "3.6.0");
+        string url = CrashReporter.BuildIssueUrl("Elauk-H/Luckstrap", "[BUG] boom", "report body", "3.6.0");
 
-        Assert.StartsWith("https://github.com/hckerelauk-git/Luckstrap/issues/new?", url);
+        Assert.StartsWith("https://github.com/Elauk-H/Luckstrap/issues/new?", url);
         Assert.Contains("template=bug_report.yaml", url);
         Assert.Contains("version=3.6.0", url);
         Assert.Contains("title=" + Uri.EscapeDataString("[BUG] boom"), url);
@@ -238,10 +238,10 @@ public class CrashReporterTests : IDisposable
         for (int i = 0; i < 5000; i++)
             sb.Append("崩溃日志行 ").Append(i).Append('\n');
 
-        string url = CrashReporter.BuildIssueUrl("hckerelauk-git/Luckstrap", "[BUG] big", sb.ToString(), "3.6.0", maxLength: 4000);
+        string url = CrashReporter.BuildIssueUrl("Elauk-H/Luckstrap", "[BUG] big", sb.ToString(), "3.6.0", maxLength: 4000);
 
         Assert.True(url.Length <= 4000, $"url length {url.Length}");
-        Assert.StartsWith("https://github.com/hckerelauk-git/Luckstrap/issues/new?template=bug_report.yaml", url);
+        Assert.StartsWith("https://github.com/Elauk-H/Luckstrap/issues/new?template=bug_report.yaml", url);
 
         string encoded = url[(url.IndexOf("&log=", StringComparison.Ordinal) + 5)..];
         string decoded = Uri.UnescapeDataString(encoded);
@@ -253,16 +253,16 @@ public class CrashReporterTests : IDisposable
     [Fact]
     public void BuildIssueUrl_DropsLogWhenNoRoom()
     {
-        string url = CrashReporter.BuildIssueUrl("hckerelauk-git/Luckstrap", "[BUG] x", "body", "3.6.0", maxLength: 20);
+        string url = CrashReporter.BuildIssueUrl("Elauk-H/Luckstrap", "[BUG] x", "body", "3.6.0", maxLength: 20);
 
         Assert.DoesNotContain("log=", url);
-        Assert.StartsWith("https://github.com/hckerelauk-git/Luckstrap/issues/new?", url);
+        Assert.StartsWith("https://github.com/Elauk-H/Luckstrap/issues/new?", url);
     }
 
     [Fact]
     public void BuildIssueUrl_HandlesNullReport()
     {
-        string url = CrashReporter.BuildIssueUrl("hckerelauk-git/Luckstrap", "t", null);
+        string url = CrashReporter.BuildIssueUrl("Elauk-H/Luckstrap", "t", null);
 
         Assert.Contains("&log=", url);
         Assert.DoesNotContain("version=", url);

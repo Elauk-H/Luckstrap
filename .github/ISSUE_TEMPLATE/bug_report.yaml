@@ -6,10 +6,10 @@ body:
     attributes:
       value: |
         ### **Before you open an issue**
-        - Please [check the Wiki first](https://github.com/hckerelauk-git/Luckstrap/wiki/) to see if your problem has already been addressed there.
-        - If your problem is with Roblox itself (it crashes or does not launch), [check whether it also happens without Luckstrap](https://github.com/hckerelauk-git/Luckstrap/wiki/Roblox-crashes-or-does-not-launch). Only open an issue here if the problem happens only with Luckstrap.
+        - Please [check the Wiki first](https://github.com/Elauk-H/Luckstrap/wiki/) to see if your problem has already been addressed there.
+        - If your problem is with Roblox itself (it crashes or does not launch), [check whether it also happens without Luckstrap](https://github.com/Elauk-H/Luckstrap/wiki/Roblox-crashes-or-does-not-launch). Only open an issue here if the problem happens only with Luckstrap.
         - If you got a Luckstrap exception dialog, the dialog has a "Report exception" button that fills in this form, including the crash report. The report is saved under `%LOCALAPPDATA%\Luckstrap\Logs\Crashes`; cookies and tokens are already removed from it.
-        - Please make sure you are on the [latest version](https://github.com/hckerelauk-git/Luckstrap/releases/latest).
+        - Please make sure you are on the [latest version](https://github.com/Elauk-H/Luckstrap/releases/latest).
         - If more information is needed and you do not respond within a month, the issue may be closed as stale.
   - type: checkboxes
     id: terms

@@ -40,10 +40,10 @@ public class VersionTests
     }
 
     [Theory]
-    [InlineData("https://github.com/hckerelauk-git/Luckstrap/releases/tag/v3.5.0", "v3.5.0")]
-    [InlineData("https://ghproxy.net/https://github.com/hckerelauk-git/Luckstrap/releases/tag/v3.6.1", "v3.6.1")]
-    [InlineData("https://github.com/hckerelauk-git/Luckstrap/releases/tag/3.6.0", "3.6.0")]
-    [InlineData("https://github.com/hckerelauk-git/Luckstrap/releases/tag/v3.6.0-beta.1", "v3.6.0-beta.1")]
+    [InlineData("https://github.com/Elauk-H/Luckstrap/releases/tag/v3.5.0", "v3.5.0")]
+    [InlineData("https://ghproxy.net/https://github.com/Elauk-H/Luckstrap/releases/tag/v3.6.1", "v3.6.1")]
+    [InlineData("https://github.com/Elauk-H/Luckstrap/releases/tag/3.6.0", "3.6.0")]
+    [InlineData("https://github.com/Elauk-H/Luckstrap/releases/tag/v3.6.0-beta.1", "v3.6.0-beta.1")]
     public void ExtractTagFromUri_WorksForDirectAndMirrorUrls(string url, string expected)
     {
         Assert.Equal(expected, Integrations.UpdateService.ExtractTagFromUri(new Uri(url)));
@@ -53,6 +53,6 @@ public class VersionTests
     public void ExtractTagFromUri_ReturnsNullWhenNoTag()
     {
         Assert.Null(Integrations.UpdateService.ExtractTagFromUri(null));
-        Assert.Null(Integrations.UpdateService.ExtractTagFromUri(new Uri("https://github.com/hckerelauk-git/Luckstrap/releases")));
+        Assert.Null(Integrations.UpdateService.ExtractTagFromUri(new Uri("https://github.com/Elauk-H/Luckstrap/releases")));
     }
 }

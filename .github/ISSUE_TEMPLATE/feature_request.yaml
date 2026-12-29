@@ -6,8 +6,8 @@ body:
     attributes:
       value: |
         ### **Before you post**
-        - Please check whether your idea has already been suggested by [searching previous issues](https://github.com/hckerelauk-git/Luckstrap/issues?q=is%3Aissue).
-        - If your idea is about Roblox itself, keep in mind that what Luckstrap can change is limited to what [FastFlags](https://github.com/hckerelauk-git/Luckstrap/wiki/FastFlags) and client files allow.
+        - Please check whether your idea has already been suggested by [searching previous issues](https://github.com/Elauk-H/Luckstrap/issues?q=is%3Aissue).
+        - If your idea is about Roblox itself, keep in mind that what Luckstrap can change is limited to what [FastFlags](https://github.com/Elauk-H/Luckstrap/wiki/FastFlags) and client files allow.
   - type: checkboxes
     id: terms
     attributes:

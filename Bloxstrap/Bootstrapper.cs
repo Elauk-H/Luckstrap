@@ -1647,7 +1647,7 @@ namespace Bloxstrap
 
                         Frontend.ShowConnectivityDialog(
                             Strings.Dialog_Connectivity_UnableToDownload,
-                            String.Format(Strings.Dialog_Connectivity_UnableToDownloadReason, "[https://github.com/hckerelauk-git/Luckstrap/wiki/Unable-to-download-Roblox](https://github.com/hckerelauk-git/Luckstrap/wiki/Unable-to-download-Roblox)"),
+                            String.Format(Strings.Dialog_Connectivity_UnableToDownloadReason, "[https://github.com/Elauk-H/Luckstrap/wiki/Unable-to-download-Roblox](https://github.com/Elauk-H/Luckstrap/wiki/Unable-to-download-Roblox)"),
                             MessageBoxImage.Error,
                             ex
                         );
