@@ -69,35 +69,55 @@
         <!-- 模组：光标 / 音效 / 字体 -->
         <TextBlock Margin="0,20,0,10" FontSize="15" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_SoundAndCursor}" />
 
-        <ui:Card Padding="0,4">
+        <ui:Card Padding="0,8">
             <StackPanel>
-                <controls:OptionControl Header="{x:Static resources:Strings.Menu_Mods_Presets_MouseCursor_Title}">
-                    <ComboBox x:Name="CursorCombo" Width="200" Padding="10,5" SelectionChanged="CursorCombo_SelectionChanged">
+                <Grid Margin="14,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Menu_Mods_Presets_MouseCursor_Title}" />
+                    <ComboBox Grid.Column="1" x:Name="CursorCombo" Width="200" Padding="10,5" SelectionChanged="CursorCombo_SelectionChanged">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                </controls:OptionControl>
+                </Grid>
 
-                <controls:OptionControl Header="{x:Static resources:Strings.Menu_Mods_Presets_OldDeathSound_Title}">
-                    <ui:ToggleSwitch x:Name="OldDeathToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
-                </controls:OptionControl>
+                <Grid Margin="14,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Menu_Mods_Presets_OldDeathSound_Title}" />
+                    <ui:ToggleSwitch Grid.Column="1" x:Name="OldDeathToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
+                </Grid>
 
-                <controls:OptionControl Header="{x:Static resources:Strings.Menu_Mods_Presets_OldCharacterSounds_Title}">
-                    <ui:ToggleSwitch x:Name="OldWalkToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
-                </controls:OptionControl>
+                <Grid Margin="14,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Menu_Mods_Presets_OldCharacterSounds_Title}" />
+                    <ui:ToggleSwitch Grid.Column="1" x:Name="OldWalkToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
+                </Grid>
 
-                <controls:OptionControl Header="{x:Static resources:Strings.Workshop_Font}">
-                    <StackPanel Orientation="Horizontal">
+                <Grid Margin="14,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Workshop_Font}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <ui:Button Icon="FolderOpen24" Content="{x:Static resources:Strings.Menu_Mods_Misc_CustomFont_Choose}"
                                    Click="ChooseFont_Click" Padding="12,6" />
                         <ui:Button Icon="ArrowCounterclockwise24" Margin="8,0,0,0"
                                    Content="{x:Static resources:Strings.Common_Reset}"
                                    Click="ResetFont_Click" Padding="12,6" />
                     </StackPanel>
-                </controls:OptionControl>
+                </Grid>
             </StackPanel>
         </ui:Card>
 
