@@ -65,7 +65,7 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </Border>
-                        <Ellipse>
+                        <Ellipse x:Name="AccountAvatarEllipse" Visibility="Collapsed">
                             <Ellipse.Fill>
                                 <ImageBrush x:Name="AccountAvatarBrush" Stretch="UniformToFill" />
                             </Ellipse.Fill>

@@ -112,6 +112,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
         {
+            RootFrame.Background = Brushes.Transparent;
             var pageType = RootFrame.Content?.GetType();
             if (pageType is null)
                 return;
@@ -738,6 +739,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
             // 切号时清掉旧头像
             AccountAvatarBrush.ImageSource = null;
+            AccountAvatarEllipse.Visibility = Visibility.Collapsed;
 
             LoadCurrentAccount();
         }
@@ -792,6 +794,7 @@ namespace Bloxstrap.UI.Elements.Settings
                     // 登录态文件都没有，那就是真的没登录
                     SetAccountText(Strings.Dlg_001, Strings.Dlg_002);
                     AccountAvatarBrush.ImageSource = null;
+                    AccountAvatarEllipse.Visibility = Visibility.Collapsed;
                 }
 
                 if (account is null)
@@ -831,7 +834,7 @@ namespace Bloxstrap.UI.Elements.Settings
                 AccountInitial.Text = String.IsNullOrWhiteSpace(account.Title)
                     ? "?"
                     : account.Title.Substring(0, 1).ToUpperInvariant();
-                AccountInitial.Visibility = Visibility.Visible;
+                AccountAvatarEllipse.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -879,6 +882,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
                 AccountAvatarBrush.ImageSource = image;
                 AccountInitial.Visibility = Visibility.Collapsed;
+                AccountAvatarEllipse.Visibility = Visibility.Visible;
                 _avatarUserId = userId;
             }
             catch (Exception ex)
@@ -890,7 +894,7 @@ namespace Bloxstrap.UI.Elements.Settings
                 AccountInitial.Text = String.IsNullOrWhiteSpace(displayName)
                     ? "?"
                     : displayName.Substring(0, 1).ToUpperInvariant();
-                AccountInitial.Visibility = Visibility.Visible;
+                AccountAvatarEllipse.Visibility = Visibility.Collapsed;
             }
         }
 

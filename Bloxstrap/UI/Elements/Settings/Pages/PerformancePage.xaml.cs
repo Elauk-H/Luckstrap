@@ -58,15 +58,21 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 var radio = new RadioButton
                 {
                     GroupName = "PerfProfiles",
+                    Width = 22,
+                    Height = 22,
+                    MinWidth = 0,
+                    Padding = new Thickness(0),
+                    HorizontalAlignment = HorizontalAlignment.Right,
                     VerticalAlignment = VerticalAlignment.Top,
                     Margin = new Thickness(12, 2, 0, 0),
-                    FocusVisualStyle = null
+                    FocusVisualStyle = null,
+                    Template = BuildRadioTemplate()
                 };
 
                 var cardBorder = new Border
                 {
-                    Margin = new Thickness(0, 0, 12, 12),
-                    Padding = new Thickness(18, 16, 16, 16),
+                    Margin = new Thickness(0, 0, 12, 10),
+                    Padding = new Thickness(16, 14, 16, 14),
                     CornerRadius = new CornerRadius(8),
                     Background = (Brush)FindResource("CardBackgroundFillColorDefaultBrush"),
                     BorderBrush = (Brush)FindResource("ControlStrokeColorDefaultBrush"),
@@ -82,8 +88,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 // 图标块：柔和主题色底 + Fluent 矢量图标
                 var iconBox = new Border
                 {
-                    Width = 40,
-                    Height = 40,
+                    Width = 34,
+                    Height = 34,
                     CornerRadius = new CornerRadius(8),
                     VerticalAlignment = VerticalAlignment.Top,
                     Margin = new Thickness(0, 0, 14, 0),
@@ -92,7 +98,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 iconBox.Child = new Wpf.Ui.Controls.SymbolIcon
                 {
                     Symbol = (SymbolRegular)Enum.Parse(typeof(SymbolRegular), icon),
-                    FontSize = 21,
+                    FontSize = 18,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                     Foreground = (Brush)FindResource("SystemAccentColorPrimaryBrush")
@@ -101,24 +107,26 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 grid.Children.Add(iconBox);
 
                 var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                var title = new TextBlock { Text = profile.Name, FontSize = 16, FontWeight = FontWeights.SemiBold };
+                var title = new TextBlock { Text = profile.Name, FontSize = 15.5, FontWeight = FontWeights.SemiBold };
                 var tagline = new TextBlock
                 {
                     Text = FastFlagProfileDefaults.GetTagline(profile.Name),
                     FontSize = 12,
-                    Margin = new Thickness(0, 2, 0, 6),
+                    Margin = new Thickness(0, 1, 0, 4),
                     Foreground = (Brush)FindResource("SystemAccentColorPrimaryBrush")
                 };
                 var note = new TextBlock
                 {
                     Text = FastFlagProfileDefaults.GetProfileNote(profile.Name),
-                    FontSize = 12.5,
+                    FontSize = 12,
+                    MaxHeight = 36,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
                     TextWrapping = TextWrapping.Wrap,
                     Foreground = (Brush)FindResource("TextFillColorSecondaryBrush")
                 };
 
                 var chips = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
-                foreach (string chipText in FastFlagProfileDefaults.BuildSummaryChips(profile))
+                foreach (string chipText in FastFlagProfileDefaults.BuildSummaryChips(profile).Take(2))
                 {
                     chips.Children.Add(new Border
                     {
@@ -242,6 +250,30 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OpenProfiles_Click(object sender, RoutedEventArgs e)
             => (Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(typeof(FastFlagProfilesPage));
+
+        private static DataTemplate BuildRadioTemplate()
+        {
+            const string xaml = @"
+<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
+                 xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
+                 TargetType='{x:Type RadioButton}'>
+    <Grid Width='22' Height='22' HorizontalAlignment='Center' VerticalAlignment='Center'>
+        <Ellipse x:Name='Outer' Width='18' Height='18' Stroke='#FF6E7F75' StrokeThickness='1.5' Fill='Transparent' />
+        <Ellipse x:Name='Inner' Width='10' Height='10' Fill='{DynamicResource SystemAccentColorPrimaryBrush}' Visibility='Collapsed' />
+    </Grid>
+    <ControlTemplate.Triggers>
+        <Trigger Property='IsChecked' Value='True'>
+            <Setter TargetName='Outer' Property='Stroke' Value='{DynamicResource SystemAccentColorPrimaryBrush}' />
+            <Setter TargetName='Outer' Property='StrokeThickness' Value='2' />
+            <Setter TargetName='Inner' Property='Visibility' Value='Visible' />
+        </Trigger>
+        <Trigger Property='IsMouseOver' Value='True'>
+            <Setter TargetName='Outer' Property='Stroke' Value='{DynamicResource SystemAccentColorPrimaryBrush}' />
+        </Trigger>
+    </ControlTemplate.Triggers>
+</ControlTemplate>";
+            return (DataTemplate)System.Windows.Markup.XamlReader.Parse(xaml);
+        }
 
         private void OpenEditor_Click(object sender, RoutedEventArgs e)
             => (Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(typeof(FastFlagEditorPage));

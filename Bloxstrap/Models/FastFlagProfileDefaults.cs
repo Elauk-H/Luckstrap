@@ -60,7 +60,7 @@ namespace Bloxstrap
 
         public static List<FastFlagProfile> GetBuiltinProfiles()
         {
-            return new List<FastFlagProfile>
+            var list = new List<FastFlagProfile>
             {
                 new()
                 {
@@ -146,6 +146,13 @@ namespace Bloxstrap
                     }
                 }
             };
+
+            // 固定按「低配 → 均衡 → 省电 → 竞技 → 纯净 → 高画质」排序，不按写入顺序
+            var order = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < OrderedKeys.Length; i++)
+                order[OrderedKeys[i]] = i;
+
+            return list.OrderBy(p => order.TryGetValue(KeyOf(p.Name), out int idx) ? idx : 99).ToList();
         }
 
         public static List<string> BuildSummaryChips(FastFlagProfile profile)

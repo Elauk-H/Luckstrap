@@ -89,6 +89,20 @@ namespace Bloxstrap.UI
             }
         }
 
+        private static void MakeFramesTransparent(DependencyObject node)
+        {
+            if (node is Frame f && f.Background is SolidColorBrush scb && scb.Color.A > 0)
+                f.Background = Brushes.Transparent;
+            else if (node is Frame f2)
+                f2.Background = Brushes.Transparent;
+
+            if (node is System.Windows.Controls.Panel p)
+            {
+                foreach (UIElement child in p.Children)
+                    MakeFramesTransparent(child);
+            }
+        }
+
         private static void DisableNativeBackdrop(IntPtr hwnd)
         {
             // 清掉可能存在的 ACCENT 策略
@@ -144,6 +158,8 @@ namespace Bloxstrap.UI
 
         private static void AttachOrUpdateLayers(Window window, Enums.BackdropMode mode, Color baseColor, bool isDark)
         {
+            MakeFramesTransparent(window);
+
             if (window.Content is not Panel panel)
                 return;
 
