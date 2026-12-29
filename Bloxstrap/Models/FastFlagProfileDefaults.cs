@@ -11,7 +11,7 @@ namespace Bloxstrap
     {
         public static readonly string[] OrderedKeys =
         {
-            "low", "balanced", "pro", "eco", "clean", "hq"
+            "low", "balanced", "eco", "pro", "clean", "hq"
         };
 
         public static string KeyOf(string name)

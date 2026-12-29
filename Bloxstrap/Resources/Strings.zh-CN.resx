@@ -2984,25 +2984,25 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>切换账号</value>
   </data>
   <data name="Home_SwitchAccountDesc" xml:space="preserve">
-    <value>切换到已保存的登录状态</value>
+    <value>切换已保存的登录</value>
   </data>
   <data name="Home_Friends" xml:space="preserve">
     <value>好友动态</value>
   </data>
   <data name="Home_FriendsDesc" xml:space="preserve">
-    <value>一键加入好友所在服务器</value>
+    <value>加入好友所在服务器</value>
   </data>
   <data name="Home_Migrate" xml:space="preserve">
     <value>导入旧配置</value>
   </data>
   <data name="Home_MigrateDesc" xml:space="preserve">
-    <value>从 Bloxstrap / Corestrap 搬家</value>
+    <value>从 Bloxstrap 搬家</value>
   </data>
   <data name="Home_Network" xml:space="preserve">
     <value>网络诊断</value>
   </data>
   <data name="Home_NetworkDesc" xml:space="preserve">
-    <value>排查 529 报错与 hosts 异常</value>
+    <value>诊断 529 与 hosts</value>
   </data>
   <data name="Home_GameLibrary" xml:space="preserve">
     <value>游戏库</value>

@@ -60,16 +60,9 @@
                 </ui:NavigationFluent>
             </Grid>
 
-            <!-- 右侧主卡片：承载三步内容 -->
+            <!-- 右侧主卡片：承载三步内容（页面内自带大标题，不再叠 Breadcrumb 重复标题） -->
             <ui:Card Grid.Column="1" Margin="8,6,20,14" Padding="26,20">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <ui:Breadcrumb Grid.Row="0" Margin="0,0,0,10" Navigation="{Binding ElementName=RootNavigation}" />
-                    <Frame x:Name="RootFrame" Grid.Row="1" />
-                </Grid>
+                <Frame x:Name="RootFrame" />
             </ui:Card>
         </Grid>
 
