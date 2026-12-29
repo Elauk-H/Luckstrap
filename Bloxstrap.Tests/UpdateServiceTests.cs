@@ -32,8 +32,8 @@ public class UpdateServiceTests : IDisposable
     // ── tag 解析 ──────────────────────────────────────────────────────
 
     [Theory]
-    [InlineData("<a href=\"/hckerelauk-git/Luckstrap/releases/tag/v3.5.0\">Latest</a>", "v3.5.0")]
-    [InlineData("<a href=\"/hckerelauk-git/Luckstrap/releases/tag/3.6.0\">x</a>", "3.6.0")]
+    [InlineData("<a href=\"/Elauk-H/Luckstrap/releases/tag/v3.5.0\">Latest</a>", "v3.5.0")]
+    [InlineData("<a href=\"/Elauk-H/Luckstrap/releases/tag/3.6.0\">x</a>", "3.6.0")]
     [InlineData("<link href=\"/releases/tag/v3.5.0\">", "v3.5.0")]
     [InlineData("no release here", null)]
     [InlineData("", null)]
@@ -61,8 +61,8 @@ public class UpdateServiceTests : IDisposable
     public void BuildDownloadUrl_PointsAtReleaseAsset()
     {
         Assert.Equal(
-            "https://github.com/hckerelauk-git/Luckstrap/releases/download/v3.5.0/Luckstrap-full.exe",
-            UpdateService.BuildDownloadUrl("hckerelauk-git/Luckstrap", "v3.5.0", "Luckstrap-full.exe"));
+            "https://github.com/Elauk-H/Luckstrap/releases/download/v3.5.0/Luckstrap-full.exe",
+            UpdateService.BuildDownloadUrl("Elauk-H/Luckstrap", "v3.5.0", "Luckstrap-full.exe"));
     }
 
     [Fact]

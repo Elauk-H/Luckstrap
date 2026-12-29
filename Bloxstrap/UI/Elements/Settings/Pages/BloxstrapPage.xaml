@@ -39,7 +39,7 @@
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Title}"
             Description="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Description}"
-            HelpLink="https://github.com/hckerelauk-git/Luckstrap/wiki/Updating">
+            HelpLink="https://github.com/Elauk-H/Luckstrap/wiki/Updating">
             <ui:ToggleSwitch IsChecked="{Binding UpdateCheckingEnabled, Mode=TwoWay}" />
         </controls:OptionControl>
 
@@ -62,7 +62,7 @@
         <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Bloxstrap_CrashReports_Title}"
             Description="{x:Static resources:Strings.Menu_Bloxstrap_CrashReports_Description}"
-            HelpLink="https://github.com/hckerelauk-git/Luckstrap/wiki/Crash-reports">
+            HelpLink="https://github.com/Elauk-H/Luckstrap/wiki/Crash-reports">
             <ui:ToggleSwitch IsChecked="{Binding SaveCrashReports, Mode=TwoWay}" />
         </controls:OptionControl>
 
@@ -92,7 +92,7 @@
         <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Behaviour_ShowFriends_Title}"
             Description="{x:Static resources:Strings.Menu_Behaviour_ShowFriends_Description}"
-            HelpLink="https://github.com/hckerelauk-git/Luckstrap/wiki/Friends">
+            HelpLink="https://github.com/Elauk-H/Luckstrap/wiki/Friends">
             <ui:ToggleSwitch IsChecked="{Binding ShowFriends, Mode=TwoWay}" />
         </controls:OptionControl>
 

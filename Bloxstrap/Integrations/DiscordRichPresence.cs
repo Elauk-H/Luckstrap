@@ -16,7 +16,7 @@ namespace Bloxstrap.Integrations
 
         // 启动器图标。Discord 客户端会把 https 直链转成 mp:external，不用在应用后台上传资源。
         // raw.githubusercontent.com 在国内经常连不上，用 jsdelivr 的镜像
-        private const string LauncherIconUrl = "https://cdn.jsdelivr.net/gh/hckerelauk-git/Luckstrap@main/Images/Luckstrap.png";
+        private const string LauncherIconUrl = "https://cdn.jsdelivr.net/gh/Elauk-H/Luckstrap@main/Images/Luckstrap.png";
 
         private readonly DiscordRpcClient _rpcClient = new(DiscordApplicationId);
 

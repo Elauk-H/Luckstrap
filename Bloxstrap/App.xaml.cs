@@ -26,7 +26,7 @@ namespace Bloxstrap
         public const string ProjectOwner = "Luckstrap";
 
         // 我们自己的仓库
-        public const string ProjectRepository = "hckerelauk-git/Luckstrap";
+        public const string ProjectRepository = "Elauk-H/Luckstrap";
 
         // 上游仓库。排错用的 wiki 还在那边，内容对 Luckstrap 同样适用，所以帮助链接继续指过去
         public const string UpstreamRepository = "bloxstraplabs/bloxstrap";
@@ -34,9 +34,9 @@ namespace Bloxstrap
         // 自更新查的仓库，跟 ProjectRepository 是同一个。单独起个名字是为了让调用点读起来知道用途
         public const string UpdateRepository = ProjectRepository;
 
-        public const string ProjectDownloadLink = "https://github.com/hckerelauk-git/Luckstrap/releases";
-        public const string ProjectHelpLink = "https://github.com/hckerelauk-git/Luckstrap/wiki";
-        public const string ProjectSupportLink = "https://github.com/hckerelauk-git/Luckstrap/issues/new";
+        public const string ProjectDownloadLink = "https://github.com/Elauk-H/Luckstrap/releases";
+        public const string ProjectHelpLink = "https://github.com/Elauk-H/Luckstrap/wiki";
+        public const string ProjectSupportLink = "https://github.com/Elauk-H/Luckstrap/issues/new";
 
         /// <summary>
         /// GitHub 国内直连基本是几 KB/s，检查更新和下载更新包都先过镜像。

@@ -5,8 +5,8 @@
         // formatting is done here instead of in xaml, it's just a bit easier
         public string MainText => String.Format(
             Strings.Installer_Welcome_MainText,
-            "[github.com/hckerelauk-git/Luckstrap](https://github.com/hckerelauk-git/Luckstrap)",
-            "[github.com/hckerelauk-git/Luckstrap/releases](https://github.com/hckerelauk-git/Luckstrap/releases)"
+            "[github.com/Elauk-H/Luckstrap](https://github.com/Elauk-H/Luckstrap)",
+            "[github.com/Elauk-H/Luckstrap/releases](https://github.com/Elauk-H/Luckstrap/releases)"
         );
 
         public string VersionNotice { get; private set; } = "";
