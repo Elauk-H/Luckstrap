@@ -251,7 +251,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private void OpenProfiles_Click(object sender, RoutedEventArgs e)
             => (Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(typeof(FastFlagProfilesPage));
 
-        private static DataTemplate BuildRadioTemplate()
+        private static ControlTemplate BuildRadioTemplate()
         {
             const string xaml = @"
 <ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
@@ -272,7 +272,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         </Trigger>
     </ControlTemplate.Triggers>
 </ControlTemplate>";
-            return (DataTemplate)System.Windows.Markup.XamlReader.Parse(xaml);
+            return (ControlTemplate)System.Windows.Markup.XamlReader.Parse(xaml);
         }
 
         private void OpenEditor_Click(object sender, RoutedEventArgs e)
