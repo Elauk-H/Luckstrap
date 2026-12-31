@@ -108,7 +108,7 @@ namespace Bloxstrap
             App.Settings.Prop.EnableAnalytics = EnableAnalytics;
 
             if (App.IsStudioVisible)
-                WindowsRegistry.RegisterStudio();
+                WindowsRegistry.RegisterStudio(progress is not null);
 
             App.Settings.Save();
 

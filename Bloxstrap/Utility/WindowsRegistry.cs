@@ -92,11 +92,11 @@ namespace Bloxstrap.Utility
         /// <summary>
         /// Registers all Roblox Studio classes for Bloxstrap
         /// </summary>
-        public static void RegisterStudio()
+        public static void RegisterStudio(bool propagateErrors = false)
         {
-            RegisterStudioProtocol(Paths.Application, "-studio \"%1\"");
-            RegisterStudioFileClass(Paths.Application, "-studio \"%1\"");
-            RegisterStudioFileTypes();
+            RegisterStudioProtocol(Paths.Application, "-studio \"%1\"", propagateErrors);
+            RegisterStudioFileClass(Paths.Application, "-studio \"%1\"", propagateErrors);
+            RegisterStudioFileTypes(propagateErrors);
         }
 
         /// <summary>
@@ -104,19 +104,19 @@ namespace Bloxstrap.Utility
         /// </summary>
         /// <param name="handler"></param>
         /// <param name="handlerParam"></param>
-        public static void RegisterStudioProtocol(string handler, string handlerParam)
+        public static void RegisterStudioProtocol(string handler, string handlerParam, bool propagateErrors = false)
         {
-            RegisterProtocol("roblox-studio", "Roblox", handler, handlerParam);
-            RegisterProtocol("roblox-studio-auth", "Roblox", handler, handlerParam);
+            RegisterProtocol("roblox-studio", "Roblox", handler, handlerParam, propagateErrors);
+            RegisterProtocol("roblox-studio-auth", "Roblox", handler, handlerParam, propagateErrors);
         }
 
         /// <summary>
         /// Registers file associations for Roblox.Place class
         /// </summary>
-        public static void RegisterStudioFileTypes()
+        public static void RegisterStudioFileTypes(bool propagateErrors = false)
         {
-            RegisterStudioFileType(".rbxl");
-            RegisterStudioFileType(".rbxlx");
+            RegisterStudioFileType(".rbxl", propagateErrors);
+            RegisterStudioFileType(".rbxlx", propagateErrors);
         }
 
         /// <summary>
@@ -124,7 +124,7 @@ namespace Bloxstrap.Utility
         /// </summary>
         /// <param name="handler"></param>
         /// <param name="handlerParam"></param>
-        public static void RegisterStudioFileClass(string handler, string handlerParam)
+        public static void RegisterStudioFileClass(string handler, string handlerParam, bool propagateErrors = false)
         {
             const string keyValue = "Roblox Place";
             string handlerArgs = $"\"{handler}\" {handlerParam}";
@@ -136,25 +136,25 @@ namespace Bloxstrap.Utility
             using RegistryKey uriCommandKey = uriOpenKey.CreateSubKey(@"command");
 
             if (uriKey.GetValue("") as string != keyValue)
-                uriKey.SetValueSafe("", keyValue);
+                uriKey.SetInstallValue(propagateErrors, "", keyValue);
 
             if (uriCommandKey.GetValue("") as string != handlerArgs)
-                uriCommandKey.SetValueSafe("", handlerArgs);
+                uriCommandKey.SetInstallValue(propagateErrors, "", handlerArgs);
 
             if (uriOpenKey.GetValue("") as string != "Open")
-                uriOpenKey.SetValueSafe("", "Open");
+                uriOpenKey.SetInstallValue(propagateErrors, "", "Open");
 
             if (uriIconKey.GetValue("") as string != iconValue)
-                uriIconKey.SetValueSafe("", iconValue);
+                uriIconKey.SetInstallValue(propagateErrors, "", iconValue);
         }
 
-        public static void RegisterStudioFileType(string key)
+        public static void RegisterStudioFileType(string key, bool propagateErrors = false)
         {
             using RegistryKey uriKey = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{key}");
             uriKey.CreateSubKey(RobloxPlaceKey + @"\ShellNew");
 
             if (uriKey.GetValue("") as string != RobloxPlaceKey)
-                uriKey.SetValueSafe("", RobloxPlaceKey);
+                uriKey.SetInstallValue(propagateErrors, "", RobloxPlaceKey);
         }
 
         public static void Unregister(string key)
