@@ -20,6 +20,15 @@
     <StackPanel Margin="0,0,8,8">
         <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Welcome_Title}" />
 
+        <StackPanel Margin="0,14,0,0">
+            <TextBlock Text="{x:Static resources:Strings.Dialog_LanguageSelector_Header}" />
+            <DockPanel Margin="0,6,0,0" LastChildFill="False">
+                <ComboBox x:Name="LanguagePicker" MinWidth="215" DisplayMemberPath="Value" SelectedValuePath="Key"
+                          AutomationProperties.Name="{x:Static resources:Strings.Dialog_LanguageSelector_Header}" />
+                <ui:Button Margin="8,0,0,0" Content="{x:Static resources:Strings.Common_OK}" Click="ApplyLanguage_Click" />
+            </DockPanel>
+        </StackPanel>
+
         <UniformGrid Columns="3" Margin="0,20,0,0">
             <ui:Card Margin="0,0,10,0" Padding="14">
                 <StackPanel>

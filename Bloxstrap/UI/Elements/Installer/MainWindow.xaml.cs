@@ -49,6 +49,19 @@ namespace Bloxstrap.UI.Elements.Installer
 
         public bool Finished => _currentPage == _pages.Last();
 
+        internal bool RestartForLanguageChange { get; private set; }
+
+        internal void ChangeLanguage(string locale)
+        {
+            if (_currentPage != typeof(WelcomePage) || locale == App.Settings.Prop.Locale)
+                return;
+
+            Locale.Set(locale);
+            App.Settings.Prop.Locale = locale;
+            RestartForLanguageChange = true;
+            Close();
+        }
+
         public MainWindow()
         {
             _viewModel.CloseWindowRequest += (_, _) => CloseWindow();
@@ -106,7 +119,7 @@ namespace Bloxstrap.UI.Elements.Installer
 
         void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
-            if (Finished)
+            if (Finished || RestartForLanguageChange)
                 return;
 
             var result = Frontend.ShowMessageBox(Strings.Installer_ShouldCancel, MessageBoxImage.Warning, MessageBoxButton.YesNo);

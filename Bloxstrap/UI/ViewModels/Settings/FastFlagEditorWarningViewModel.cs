@@ -83,7 +83,9 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
         private void GoBack()
         {
-            if (Window.GetWindow(_page) is INavigationWindow window)
+            if (Window.GetWindow(_page) is Bloxstrap.UI.Elements.Settings.MainWindow settingsWindow)
+                settingsWindow.ReturnFromEditorWarning();
+            else if (Window.GetWindow(_page) is INavigationWindow window)
                 window.Navigate(typeof(FastFlagsPage));
         }
     }

@@ -118,10 +118,12 @@ namespace Bloxstrap
                 Frontend.ShowMessageBox("You are about to install a QA build of Luckstrap. The red window border indicates that this is a QA build.\n\nQA builds are handled completely separately of your standard installation, like a virtual environment.", MessageBoxImage.Information);
 #endif
 
-                new LanguageSelectorDialog().ShowDialog();
-
-                var installer = new UI.Elements.Installer.MainWindow();
-                installer.ShowDialog();
+                UI.Elements.Installer.MainWindow installer;
+                do
+                {
+                    installer = new UI.Elements.Installer.MainWindow();
+                    installer.ShowDialog();
+                } while (installer.RestartForLanguageChange);
 
                 interlock.Dispose();
 
@@ -281,10 +283,19 @@ namespace Bloxstrap
             // - watcher task: runs activity watcher + waiting for roblox to close, terminates when it has
 
             var watcher = new Watcher();
+            UI.Elements.Dialogs.ServerOverlayWindow? overlay = null;
+            if (App.Settings.Prop.ShowServerOverlay && watcher.ActivityWatcher is { } activityWatcher)
+            {
+                overlay = new(activityWatcher);
+                overlay.Show();
+            }
 
             Task.Run(watcher.Run).ContinueWith(t => 
             {
                 App.Logger.WriteLine(LOG_IDENT, "Watcher task has finished");
+
+                if (overlay is not null)
+                    overlay.Dispatcher.Invoke(overlay.Close);
 
                 watcher.Dispose();
 

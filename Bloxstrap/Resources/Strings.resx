@@ -3096,4 +3096,28 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Perf_ApplyDone" xml:space="preserve">
     <value>Profile applied. Restart Roblox if it is running to take effect.</value>
   </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Server overlay</value>
+  </data>
+  <data name="Overlay_SettingDescription" xml:space="preserve">
+    <value>Show when Roblox next launches. Press Ctrl+Shift+L to hide or show it. Exclusive fullscreen may cover the overlay.</value>
+  </data>
+  <data name="Overlay_Source" xml:space="preserve">
+    <value>ICMP round-trip time to the server endpoint from the Roblox client log.</value>
+  </data>
+  <data name="Overlay_Connected" xml:space="preserve">
+    <value>Connected to a server</value>
+  </data>
+  <data name="Overlay_NotConnected" xml:space="preserve">
+    <value>Not in a server</value>
+  </data>
+  <data name="Overlay_Latency" xml:space="preserve">
+    <value>Server latency: {0}</value>
+  </data>
+  <data name="Overlay_Region" xml:space="preserve">
+    <value>Server region: {0}</value>
+  </data>
+  <data name="Overlay_Unavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
 </root>

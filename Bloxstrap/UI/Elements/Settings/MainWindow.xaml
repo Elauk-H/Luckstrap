@@ -124,6 +124,9 @@
                     <ui:NavigationItem Content="{x:Static resources:Strings.Menu_FastFlags_Title}" PageType="{x:Type pages:FastFlagsPage}" Icon="Flag24" Tag="fastflags" Visibility="Collapsed" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Nav_Profiles}" PageType="{x:Type pages:FastFlagProfilesPage}" Icon="Layer24" Tag="ffprofiles" Visibility="Collapsed" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Nav_Tools}" PageType="{x:Type pages:ToolsHubPage}" Icon="WrenchScrewdriver20" Tag="tools" Visibility="Collapsed" />
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Hub_Tools_Network}" PageType="{x:Type pages:NetworkTestPage}" Icon="Globe24" Tag="nettest" Visibility="Collapsed" />
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Hub_Tools_Versions}" PageType="{x:Type pages:VersionsPage}" Icon="FolderOpen24" Tag="versions" Visibility="Collapsed" />
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Hub_Tools_Logs}" PageType="{x:Type pages:LogsPage}" Icon="DocumentText24" Tag="logs" Visibility="Collapsed" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Menu_Appearance_Title}" PageType="{x:Type pages:AppearancePage}" Icon="Desktop24" Tag="appearance" Visibility="Collapsed" />
                     <ui:NavigationItem Content="Luckstrap" PageType="{x:Type pages:BloxstrapPage}" Icon="Settings24" Tag="bloxstrap" Visibility="Collapsed" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Menu_FastFlagEditor_Title}" PageType="{x:Type pages:FastFlagEditorPage}" Tag="fastflageditor" Visibility="Collapsed" />

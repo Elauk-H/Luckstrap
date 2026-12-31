@@ -3106,4 +3106,28 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Perf_ApplyDone" xml:space="preserve">
     <value>方案已应用。若 Roblox 正在运行，重进后生效。</value>
   </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>服务器悬浮球</value>
+  </data>
+  <data name="Overlay_SettingDescription" xml:space="preserve">
+    <value>下次启动 Roblox 时显示。Ctrl+Shift+L 显示或隐藏，独占全屏可能遮挡悬浮球。</value>
+  </data>
+  <data name="Overlay_Source" xml:space="preserve">
+    <value>数据来源：对 Roblox 客户端日志中的服务器地址进行 ICMP 往返测量。</value>
+  </data>
+  <data name="Overlay_Connected" xml:space="preserve">
+    <value>已连接服务器</value>
+  </data>
+  <data name="Overlay_NotConnected" xml:space="preserve">
+    <value>未进入服务器</value>
+  </data>
+  <data name="Overlay_Latency" xml:space="preserve">
+    <value>服务器延迟：{0}</value>
+  </data>
+  <data name="Overlay_Region" xml:space="preserve">
+    <value>服务器地区：{0}</value>
+  </data>
+  <data name="Overlay_Unavailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
 </root>

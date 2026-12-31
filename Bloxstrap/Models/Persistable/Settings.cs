@@ -57,6 +57,8 @@ namespace Bloxstrap.Models.Persistable
         /// </summary>
         public bool ShowServerDetails { get; set; } = true;
 
+        public bool ShowServerOverlay { get; set; }
+
         /// <summary>
         /// 侧边栏是否显示好友列表。默认开
         /// </summary>

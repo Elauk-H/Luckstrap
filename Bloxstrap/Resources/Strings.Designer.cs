@@ -472,6 +472,54 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Workshop_ModsSaved", resourceCulture);
             }
         }
+        public static string Overlay_Title {
+            get {
+                return ResourceManager.GetString("Overlay_Title", resourceCulture);
+            }
+        }
+
+        public static string Overlay_SettingDescription {
+            get {
+                return ResourceManager.GetString("Overlay_SettingDescription", resourceCulture);
+            }
+        }
+
+        public static string Overlay_Source {
+            get {
+                return ResourceManager.GetString("Overlay_Source", resourceCulture);
+            }
+        }
+
+        public static string Overlay_Connected {
+            get {
+                return ResourceManager.GetString("Overlay_Connected", resourceCulture);
+            }
+        }
+
+        public static string Overlay_NotConnected {
+            get {
+                return ResourceManager.GetString("Overlay_NotConnected", resourceCulture);
+            }
+        }
+
+        public static string Overlay_Latency {
+            get {
+                return ResourceManager.GetString("Overlay_Latency", resourceCulture);
+            }
+        }
+
+        public static string Overlay_Region {
+            get {
+                return ResourceManager.GetString("Overlay_Region", resourceCulture);
+            }
+        }
+
+        public static string Overlay_Unavailable {
+            get {
+                return ResourceManager.GetString("Overlay_Unavailable", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to All Settings.
         /// </summary>

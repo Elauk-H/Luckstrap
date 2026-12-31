@@ -84,6 +84,12 @@ namespace Bloxstrap.UI.ViewModels.Settings
             }
         }
 
+        public bool ServerOverlayEnabled
+        {
+            get => App.Settings.Prop.ShowServerOverlay;
+            set => App.Settings.Prop.ShowServerOverlay = value;
+        }
+
         public bool ShowServerDetailsEnabled
         {
             get => App.Settings.Prop.ShowServerDetails;

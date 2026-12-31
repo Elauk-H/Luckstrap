@@ -130,7 +130,7 @@ namespace Bloxstrap.UI.Elements.Settings
             if (BackToAllSettingsBar is not null)
             {
                 BackToAllSettingsBar.Visibility = isPrimary ? Visibility.Collapsed : Visibility.Visible;
-                AllSettingsNavItem.IsActive = !isPrimary;
+                AllSettingsNavItem.IsActive = !isPrimary || pageType == typeof(AllSettingsPage);
             }
         }
 
@@ -143,7 +143,7 @@ namespace Bloxstrap.UI.Elements.Settings
             var item = _navItems.FirstOrDefault(x => String.Equals(TagOf(x), tag, StringComparison.OrdinalIgnoreCase) && x.PageType is not null);
             if (item?.PageType is not null)
             {
-                RootNavigation.Navigate(item.PageType);
+                Navigate(item.PageType);
                 // Footer 里的隐藏项在左侧高亮上不显示，手动把「全部设置」高亮并露出返回条
                 if (!PrimaryNavTags.Contains(tag))
                 {
@@ -157,7 +157,7 @@ namespace Bloxstrap.UI.Elements.Settings
         /// <summary>跳转到未直接挂在左侧的完整页面（FastFlag 编辑器、详细预设等）</summary>
         public void OpenLegacyPage(Type pageType)
         {
-            RootNavigation.Navigate(pageType);
+            Navigate(pageType);
             RootNavigation.SelectedPageIndex = -1;
             AllSettingsNavItem.IsActive = true;
             if (BackToAllSettingsBar is not null)
@@ -282,7 +282,7 @@ namespace Bloxstrap.UI.Elements.Settings
         private static readonly Dictionary<string, string[]> SearchKeywords = new()
         {
             ["bloxstrap"] = new[] { "更新", "update", "检查更新", "崩溃", "crash", "报告", "诊断", "版本", "日志" },
-            ["integrations"] = new[] { "集成", "discord", "rpc", "状态", "服务器位置", "活动", "账号", "cookie" },
+            ["integrations"] = new[] { "overlay", "ctrl+shift+l", "悬浮窗", "集成", "discord", "rpc", "状态", "服务器位置", "活动", "账号", "cookie" },
             ["bootstrapper"] = new[] { "启动", "多开", "后台更新", "退出", "确认", "快捷方式", "行为" },
             ["games"] = new[] { "游戏", "最近玩过", "收藏", "历史", "最近" },
             ["servers"] = new[] { "服务器", "历史", "地区", "延迟", "ping" },
@@ -291,6 +291,9 @@ namespace Bloxstrap.UI.Elements.Settings
             ["mods"] = new[] { "模组", "光标", "字体", "声音", "材质" },
             ["fastflags"] = new[] { "fastflags", "fflag", "帧率", "fps", "画质", "渲染", "性能", "延迟" },
             ["ffprofiles"] = new[] { "预设", "配置", "profile" },
+            ["nettest"] = new[] { "529", "hosts", "network" },
+            ["logs"] = new[] { "log" },
+            ["versions"] = new[] { "client version" },
             ["tools"] = new[] { "工具", "清理", "缓存", "日志", "安装", "卸载" },
             ["appearance"] = new[] { "外观", "主题", "颜色", "语言", "图标", "风格", "个性化" },
             ["fastflageditor"] = new[] { "fastflags", "编辑", "高级" },
@@ -362,6 +365,7 @@ namespace Bloxstrap.UI.Elements.Settings
             Add("integrations", Strings.Menu_Integrations_EnableActivityTracking_Title);
             Add("integrations", Strings.Menu_Integrations_ShowGameActivity_Title);
             Add("integrations", Strings.Menu_Integrations_QueryServerLocation_Title);
+            Add("integrations", Strings.Overlay_Title);
             Add("integrations", Strings.Menu_Integrations_ShowAccountOnProfile_Title);
             Add("integrations", Strings.Menu_Integrations_BrowserLaunch_Title);
             Add("integrations", Strings.Menu_Integrations_DesktopApp_Title);
@@ -396,12 +400,14 @@ namespace Bloxstrap.UI.Elements.Settings
             Add("mods", Strings.Menu_Mods_OpenModsFolder_Title);
 
             // 工具 / 游戏 / 服务器页（Hub 内的 Tab 或具体设置项）
-            Add("tools", Strings.Hub_Tools_Network);
-            Add("tools", Strings.Hub_Tools_Logs);
-            Add("tools", Strings.Hub_Tools_Versions);
+            Add("nettest", Strings.Hub_Tools_Network);
+            Add("logs", Strings.Hub_Tools_Logs);
+            Add("versions", Strings.Hub_Tools_Versions);
             Add("games", Strings.Hub_Games_QuickLaunch);
             Add("games", Strings.Favorites_Title);
             Add("games", Strings.Shortcut_Title);
+            Add("games", Strings.Hub_Games_Shortcuts);
+            Add("games", Strings.Hub_Games_Studio);
             Add("servers", Strings.Region_Title);
             Add("servers", Strings.Recent_Title);
         }
@@ -567,7 +573,8 @@ namespace Bloxstrap.UI.Elements.Settings
 
             // 清一下 SelectedIndex，防止切页后左侧导航高亮停在别的项上
             RootNavigation.SelectedPageIndex = -1;
-            RootNavigation.Navigate(item.PageType);
+            if (!Navigate(item.PageType) || RootFrame.Content is FastFlagEditorWarningPage)
+                return;
 
             if (String.IsNullOrEmpty(highlight))
                 return;
@@ -967,7 +974,34 @@ namespace Bloxstrap.UI.Elements.Settings
 
         public INavigation GetNavigation() => RootNavigation;
 
-        public bool Navigate(Type pageType) => RootNavigation.Navigate(pageType);
+        internal static Type ResolveNavigationTarget(Type pageType, bool showEditorWarning) =>
+            showEditorWarning && pageType == typeof(FastFlagEditorPage)
+                ? typeof(FastFlagEditorWarningPage)
+                : pageType;
+
+        private Type? _editorWarningOrigin;
+
+        internal static Type ResolveEditorWarningReturnTarget(Type? origin) =>
+            origin is null || origin == typeof(FastFlagEditorWarningPage) || origin == typeof(FastFlagEditorPage)
+                ? typeof(FastFlagsPage)
+                : origin;
+
+        internal void ReturnFromEditorWarning() => Navigate(ResolveEditorWarningReturnTarget(_editorWarningOrigin));
+
+        public bool Navigate(Type pageType)
+        {
+            var target = ResolveNavigationTarget(pageType, App.State.Prop.ShowFFlagEditorWarning);
+            var origin = RootFrame.Content?.GetType();
+            if (!RootNavigation.Navigate(target))
+                return false;
+
+            if (target != typeof(FastFlagEditorWarningPage))
+                _editorWarningOrigin = null;
+            else if (origin != typeof(FastFlagEditorWarningPage))
+                _editorWarningOrigin = origin;
+
+            return true;
+        }
 
         public void SetPageService(IPageService pageService) => RootNavigation.PageService = pageService;
 
