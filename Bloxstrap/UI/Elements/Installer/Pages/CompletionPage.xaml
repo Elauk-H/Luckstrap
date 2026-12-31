@@ -7,25 +7,33 @@
       xmlns:resources="clr-namespace:Bloxstrap.Resources"
       xmlns:local="clr-namespace:Bloxstrap.UI.Elements.Installer.Pages"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="450" d:DesignWidth="620"
       Title="CompletionPage"
       Scrollable="True"
       Loaded="UiPage_Loaded">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock FontSize="14" Text="{x:Static resources:Strings.Installer_Completion_Text}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    <StackPanel Margin="0,0,8,8">
+        <StackPanel Orientation="Horizontal">
+            <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="36" VerticalAlignment="Center" Margin="0,0,14,0"
+                           Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Completion_Title}" />
+            </StackPanel>
+        </StackPanel>
+        <TextBlock FontSize="14" Text="{x:Static resources:Strings.Installer_Completion_Text}" TextWrapping="Wrap" Margin="0,14,0,0"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
-        <ui:CardAction Margin="0,16,0,0" Icon="Settings28" Command="{Binding LaunchSettingsCommand, Mode=OneTime}">
+        <ui:CardAction Margin="0,24,0,0" Padding="18,14" Icon="Play24" Command="{Binding LaunchRobloxCommand, Mode=OneTime}">
             <StackPanel>
-                <TextBlock FontSize="14" Text="{x:Static resources:Strings.Installer_Completion_Settings_Title}" />
-                <TextBlock Margin="0,2,0,0" FontSize="12" Text="{x:Static resources:Strings.Installer_Completion_Settings_Description}" Padding="0,0,16,0"  Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock FontSize="15" FontWeight="Medium" Text="{x:Static resources:Strings.Installer_Completion_Launch_Title}" />
+                <TextBlock Margin="0,3,0,0" FontSize="12.5" Text="{x:Static resources:Strings.Installer_Completion_Launch_Description}" Padding="0,0,16,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
         </ui:CardAction>
 
-        <ui:CardAction Margin="0,8,0,0" Icon="ArrowRight12" Command="{Binding LaunchRobloxCommand, Mode=OneTime}">
+        <ui:CardAction Margin="0,10,0,0" Padding="18,14" Icon="Settings24" Command="{Binding LaunchSettingsCommand, Mode=OneTime}">
             <StackPanel>
-                <TextBlock FontSize="14" Text="{x:Static resources:Strings.Installer_Completion_Launch_Title}" />
-                <TextBlock Margin="0,2,0,0" FontSize="12" Text="{x:Static resources:Strings.Installer_Completion_Launch_Description}" Padding="0,0,16,0"  Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock FontSize="15" FontWeight="Medium" Text="{x:Static resources:Strings.Installer_Completion_Settings_Title}" />
+                <TextBlock Margin="0,3,0,0" FontSize="12.5" Text="{x:Static resources:Strings.Installer_Completion_Settings_Description}" Padding="0,0,16,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
         </ui:CardAction>
     </StackPanel>

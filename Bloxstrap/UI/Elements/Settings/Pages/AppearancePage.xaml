@@ -72,6 +72,12 @@
         </ListBox>
 
         <controls:OptionControl
+            Header="{x:Static resources:Strings.Backdrop_MaterialLabel}"
+            Description="{x:Static resources:Strings.Backdrop_MaterialHint}">
+            <ComboBox Width="200" Padding="10,5,10,5" ItemsSource="{Binding BackdropModes}" Text="{Binding SelectedBackdropMode, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Appearance_Language_Title}"
             Description="{x:Static resources:Strings.Menu_Appearance_Language_Description}">
             <ComboBox Width="200" Padding="10,5,10,5" ItemsSource="{Binding Languages, Mode=OneTime}" Text="{Binding SelectedLanguage, Mode=TwoWay}" />

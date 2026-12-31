@@ -1,4 +1,4 @@
-﻿using System.Media;
+using System.Media;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -50,7 +50,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 helpMessage = String.Format(Strings.Dialog_Exception_Info_2_Alt, wikiUrl);
 
             HelpMessageMDTextBlock.MarkdownText = helpMessage;
-            VersionText.Text = String.Format(Strings.Dialog_Exception_Version, App.Version);
+            VersionText.Text = String.Format(Strings.Dialog_Exception_Version, App.DisplayVersion);
 
             if (!String.IsNullOrEmpty(reportPath))
             {

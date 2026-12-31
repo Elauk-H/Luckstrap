@@ -1,0 +1,73 @@
+<ui:UiPage x:Class="Bloxstrap.UI.Elements.Settings.Pages.PerformancePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:resources="clr-namespace:Bloxstrap.Resources"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      mc:Ignorable="d"
+      d:DesignHeight="700" d:DesignWidth="1000"
+      Title="PerformancePage"
+      Scrollable="True">
+
+    <StackPanel Margin="0,0,14,18">
+        <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Perf_Title}" />
+        <TextBlock Margin="0,6,0,0" FontSize="14" TextWrapping="Wrap"
+                   Text="{x:Static resources:Strings.Perf_Subtitle}"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+        <TextBlock Margin="0,12,0,0" FontSize="12" TextWrapping="Wrap"
+                   Text="{x:Static resources:Strings.Perf_Notice}"
+                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+
+        <!-- 6 张内置方案卡片：左侧内容 + 右侧原生 RadioButton 单选圆点 -->
+        <ItemsControl x:Name="ProfileCards" Margin="0,16,0,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="2" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+
+        <!-- 底部操作条 -->
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <ui:Button x:Name="AdvancedBtn"
+                           Appearance="Transparent" Icon="Options24" Padding="0" HorizontalAlignment="Left"
+                           Click="ToggleAdvanced_Click">
+                    <TextBlock Text="{x:Static resources:Strings.Perf_Customize}" FontSize="13.5"
+                               Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                </ui:Button>
+                <ui:InfoBar x:Name="ApplyResultBar" Margin="0,6,0,0" IsOpen="False" IsClosable="True" />
+            </StackPanel>
+            <ui:Button Grid.Column="1" x:Name="ApplyProfileBtn"
+                       Content="{x:Static resources:Strings.Home_ApplyProfile}"
+                       Appearance="Primary" Icon="Checkmark24" Padding="20,9" FontWeight="SemiBold"
+                       Click="ApplyProfile_Click" />
+        </Grid>
+
+        <!-- 高级细调入口：折叠在下方，不挡新手 -->
+        <Border x:Name="AdvancedPanel" Margin="0,10,0,0" Visibility="Collapsed"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <StackPanel>
+                <TextBlock FontSize="13" FontWeight="SemiBold" Text="{x:Static resources:Strings.Menu_FastFlags_Title}" />
+                <TextBlock Margin="0,4,0,12" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="如需单独调整帧率数字、渲染器（Vulkan / Direct3D）或个别开关，进入详细预设页设置。" />
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Icon="Flag24" Content="{x:Static resources:Strings.Menu_FastFlags_Title}"
+                               Padding="12,7" Click="OpenFastFlags_Click" />
+                    <ui:Button Margin="8,0,0,0" Icon="Layer24" Content="{x:Static resources:Strings.Nav_Profiles}"
+                               Padding="12,7" Click="OpenProfiles_Click" />
+                    <ui:Button Margin="8,0,0,0" Icon="DocumentText24" Content="{x:Static resources:Strings.Menu_FastFlagEditor_Title}"
+                               Padding="12,7" Click="OpenEditor_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</ui:UiPage>

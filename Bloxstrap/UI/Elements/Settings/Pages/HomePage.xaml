@@ -1,0 +1,130 @@
+<ui:UiPage x:Class="Bloxstrap.UI.Elements.Settings.Pages.HomePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:resources="clr-namespace:Bloxstrap.Resources"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
+      mc:Ignorable="d"
+      d:DesignHeight="700" d:DesignWidth="1000"
+      Title="HomePage"
+      Scrollable="True">
+
+    <StackPanel Margin="0,0,14,18">
+        <!-- 顶部欢迎与主操作 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock x:Name="GreetingText" FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Nav_Home}" />
+                <TextBlock Margin="0,6,0,0" FontSize="14" Text="{x:Static resources:Strings.Home_Subtitle}"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+                <ui:Button Content="{x:Static resources:Strings.Home_LaunchRoblox}"
+                           Appearance="Primary" Icon="Play24" Padding="22,10" FontSize="14" FontWeight="SemiBold"
+                           Click="LaunchRoblox_Click" />
+                <ui:Button Margin="8,0,0,0" Content="{x:Static resources:Strings.Home_GameLibrary}"
+                           Icon="FolderOpen24" Padding="14,10"
+                           Click="OpenLibrary_Click" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 主卡片：当前方案 + 外观速览 -->
+        <Grid Margin="0,22,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 当前性能方案 -->
+            <ui:Card Grid.Column="0" Padding="20">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_CurrentProfile}" FontSize="13"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <ui:Button Grid.Column="1" Appearance="Transparent" Icon="Settings24" Height="28" Padding="6,2"
+                                   Click="OpenPerformance_Click" ToolTip="{x:Static resources:Strings.Nav_Performance}" />
+                    </Grid>
+
+                    <TextBlock x:Name="ActiveProfileName" Margin="0,6,0,0" FontSize="24" FontWeight="SemiBold" Text="-" />
+                    <TextBlock x:Name="ActiveProfileDesc" Margin="0,6,0,0" FontSize="13" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                        <ui:Button x:Name="QuickPerfButton" Content="{x:Static resources:Strings.Nav_Performance}"
+                                   Icon="Gauge24" CommandParameter="perf" Click="NavigateSidePage_Click" Padding="12,7" />
+                        <ui:Button Content="{x:Static resources:Strings.Perf_Customize}" Icon="Options24"
+                                   Margin="8,0,0,0" Click="OpenCustomProfiles_Click" Padding="12,7" />
+                    </StackPanel>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- 主题与玻璃材质 -->
+            <ui:Card Grid.Column="2" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="{x:Static resources:Strings.Home_ThemeQuick}" FontSize="13"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0" x:Name="HomeThemeSwatches" />
+
+                    <TextBlock Text="{x:Static resources:Strings.Backdrop_MaterialLabel}" FontSize="12" Margin="0,14,0,4"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ComboBox x:Name="HomeBackdropCombo" ItemsSource="{Binding BackdropModes}" SelectedItem="{Binding SelectedBackdrop}" />
+
+                    <ui:Button Margin="0,12,0,0" HorizontalAlignment="Left"
+                               Appearance="Transparent" Icon="PaintBrush24"
+                               Click="OpenWorkshopLink_Click" Padding="0">
+                        <TextBlock Text="{x:Static resources:Strings.Home_OpenWorkshop}" FontSize="12.5"
+                                   Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                    </ui:Button>
+                </StackPanel>
+            </ui:Card>
+        </Grid>
+
+        <!-- 快捷操作 -->
+        <TextBlock Margin="0,22,0,10" FontSize="15" FontWeight="SemiBold" Text="{x:Static resources:Strings.Home_QuickActions}" />
+        <UniformGrid Columns="4">
+            <ui:CardAction Margin="0,0,6,0" Icon="PersonAccounts24" CommandParameter="accounts" Click="NavigateSidePage_Click">
+                <StackPanel>
+                    <TextBlock FontSize="14" Text="{x:Static resources:Strings.Home_SwitchAccount}" />
+                    <TextBlock Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap"
+                               Text="{x:Static resources:Strings.Home_SwitchAccountDesc}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:CardAction>
+            <ui:CardAction Margin="2,0,6,0" Icon="People24" CommandParameter="friends" Click="NavigateSidePage_Click">
+                <StackPanel>
+                    <TextBlock FontSize="14" Text="{x:Static resources:Strings.Home_Friends}" />
+                    <TextBlock Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap"
+                               Text="{x:Static resources:Strings.Home_FriendsDesc}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:CardAction>
+            <ui:CardAction Margin="2,0,6,0" Icon="ArrowSwap24" CommandParameter="bloxstrap" Click="NavigateSidePage_Click">
+                <StackPanel>
+                    <TextBlock FontSize="14" Text="{x:Static resources:Strings.Home_Migrate}" />
+                    <TextBlock Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap"
+                               Text="{x:Static resources:Strings.Home_MigrateDesc}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:CardAction>
+            <ui:CardAction Margin="2,0,0,0" Icon="Globe24" CommandParameter="tools" Click="NavigateSidePage_Click">
+                <StackPanel>
+                    <TextBlock FontSize="14" Text="{x:Static resources:Strings.Home_Network}" />
+                    <TextBlock Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap"
+                               Text="{x:Static resources:Strings.Home_NetworkDesc}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:CardAction>
+        </UniformGrid>
+    </StackPanel>
+</ui:UiPage>

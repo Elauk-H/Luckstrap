@@ -1,3 +1,28 @@
+# Luckstrap 1.1 Beta
+
+## What's new in 1.1 Beta (beta.1)
+
+### New launcher interface
+- **Direct-to-launcher startup**: double-clicking the desktop shortcut now opens the main Luckstrap window straight away instead of a small intermediate menu dialog.
+- **Clean primary navigation**: Home, Appearance Workshop, Performance & Graphics, Games, Accounts, Friends and All Settings. All previous settings pages remain intact inside **All Settings**, global search and deep-link highlighting.
+- **Home**: one-click **Launch Roblox** button, current graphics profile summary, instant theme and glass-material switcher, and quick shortcuts for account switching, friends, importing Bloxstrap/Corestrap settings and network diagnostics.
+- **Performance & Graphics**: the 6 built-in profiles (Balanced, Low-end friendly, Competitive, Power saver, Clean visuals and High quality) are now presented as native cards with Fluent icons and radio selection instead of raw FastFlag tables, with fine-tuning pages tucked behind a collapsible section.
+- **Appearance Workshop**: color themes, glass material, mouse cursor, classic sounds and game font combined in one page.
+
+### Glass materials and expanded theme library
+- **Four window materials**, independent of color theme: **Liquid Glass** (acrylic blur + themed tint + edge specular highlight), **Mica** (system blur), **Acrylic** (stronger blur) and **Solid color**.
+- **Expanded color themes**: Midnight, Forest, Violet, Amber, Paper, Glacier, Rose Noir, Sakura, Aurora, Mint, Sunset, OLED Black and Deep Ocean (plus classic Dark / Light / System).
+- **Live theme refresh across all windows**: switching themes or materials updates the launcher, installer and about windows immediately without restarting.
+- **Redesigned installer wizard**: glass-themed left brand step rail, card-based Welcome / Install location / Completion steps, Fluent icons and matching glass materials.
+
+### Versioning and update compatibility
+- Display version is **1.1 Beta** (release tag v1.1.0-beta.1, build version 1.1.0.0). Legacy v3.0.1 - v3.7.1 tags are archived under 1.0.0 - 1.0.2.
+- Auto-update version comparison maps legacy 2.x / 3.x versions below the new 1.x line so existing v3.7.1 installs update cleanly to 1.1 Beta and between beta builds (beta.1 -> beta.2). Installer migration checks remap legacy installed versions accordingly to avoid re-running ancient migrations.
+
+---
+
+## Previous releases
+
 # Luckstrap v3.7.1
 
 ## What's new in v3.7.1
