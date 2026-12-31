@@ -3177,4 +3177,7 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Update_NoRollback" xml:space="preserve">
     <value>This update does not create a rollback backup.</value>
   </data>
+  <data name="Overlay_RejoinConfirm" xml:space="preserve">
+    <value>Rejoin this server? Roblox may open a new game window.</value>
+  </data>
 </root>

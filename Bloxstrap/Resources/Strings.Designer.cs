@@ -586,6 +586,12 @@ namespace Bloxstrap.Resources {
             }
         }
 
+        public static string Overlay_RejoinConfirm {
+            get {
+                return ResourceManager.GetString("Overlay_RejoinConfirm", resourceCulture);
+            }
+        }
+
         public static string Overlay_Title {
             get {
                 return ResourceManager.GetString("Overlay_Title", resourceCulture);

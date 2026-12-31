@@ -3187,4 +3187,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Update_NoRollback" xml:space="preserve">
     <value>本次更新不会创建回滚备份。</value>
   </data>
+  <data name="Overlay_RejoinConfirm" xml:space="preserve">
+    <value>重新加入当前服务器？Roblox 可能会打开新的游戏窗口。</value>
+  </data>
 </root>

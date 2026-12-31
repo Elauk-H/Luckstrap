@@ -36,6 +36,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
             PanelHeading.Text = Strings.Overlay_Title;
             CollapseButton.ToolTip = Strings.Common_Close;
             SourceText.Text = Strings.Overlay_Source;
+            RejoinButton.Content = Strings.ContextMenu_GameHistory_Rejoin;
             SizeChanged += (_, _) => PositionWindow();
             _timer.Tick += (_, _) => Refresh();
             _watcher.OnGameJoin += GameChanged;
@@ -114,6 +115,28 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Refresh();
         }
 
+        private void Rejoin_Click(object sender, RoutedEventArgs e)
+        {
+            ActivityData activity = _watcher.Data;
+            if (!_expanded || !IsCurrentActivity(activity))
+                return;
+
+            var result = System.Windows.MessageBox.Show(this, Strings.Overlay_RejoinConfirm, Strings.Overlay_Title,
+                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            if (result != MessageBoxResult.Yes || !_expanded || !IsCurrentActivity(activity))
+                return;
+
+            try
+            {
+                activity.RejoinServerCommand.Execute(null);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException(nameof(ServerOverlayWindow), ex);
+                System.Windows.MessageBox.Show(this, ex.Message, Strings.Overlay_Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void GameChanged(object? sender, EventArgs e)
         {
             _ = Dispatcher.InvokeAsync(() =>
@@ -132,6 +155,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 return;
 
             ActivityData activity = _watcher.Data;
+            RejoinButton.IsEnabled = IsCurrentActivity(activity);
             if (!_watcher.InGame)
             {
                 _regionActivity = null;
