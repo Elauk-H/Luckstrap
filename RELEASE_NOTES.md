@@ -17,7 +17,8 @@
 
 ### Versioning and update compatibility
 - Display version is **1.1 Beta** (release tag v1.1.0-beta.1, build version 1.1.0.0). Legacy v3.0.1 - v3.7.1 tags are archived under 1.0.0 - 1.0.2.
-- Auto-update version comparison maps legacy 2.x / 3.x versions below the new 1.x line so existing v3.7.1 installs update cleanly to 1.1 Beta and between beta builds (beta.1 -> beta.2). Installer migration checks remap legacy installed versions accordingly to avoid re-running ancient migrations.
+- **Upgrading from v3.7.1**: downloading the 1.1 Beta installer from the official site or this Release page and running it over an existing v3.7.1 installation upgrades cleanly in place (the new installer maps legacy 2.x / 3.x version numbers below the new 1.x line and skips obsolete migrations). Future updates between the new 1.x beta builds (e.g. beta.1 -> beta.2) will be handled by in-app auto-update.
+- **Note on the built-in updater in v3.7.1**: because the already-installed v3.7.1 client compares versions using its old numbering rules, it treats `3.7.1` as newer than `1.1.0-beta.1` and **will not prompt for 1.1 Beta via its automatic update check**. Existing v3.7.1 users need to download the 1.1 Beta installer once from the official website or this Release page and install it over the current version.
 
 ---
 
