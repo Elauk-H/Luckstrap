@@ -3153,4 +3153,28 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Perf_TextureSwitch" xml:space="preserve">
     <value>Texture quality override</value>
   </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Luckstrap update</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Update now</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Skip this time</value>
+  </data>
+  <data name="Update_Notes" xml:space="preserve">
+    <value>Release notes</value>
+  </data>
+  <data name="Update_NoNotes" xml:space="preserve">
+    <value>No release notes provided.</value>
+  </data>
+  <data name="Update_Checksum" xml:space="preserve">
+    <value>The package will be checked against the published SHA-256 checksum before launch.</value>
+  </data>
+  <data name="Update_NoChecksum" xml:space="preserve">
+    <value>No checksum available. Only the file size can be checked.</value>
+  </data>
+  <data name="Update_NoRollback" xml:space="preserve">
+    <value>This update does not create a rollback backup.</value>
+  </data>
 </root>

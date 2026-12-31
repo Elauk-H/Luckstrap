@@ -538,6 +538,54 @@ namespace Bloxstrap.Resources {
             }
         }
 
+        public static string Update_Title {
+            get {
+                return ResourceManager.GetString("Update_Title", resourceCulture);
+            }
+        }
+
+        public static string Update_Install {
+            get {
+                return ResourceManager.GetString("Update_Install", resourceCulture);
+            }
+        }
+
+        public static string Update_Later {
+            get {
+                return ResourceManager.GetString("Update_Later", resourceCulture);
+            }
+        }
+
+        public static string Update_Notes {
+            get {
+                return ResourceManager.GetString("Update_Notes", resourceCulture);
+            }
+        }
+
+        public static string Update_NoNotes {
+            get {
+                return ResourceManager.GetString("Update_NoNotes", resourceCulture);
+            }
+        }
+
+        public static string Update_Checksum {
+            get {
+                return ResourceManager.GetString("Update_Checksum", resourceCulture);
+            }
+        }
+
+        public static string Update_NoChecksum {
+            get {
+                return ResourceManager.GetString("Update_NoChecksum", resourceCulture);
+            }
+        }
+
+        public static string Update_NoRollback {
+            get {
+                return ResourceManager.GetString("Update_NoRollback", resourceCulture);
+            }
+        }
+
         public static string Overlay_Title {
             get {
                 return ResourceManager.GetString("Overlay_Title", resourceCulture);

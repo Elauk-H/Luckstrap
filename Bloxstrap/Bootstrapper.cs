@@ -1,4 +1,4 @@
-﻿// To debug the automatic updater:
+// To debug the automatic updater:
 // - Uncomment the definition below
 // - Publish the executable
 // - Launch the executable (click no when it asks you to upgrade)
@@ -764,15 +764,27 @@ namespace Bloxstrap
 
                 File.Copy(Paths.Process, downloadLocation, true);
 #else
-                var asset = releaseInfo.Assets![0];
+                var asset = releaseInfo.Assets?.FirstOrDefault(item =>
+                    String.Equals(item.Name, "Luckstrap.exe", StringComparison.OrdinalIgnoreCase));
+                if (asset is null)
+                    throw new InvalidDataException("The release does not contain Luckstrap.exe.");
+
+                string? expectedHash = await TryGetExpectedHashAsync(releaseInfo.TagName, asset.Name);
+                if (!App.LaunchSettings.QuietFlag.Active && Dialog is not null)
+                {
+                    bool accepted = await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                        new UI.Elements.Dialogs.UpdateDialog(App.Version, version, releaseInfo.Body, expectedHash is not null).ShowDialog() == true);
+                    if (!accepted)
+                    {
+                        Dialog.CancelEnabled = true;
+                        return false;
+                    }
+                }
 
                 // 下载文件按版本号命名
                 string downloadLocation = Path.Combine(Paths.TempUpdates, $"Luckstrap-{releaseInfo.TagName}.exe");
 
                 Directory.CreateDirectory(Paths.TempUpdates);
-
-                // release 里带了 SHA256SUMS.txt 就按哈希校验，没有（老版本）就只校验体积
-                string? expectedHash = await TryGetExpectedHashAsync(releaseInfo.TagName, asset.Name);
 
                 if (UpdateService.IsUsableUpdateFile(downloadLocation, expectedHash))
                 {
