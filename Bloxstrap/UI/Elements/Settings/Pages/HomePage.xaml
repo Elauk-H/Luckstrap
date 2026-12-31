@@ -80,20 +80,12 @@
 
         <!-- 快捷操作 -->
         <TextBlock Margin="0,22,0,10" FontSize="15" FontWeight="SemiBold" Text="{x:Static resources:Strings.Home_QuickActions}" />
-        <UniformGrid Columns="4">
+        <UniformGrid Columns="3">
             <ui:CardAction Margin="0,0,6,0" Icon="PersonAccounts24" CommandParameter="accounts" Click="NavigateSidePage_Click">
                 <StackPanel>
                     <TextBlock FontSize="14" Text="{x:Static resources:Strings.Home_SwitchAccount}" />
                     <TextBlock Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap"
                                Text="{x:Static resources:Strings.Home_SwitchAccountDesc}"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-            </ui:CardAction>
-            <ui:CardAction Margin="2,0,6,0" Icon="People24" CommandParameter="friends" Click="NavigateSidePage_Click">
-                <StackPanel>
-                    <TextBlock FontSize="14" Text="{x:Static resources:Strings.Home_Friends}" />
-                    <TextBlock Margin="0,3,0,0" FontSize="12" TextWrapping="Wrap"
-                               Text="{x:Static resources:Strings.Home_FriendsDesc}"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
             </ui:CardAction>

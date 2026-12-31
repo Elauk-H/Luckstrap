@@ -163,7 +163,21 @@
                     </ui:Button>
                 </Border>
 
-                <Frame x:Name="RootFrame" Grid.Row="1" />
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Frame x:Name="RootFrame" />
+                    <DockPanel x:Name="FriendsRail" Grid.Column="1" Visibility="Collapsed" Margin="8,0,0,0">
+                        <ToggleButton x:Name="FriendsToggle" DockPanel.Dock="Top" HorizontalAlignment="Right"
+                                      AutomationProperties.Name="{x:Static resources:Strings.Friends_Title}" ToolTip="{x:Static resources:Strings.Friends_Title}"
+                                      Checked="FriendsToggle_Changed" Unchecked="FriendsToggle_Changed">
+                            <ui:SymbolIcon Symbol="People24" />
+                        </ToggleButton>
+                        <Frame x:Name="FriendsFrame" NavigationUIVisibility="Hidden" Width="320" Visibility="Collapsed" />
+                    </DockPanel>
+                </Grid>
             </Grid>
         </Grid>
 

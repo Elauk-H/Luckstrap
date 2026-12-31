@@ -114,6 +114,7 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             RootFrame.Background = Brushes.Transparent;
             var pageType = RootFrame.Content?.GetType();
+            UpdateFriendsRail();
             if (pageType is null)
                 return;
 
@@ -132,6 +133,23 @@ namespace Bloxstrap.UI.Elements.Settings
                 BackToAllSettingsBar.Visibility = isPrimary ? Visibility.Collapsed : Visibility.Visible;
                 AllSettingsNavItem.IsActive = !isPrimary || pageType == typeof(AllSettingsPage);
             }
+        }
+
+        private void FriendsToggle_Changed(object sender, RoutedEventArgs e) => UpdateFriendsRail();
+
+        private void UpdateFriendsRail()
+        {
+            if (FriendsFrame is null)
+                return;
+
+            bool visible = RootFrame.Content is HomePage && App.Settings.Prop.ShowFriends;
+            FriendsRail.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            bool expanded = visible && FriendsToggle.IsChecked == true;
+            FriendsFrame.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+            if (expanded && FriendsFrame.Content is null)
+                FriendsFrame.Content = new FriendsPage();
+            else if (!expanded && FriendsFrame.Content is not null)
+                FriendsFrame.Content = null;
         }
 
         private void BackToAllSettings_Click(object sender, RoutedEventArgs e)
@@ -723,6 +741,7 @@ namespace Bloxstrap.UI.Elements.Settings
             bool show = App.Settings.Prop.ShowFriends;
             // 记下开关本身的意图，搜索过滤完之后按这个还原
             _defaultNavVisibility[FriendsNavItem] = show ? Visibility.Visible : Visibility.Collapsed;
+            UpdateFriendsRail();
 
             if (String.IsNullOrWhiteSpace(SearchBox.Text))
                 FriendsNavItem.Visibility = _defaultNavVisibility[FriendsNavItem];
