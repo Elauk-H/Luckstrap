@@ -28,9 +28,13 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private ActivityData? _regionActivity;
         private string? _region;
 
-        public ServerOverlayWindow(ActivityWatcher watcher)
+        private readonly int _processId;
+        private bool _readingVolume;
+
+        public ServerOverlayWindow(ActivityWatcher watcher, int processId)
         {
             _watcher = watcher;
+            _processId = processId;
             InitializeComponent();
 
             PanelHeading.Text = Strings.Overlay_Title;
@@ -115,15 +119,38 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Refresh();
         }
 
+        private void Volume_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!_readingVolume && _expanded && GameVolume.IsEnabled && IsCurrentActivity(_watcher.Data))
+                UpdateVolume((float)(e.NewValue / 100));
+        }
+
+        private void UpdateVolume(float? requested)
+        {
+            float? value = IsCurrentActivity(_watcher.Data)
+                ? global::Bloxstrap.Utility.GameSessionVolume.Access(_processId, requested) : null;
+            _readingVolume = true;
+            try
+            {
+                GameVolume.IsEnabled = value.HasValue;
+                if (value.HasValue)
+                    GameVolume.Value = Math.Round(value.Value * 100);
+                VolumeText.Text = Strings.Overlay_Volume + ": " + (value.HasValue ? $"{GameVolume.Value:0}%" : Strings.Overlay_Unavailable);
+                System.Windows.Automation.AutomationProperties.SetName(GameVolume, Strings.Overlay_Volume);
+            }
+            finally { _readingVolume = false; }
+        }
+
         private void Rejoin_Click(object sender, RoutedEventArgs e)
         {
             ActivityData activity = _watcher.Data;
-            if (!_expanded || !IsCurrentActivity(activity))
+            string jobId = activity.JobId;
+            if (!_expanded || !IsCurrentActivity(activity) || String.IsNullOrWhiteSpace(jobId))
                 return;
 
             var result = System.Windows.MessageBox.Show(this, Strings.Overlay_RejoinConfirm, Strings.Overlay_Title,
                 MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
-            if (result != MessageBoxResult.Yes || !_expanded || !IsCurrentActivity(activity))
+            if (result != MessageBoxResult.Yes || !_expanded || !IsCurrentActivity(activity) || activity.JobId != jobId)
                 return;
 
             try
@@ -155,7 +182,9 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 return;
 
             ActivityData activity = _watcher.Data;
-            RejoinButton.IsEnabled = IsCurrentActivity(activity);
+            RejoinButton.IsEnabled = IsCurrentActivity(activity) && !String.IsNullOrWhiteSpace(activity.JobId);
+            if (_expanded)
+                UpdateVolume(null);
             if (!_watcher.InGame)
             {
                 _regionActivity = null;

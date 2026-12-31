@@ -592,6 +592,12 @@ namespace Bloxstrap.Resources {
             }
         }
 
+        public static string Overlay_Volume {
+            get {
+                return ResourceManager.GetString("Overlay_Volume", resourceCulture);
+            }
+        }
+
         public static string Overlay_Title {
             get {
                 return ResourceManager.GetString("Overlay_Title", resourceCulture);

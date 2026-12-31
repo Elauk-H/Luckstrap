@@ -3180,4 +3180,7 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Overlay_RejoinConfirm" xml:space="preserve">
     <value>Rejoin this server? Roblox may open a new game window.</value>
   </data>
+  <data name="Overlay_Volume" xml:space="preserve">
+    <value>Roblox volume</value>
+  </data>
 </root>

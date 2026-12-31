@@ -286,7 +286,7 @@ namespace Bloxstrap
             UI.Elements.Dialogs.ServerOverlayWindow? overlay = null;
             if (App.Settings.Prop.ShowServerOverlay && watcher.ActivityWatcher is { } activityWatcher)
             {
-                overlay = new(activityWatcher);
+                overlay = new(activityWatcher, watcher.GameProcessId);
                 overlay.Show();
             }
 

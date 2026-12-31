@@ -27,6 +27,9 @@
                 <TextBlock x:Name="ConnectionText" Margin="0,8,0,0" Foreground="White" TextWrapping="Wrap" />
                 <TextBlock x:Name="LatencyText" Margin="0,4,0,0" Foreground="White" TextWrapping="Wrap" />
                 <TextBlock x:Name="RegionText" Margin="0,4,0,0" Foreground="White" TextWrapping="Wrap" />
+                <TextBlock x:Name="VolumeText" Margin="0,12,0,0" Foreground="White" TextWrapping="Wrap" />
+                <Slider x:Name="GameVolume" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                        Margin="0,4,0,0" IsEnabled="False" ValueChanged="Volume_Changed" />
                 <ui:Button x:Name="RejoinButton" Margin="0,12,0,0" HorizontalAlignment="Stretch"
                            IsEnabled="False" Click="Rejoin_Click" />
                 <TextBlock x:Name="SourceText" Margin="0,8,0,0" Foreground="#FFC4CCD3" FontSize="11" TextWrapping="Wrap" />
