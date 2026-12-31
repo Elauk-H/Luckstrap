@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using Bloxstrap.AppData;
 
 namespace Bloxstrap.Utility
@@ -9,7 +9,7 @@ namespace Bloxstrap.Utility
         
         public static readonly List<RegistryKey> Roots = new() { Registry.CurrentUser, Registry.LocalMachine };
 
-        public static void RegisterProtocol(string key, string name, string handler, string handlerParam = "%1")
+        public static void RegisterProtocol(string key, string name, string handler, string handlerParam = "%1", bool propagateErrors = false)
         {
             string handlerArgs = $"\"{handler}\" {handlerParam}";
 
@@ -19,21 +19,23 @@ namespace Bloxstrap.Utility
 
             if (uriKey.GetValue("") is null)
             {
-                uriKey.SetValueSafe("", $"URL: {name} Protocol");
-                uriKey.SetValueSafe("URL Protocol", "");
+                uriKey.SetInstallValue(propagateErrors, "", $"URL: {name} Protocol");
+                uriKey.SetInstallValue(propagateErrors, "URL Protocol", "");
             }
 
             if (uriCommandKey.GetValue("") as string != handlerArgs)
             {
-                uriIconKey.SetValueSafe("", handler);
-                uriCommandKey.SetValueSafe("", handlerArgs);
+                uriIconKey.SetInstallValue(propagateErrors, "", handler);
+                uriCommandKey.SetInstallValue(propagateErrors, "", handlerArgs);
             }
         }
 
         /// <summary>
         /// Registers Roblox Player protocols for Bloxstrap
         /// </summary>
-        public static void RegisterPlayer()
+        public static void RegisterPlayer() => RegisterPlayerForInstall(false);
+
+        public static void RegisterPlayerForInstall(bool propagateErrors)
         {
             // 设置里关掉了就不接管。这里统一拦一道，启动、安装、改设置三个调用点都不用各写一遍判断
             if (!App.Settings.Prop.InterceptBrowserLaunches)
@@ -42,13 +44,13 @@ namespace Bloxstrap.Utility
                 return;
             }
 
-            RegisterPlayer(Paths.Application, "-player \"%1\"");
+            RegisterPlayer(Paths.Application, "-player \"%1\"", propagateErrors);
         }
 
-        public static void RegisterPlayer(string handler, string handlerParam)
+        public static void RegisterPlayer(string handler, string handlerParam, bool propagateErrors = false)
         {
-            RegisterProtocol("roblox", "Roblox", handler, handlerParam);
-            RegisterProtocol("roblox-player", "Roblox", handler, handlerParam);
+            RegisterProtocol("roblox", "Roblox", handler, handlerParam, propagateErrors);
+            RegisterProtocol("roblox-player", "Roblox", handler, handlerParam, propagateErrors);
         }
 
         /// <summary>

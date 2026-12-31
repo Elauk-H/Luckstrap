@@ -1,4 +1,4 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
 using Wpf.Ui.Controls.Interfaces;
 using Wpf.Ui.Mvvm.Contracts;
 using System.ComponentModel;
@@ -28,7 +28,7 @@ namespace Bloxstrap.UI.Elements.Installer
     /// - MainWindow.SetButtonEnabled() directly calls MainWindowViewModel.SetButtonEnabled() which does the thing a voila
     /// 
     /// Page ViewModels can also be notified of when the next page button has been pressed and stop progression if needed through a callback
-    /// - MainWindow has a single-set Func<bool> property named NextPageCallback which is reset on every page load
+    /// - MainWindow has a single-set asynchronous property named NextPageCallback which is reset on every page load
     /// - This callback is called when the next page button is pressed
     /// - Page CodeBehind gets MainWindow and sets the callback to its own local function on page load
     /// - CodeBehind's local function then directly calls its ViewModel to do whatever it needs to do
@@ -43,7 +43,8 @@ namespace Bloxstrap.UI.Elements.Installer
 
         private DateTimeOffset _lastNavigation = DateTimeOffset.Now;
 
-        public Func<bool>? NextPageCallback;
+        public Func<IProgress<int>, Task<bool>>? NextPageCallback;
+        private bool _installing;
 
         public NextAction CloseAction = NextAction.Terminate;
 
@@ -68,6 +69,9 @@ namespace Bloxstrap.UI.Elements.Installer
 
             _viewModel.PageRequest += (_, type) =>
             {
+                if (_installing)
+                    return;
+
                 // debounce
                 if (DateTimeOffset.Now.Subtract(_lastNavigation).TotalMilliseconds < 500)
                     return;
@@ -88,10 +92,39 @@ namespace Bloxstrap.UI.Elements.Installer
             Closing += new CancelEventHandler(MainWindow_Closing);
         }
 
-        void NextPage()
+        async void NextPage()
         {
-            if (NextPageCallback is not null && !NextPageCallback())
-                return;
+            if (NextPageCallback is { } install)
+            {
+                _installing = true;
+                RootFrame.IsEnabled = false;
+                RootStatusBar.IsEnabled = false;
+                InstallProgress.Visibility = Visibility.Visible;
+                InstallStage.Text = Strings.Installer_Install_Title;
+                var progress = new Progress<int>(stage =>
+                {
+                    if (_installing)
+                        InstallStage.Text = $"{Strings.Installer_Install_Title}  {stage} / 4";
+                });
+                try
+                {
+                    if (!await install(progress))
+                        return;
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteException(nameof(MainWindow), ex);
+                    Frontend.ShowMessageBox(ex.Message, MessageBoxImage.Error);
+                    return;
+                }
+                finally
+                {
+                    _installing = false;
+                    InstallProgress.Visibility = Visibility.Collapsed;
+                    RootFrame.IsEnabled = true;
+                    RootStatusBar.IsEnabled = true;
+                }
+            }
 
             if (_currentPage == _pages.Last())
                 return;
@@ -119,6 +152,12 @@ namespace Bloxstrap.UI.Elements.Installer
 
         void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
+            if (_installing)
+            {
+                e.Cancel = true;
+                return;
+            }
+
             if (Finished || RestartForLanguageChange)
                 return;
 

@@ -179,8 +179,12 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             string? tag = sender switch
             {
                 FrameworkElement fe when fe.Tag is string s => s,
+                System.Windows.Controls.Primitives.ButtonBase button when button.CommandParameter is string value => value,
                 _ => null
             };
+
+            if (tag == "perf")
+                tag = "performance";
 
             if (!String.IsNullOrEmpty(tag))
                 (Window.GetWindow(this) as MainWindow)?.NavigateToTag(tag);

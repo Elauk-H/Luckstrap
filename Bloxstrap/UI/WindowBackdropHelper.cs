@@ -61,8 +61,7 @@ namespace Bloxstrap.UI
 
             try
             {
-                // 关掉系统自带 backdrop 的互斥配置，统一走我们的 SetWindowCompositionAttribute，
-                // 这样 Windows 10 和 Windows 11 上表现一致，也不受系统壁纸明暗干扰
+                // Clear both native policies before selecting a new material.
                 int dwmNone = DWMSBT_NONE;
                 DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref dwmNone, sizeof(int));
 
@@ -77,7 +76,12 @@ namespace Bloxstrap.UI
                 {
                     window.Background = Brushes.Transparent;
                     HwndSource.FromHwnd(hwnd)!.CompositionTarget!.BackgroundColor = Colors.Transparent;
-                    ApplyNativeBlur(hwnd, mode);
+                    if (!ApplyNativeBackdrop(hwnd, mode))
+                    {
+                        mode = Enums.BackdropMode.Solid;
+                        window.Background = new SolidColorBrush(baseColor);
+                        HwndSource.FromHwnd(hwnd)!.CompositionTarget!.BackgroundColor = baseColor;
+                    }
                 }
 
                 AttachOrUpdateLayers(window, mode, baseColor, isDark);
@@ -121,8 +125,14 @@ namespace Bloxstrap.UI
             }
         }
 
-        private static void ApplyNativeBlur(IntPtr hwnd, Enums.BackdropMode mode)
+        private static bool ApplyNativeBackdrop(IntPtr hwnd, Enums.BackdropMode mode)
         {
+            if (mode == Enums.BackdropMode.Mica && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621))
+            {
+                int mica = DWMSBT_MAINWINDOW;
+                if (DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref mica, sizeof(int)) == 0)
+                    return true;
+            }
             // ABGR 格式：低 24 位是 BGR，高 8 位是 Alpha（亚克力混合强度）
             uint alpha = mode switch
             {
@@ -136,7 +146,7 @@ namespace Bloxstrap.UI
 
             var accent = new AccentPolicy
             {
-                AccentState = mode == Enums.BackdropMode.Mica ? ACCENT_ENABLE_BLURBEHIND : ACCENT_ENABLE_ACRYLICBLURBEHIND,
+                AccentState = mode == Enums.BackdropMode.Acrylic ? ACCENT_ENABLE_ACRYLICBLURBEHIND : ACCENT_ENABLE_BLURBEHIND,
                 AccentFlags = 2, // 让边框也参与着色
                 GradientColor = argb,
                 AnimationId = 0
@@ -148,7 +158,7 @@ namespace Bloxstrap.UI
             {
                 Marshal.StructureToPtr(accent, ptr, false);
                 var data = new WindowCompositionAttributeData { Attribute = WCA_ACCENT_POLICY, Data = ptr, SizeOfData = size };
-                SetWindowCompositionAttribute(hwnd, ref data);
+                return SetWindowCompositionAttribute(hwnd, ref data);
             }
             finally
             {
@@ -184,7 +194,7 @@ namespace Bloxstrap.UI
 
             byte tintAlpha = mode switch
             {
-                Enums.BackdropMode.LiquidGlass => (byte)(isDark ? 172 : 196),
+                Enums.BackdropMode.LiquidGlass => (byte)(isDark ? 106 : 130),
                 Enums.BackdropMode.Acrylic => (byte)(isDark ? 138 : 168),
                 Enums.BackdropMode.Mica => (byte)(isDark ? 148 : 182),
                 _ => (byte)255
@@ -226,11 +236,13 @@ namespace Bloxstrap.UI
                     }
                 };
                 brush.Freeze();
+                glint.Background = new LinearGradientBrush(Color.FromArgb(34, 255, 255, 255), Colors.Transparent, 90);
                 glint.BorderBrush = brush;
                 glint.BorderThickness = new Thickness(1);
             }
             else
             {
+                glint.Background = null;
                 glint.BorderThickness = new Thickness(0);
                 glint.BorderBrush = Brushes.Transparent;
             }

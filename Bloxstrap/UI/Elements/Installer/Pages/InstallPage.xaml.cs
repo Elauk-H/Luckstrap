@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 
 using Bloxstrap.UI.ViewModels.Installer;
@@ -30,10 +30,8 @@ namespace Bloxstrap.UI.Elements.Installer.Pages
             if (Window.GetWindow(this) is MainWindow window)
             {
                 window.SetNextButtonText(Strings.Common_Navigation_Install);
-                window.NextPageCallback += NextPageCallback;
+                window.NextPageCallback = _viewModel.DoInstallAsync;
             }
         }
-
-        public bool NextPageCallback() => _viewModel.DoInstall();
     }
 }
