@@ -40,7 +40,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _selectedProfile = profile;
             ApplyResultBar.IsOpen = false;
             ProfileNote.Text = FastFlagProfileDefaults.GetProfileNote(profile.Name);
-            var list = Utility.RobloxFastFlagAllowlist.Current;
+            var list = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
             FlagDetails.ItemsSource = profile.Flags.Select(flag => new
             {
                 flag.Key, flag.Value, Purpose = DescribeFlag(flag.Key),
@@ -50,7 +50,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         internal static string AllowlistStatus(string key, IReadOnlySet<string>? list) =>
             list is null || list.Count == 0 ? Strings.Perf_Unknown :
-            Utility.RobloxFastFlagAllowlist.IsAllowed(key, list) ? Strings.Perf_Allowed : Strings.Perf_Blocked;
+            global::Bloxstrap.Utility.RobloxFastFlagAllowlist.IsAllowed(key, list) ? Strings.Perf_Allowed : Strings.Perf_Blocked;
 
         private static string DescribeFlag(string key) => key switch
         {

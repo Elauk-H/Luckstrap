@@ -79,8 +79,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 }
             }
 
-            var allowlist = Utility.RobloxFastFlagAllowlist.Current;
-            int allowed = current.Keys.Count(key => Utility.RobloxFastFlagAllowlist.IsAllowed(key, allowlist));
+            var allowlist = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
+            int allowed = current.Keys.Count(key => global::Bloxstrap.Utility.RobloxFastFlagAllowlist.IsAllowed(key, allowlist));
             FlagSummary.Text = allowlist is null || allowlist.Count == 0
                 ? $"{Strings.Perf_Allowlist}: {Strings.Perf_Unknown}"
                 : $"{Strings.Perf_Allowed}: {allowed}    {Strings.Perf_Blocked}: {current.Count - allowed}";
