@@ -32,6 +32,28 @@ namespace Bloxstrap.Tests
         }
 
         [Fact]
+        public void BuiltinProfiles_KeepTheirOrderAndFlagCounts()
+        {
+            var profiles = FastFlagProfileDefaults.GetBuiltinProfiles();
+            Assert.Equal(FastFlagProfileDefaults.OrderedKeys, System.Linq.Enumerable.Select(profiles, p => FastFlagProfileDefaults.KeyOf(p.Name)));
+            Assert.Equal("120", profiles[1].Flags["DFIntTaskSchedulerTargetFps"]);
+            Assert.Single(profiles[1].Flags);
+            Assert.Equal(7, profiles[3].Flags.Count);
+            Assert.Equal(6, profiles[5].Flags.Count);
+        }
+
+        [Fact]
+        public void Allowlist_MissingAndEmptyAreUnknown()
+        {
+            var flags = new System.Collections.Generic.HashSet<string>();
+            Assert.Equal(Bloxstrap.Resources.Strings.Perf_Unknown, PerformancePage.AllowlistStatus("test", null));
+            Assert.Equal(Bloxstrap.Resources.Strings.Perf_Unknown, PerformancePage.AllowlistStatus("test", flags));
+            flags.Add("test");
+            Assert.Equal(Bloxstrap.Resources.Strings.Perf_Allowed, PerformancePage.AllowlistStatus("test", flags));
+            Assert.Equal(Bloxstrap.Resources.Strings.Perf_Blocked, PerformancePage.AllowlistStatus("other", flags));
+        }
+
+        [Fact]
         public void BackdropMode_DefaultsToLiquidGlass_AndPersistsRoundTrip()
         {
             var settings = new Settings();

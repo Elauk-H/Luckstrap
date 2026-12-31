@@ -69,7 +69,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             string matchedName = Strings.Perf_CustomCurrent;
             string matchedDesc = Strings.Perf_CustomCurrentDesc;
 
-            foreach (var p in builtin)
+            foreach (var p in builtin.OrderByDescending(profile => profile.Flags.Count))
             {
                 if (IsSubsetMatch(p.Flags, current))
                 {
@@ -78,6 +78,12 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     break;
                 }
             }
+
+            var allowlist = Utility.RobloxFastFlagAllowlist.Current;
+            int allowed = current.Keys.Count(key => Utility.RobloxFastFlagAllowlist.IsAllowed(key, allowlist));
+            FlagSummary.Text = allowlist is null || allowlist.Count == 0
+                ? $"{Strings.Perf_Allowlist}: {Strings.Perf_Unknown}"
+                : $"{Strings.Perf_Allowed}: {allowed}    {Strings.Perf_Blocked}: {current.Count - allowed}";
 
             ActiveProfileName.Text = matchedName;
             ActiveProfileDesc.Text = matchedDesc;

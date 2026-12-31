@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3119,5 +3119,38 @@ If the game needs one of them later, the client downloads it again.</value>
   </data>
   <data name="Overlay_Unavailable" xml:space="preserve">
     <value>Unavailable</value>
+  </data>
+  <data name="Perf_Flag" xml:space="preserve">
+    <value>FastFlag</value>
+  </data>
+  <data name="Perf_Value" xml:space="preserve">
+    <value>Value to write</value>
+  </data>
+  <data name="Perf_Purpose" xml:space="preserve">
+    <value>Purpose</value>
+  </data>
+  <data name="Perf_Allowed" xml:space="preserve">
+    <value>On allowlist</value>
+  </data>
+  <data name="Perf_Blocked" xml:space="preserve">
+    <value>Not listed; may be ignored</value>
+  </data>
+  <data name="Perf_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Perf_Allowlist" xml:space="preserve">
+    <value>Official allowlist</value>
+  </data>
+  <data name="Perf_Terrain" xml:space="preserve">
+    <value>Terrain texture slices</value>
+  </data>
+  <data name="Perf_FpsDisplay" xml:space="preserve">
+    <value>FPS display</value>
+  </data>
+  <data name="Perf_Shadow" xml:space="preserve">
+    <value>Shadow intensity</value>
+  </data>
+  <data name="Perf_TextureSwitch" xml:space="preserve">
+    <value>Texture quality override</value>
   </data>
 </root>

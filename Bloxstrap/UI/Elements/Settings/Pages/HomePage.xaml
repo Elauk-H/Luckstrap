@@ -14,26 +14,14 @@
     <StackPanel Margin="0,0,14,18">
         <!-- 顶部欢迎与主操作 -->
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <TextBlock x:Name="GreetingText" FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Nav_Home}" />
-                <TextBlock Margin="0,6,0,0" FontSize="14" Text="{x:Static resources:Strings.Home_Subtitle}"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
-                <ui:Button Content="{x:Static resources:Strings.Home_LaunchRoblox}"
-                           Appearance="Primary" Icon="Play24" Padding="22,10" FontSize="14" FontWeight="SemiBold"
-                           Click="LaunchRoblox_Click" />
-                <ui:Button Margin="8,0,0,0" Content="{x:Static resources:Strings.Home_GameLibrary}"
-                           Icon="FolderOpen24" Padding="14,10"
-                           Click="OpenLibrary_Click" />
-            </StackPanel>
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <TextBlock x:Name="GreetingText" FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Nav_Home}" />
+            <ui:Button Grid.Column="1" Content="{x:Static resources:Strings.Home_GameLibrary}" Icon="FolderOpen24" Click="OpenLibrary_Click" />
         </Grid>
-
-        <!-- 主卡片：当前方案 + 外观速览 -->
+        <ui:Button Content="{x:Static resources:Strings.Home_LaunchRoblox}" HorizontalAlignment="Stretch"
+                   Margin="0,18,0,0" Height="74" Appearance="Primary" Icon="Play24" FontSize="22"
+                   FontWeight="SemiBold" Click="LaunchRoblox_Click" />
+        <TextBlock x:Name="FlagSummary" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         <Grid Margin="0,22,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />

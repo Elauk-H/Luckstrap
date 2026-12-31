@@ -20,16 +20,23 @@
                    Text="{x:Static resources:Strings.Perf_Notice}"
                    Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
 
-        <!-- 6 张内置方案卡片：左侧内容 + 右侧原生 RadioButton 单选圆点 -->
         <ItemsControl x:Name="ProfileCards" Margin="0,16,0,0">
             <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Columns="2" />
-                </ItemsPanelTemplate>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
         </ItemsControl>
+        <TextBlock x:Name="ProfileNote" TextWrapping="Wrap" Margin="0,12,0,8" />
+        <DataGrid x:Name="FlagDetails" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                  CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                  Background="Transparent" BorderThickness="0" RowHeight="34" HorizontalScrollBarVisibility="Auto">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Flag}" Binding="{Binding Key}" Width="2*" MinWidth="240" />
+                <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Value}" Binding="{Binding Value}" Width="Auto" MinWidth="72" />
+                <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Purpose}" Binding="{Binding Purpose}" Width="*" MinWidth="120" />
+                <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Allowlist}" Binding="{Binding Status}" Width="*" MinWidth="165" />
+            </DataGrid.Columns>
+        </DataGrid>
 
-        <!-- 底部操作条 -->
         <Grid Margin="0,8,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -3129,5 +3129,38 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   </data>
   <data name="Overlay_Unavailable" xml:space="preserve">
     <value>不可用</value>
+  </data>
+  <data name="Perf_Flag" xml:space="preserve">
+    <value>FastFlag</value>
+  </data>
+  <data name="Perf_Value" xml:space="preserve">
+    <value>写入值</value>
+  </data>
+  <data name="Perf_Purpose" xml:space="preserve">
+    <value>作用</value>
+  </data>
+  <data name="Perf_Allowed" xml:space="preserve">
+    <value>在白名单内</value>
+  </data>
+  <data name="Perf_Blocked" xml:space="preserve">
+    <value>不在白名单（可能失效）</value>
+  </data>
+  <data name="Perf_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Perf_Allowlist" xml:space="preserve">
+    <value>官方白名单</value>
+  </data>
+  <data name="Perf_Terrain" xml:space="preserve">
+    <value>地形纹理分片</value>
+  </data>
+  <data name="Perf_FpsDisplay" xml:space="preserve">
+    <value>显示帧率</value>
+  </data>
+  <data name="Perf_Shadow" xml:space="preserve">
+    <value>阴影强度</value>
+  </data>
+  <data name="Perf_TextureSwitch" xml:space="preserve">
+    <value>启用纹理质量覆盖</value>
   </data>
 </root>
