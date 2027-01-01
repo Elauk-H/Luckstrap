@@ -346,14 +346,20 @@ namespace Bloxstrap.Tests
             {
                 process.Refresh();
                 Assert.False(process.HasExited, $"Launcher exited before showing {description}.");
-                if (process.MainWindowHandle != IntPtr.Zero)
+                // MainWindowHandle can refer to an untitled helper after an owned overlay closes.
+                // Match the requested control in visible windows of this launcher process only.
+                var roots = AutomationElement.RootElement.FindAll(TreeScope.Children,
+                    new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
+                var titles = new List<string>();
+                foreach (AutomationElement window in roots)
                 {
                     try
                     {
-                        var window = AutomationElement.FromHandle(process.MainWindowHandle);
-                        windowTitle = window.Current.Name;
+                        if (window.Current.IsOffscreen) continue;
+                        titles.Add($"{window.Current.Name} ({window.Current.ClassName})");
                         var element = find(window);
-                        if (element is not null && element.Current.IsEnabled && !element.Current.IsOffscreen)
+                        if (element is not null && element.Current.ProcessId == process.Id &&
+                            element.Current.IsEnabled && !element.Current.IsOffscreen)
                             return element;
                     }
                     catch (ElementNotAvailableException)
@@ -361,6 +367,7 @@ namespace Bloxstrap.Tests
                         // Navigation can replace WPF automation peers while polling.
                     }
                 }
+                windowTitle = String.Join(", ", titles);
 
                 Thread.Sleep(150);
             }
