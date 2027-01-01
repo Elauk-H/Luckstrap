@@ -20,7 +20,7 @@
                 <TextBlock FontSize="23" FontWeight="SemiBold" Text="{x:Static resources:Strings.Rail_Profiles}" />
                 <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap"
                            Text="{x:Static resources:Strings.Perf_Subtitle}"
-                           Foreground="{StaticResource LsText2}" />
+                           Foreground="{DynamicResource LsText2}" />
             </StackPanel>
         </Grid>
 
@@ -35,7 +35,7 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
-                <Border Margin="0,12,0,12" BorderBrush="{StaticResource LsDivider}" BorderThickness="0,1,0,0" />
+                <Border Margin="0,12,0,12" BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,1,0,0" />
 
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -45,7 +45,7 @@
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                         <TextBlock x:Name="SelProfName" FontSize="14" FontWeight="SemiBold" />
                         <TextBlock x:Name="ProfileNote" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
-                                   Foreground="{StaticResource LsText2}" />
+                                   Foreground="{DynamicResource LsText2}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="AdvancedBtn" Style="{StaticResource LsGhostButton}" Padding="12,6" FontSize="12"
@@ -64,43 +64,44 @@
         <!-- 方案参数明细 -->
         <Border Style="{StaticResource LsCard}" Padding="0">
             <StackPanel>
-                <Border Padding="16,12" BorderBrush="{StaticResource LsDivider}" BorderThickness="0,0,0,1">
+                <Border Padding="16,12" BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,0,0,1">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
                             <TextBlock FontSize="13" FontWeight="SemiBold" Text="{x:Static resources:Strings.Perf_DetailsTitle}" />
                             <TextBlock x:Name="ParamCountText" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"
-                                       Foreground="{StaticResource LsText2}" />
+                                       Foreground="{DynamicResource LsText2}" />
                         </StackPanel>
                         <TextBlock Grid.Column="1" FontSize="11.5" VerticalAlignment="Center"
-                                   Foreground="{StaticResource LsText3}" Text="{x:Static resources:Strings.Perf_AllowlistHint}" />
+                                   Foreground="{DynamicResource LsText3}" Text="{x:Static resources:Strings.Perf_AllowlistHint}" />
                     </Grid>
                 </Border>
 
                 <DataGrid x:Name="FlagDetails" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                           CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="None"
-                          MaxHeight="360" Margin="0,4"
-                          Background="Transparent" BorderThickness="0" RowHeight="30"
+                          MaxHeight="380" Margin="0,0,4,8"
+                          Background="Transparent" BorderThickness="0" MinRowHeight="36"
                           RowBackground="#2A000000" AlternatingRowBackground="#2A000000"
                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                           HorizontalGridLinesBrush="Transparent" VerticalGridLinesBrush="Transparent">
                     <DataGrid.ColumnHeaderStyle>
                         <Style TargetType="{x:Type DataGridColumnHeader}">
                             <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText3}" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText3}" />
                             <Setter Property="FontSize" Value="11.5" />
                             <Setter Property="FontWeight" Value="Normal" />
-                            <Setter Property="Padding" Value="10,6" />
+                            <Setter Property="Padding" Value="10,8" />
+                            <Setter Property="Height" Value="38" />
                             <Setter Property="BorderThickness" Value="0" />
                         </Style>
                     </DataGrid.ColumnHeaderStyle>
                     <DataGrid.RowStyle>
                         <Style TargetType="{x:Type DataGridRow}">
                             <Setter Property="Margin" Value="0,1,0,1" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                             <Setter Property="BorderThickness" Value="0" />
                         </Style>
                     </DataGrid.RowStyle>
@@ -108,8 +109,8 @@
                         <Style TargetType="{x:Type DataGridCell}">
                             <Setter Property="Background" Value="Transparent" />
                             <Setter Property="BorderThickness" Value="0" />
-                            <Setter Property="Padding" Value="10,4" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                            <Setter Property="Padding" Value="10,0" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                         </Style>
                     </DataGrid.CellStyle>
@@ -129,7 +130,7 @@
             <StackPanel>
                 <TextBlock FontSize="13" FontWeight="SemiBold" Text="{x:Static resources:Strings.Menu_FastFlags_Title}" />
                 <TextBlock Margin="0,4,0,12" FontSize="12" TextWrapping="Wrap"
-                           Foreground="{StaticResource LsText2}"
+                           Foreground="{DynamicResource LsText2}"
                            Text="{x:Static resources:Strings.Perf_Notice}" />
                 <StackPanel Orientation="Horizontal">
                     <Button Style="{StaticResource LsGhostButton}" Padding="12,7" Click="OpenFastFlags_Click"

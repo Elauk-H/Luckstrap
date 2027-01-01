@@ -32,6 +32,56 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private readonly int _processId;
         private bool _readingVolume;
 
+        private readonly bool _preview;
+        private static ServerOverlayWindow? _openPreview;
+
+        public static void ShowPreview(Window? owner)
+        {
+            if (owner is null) return;
+            if (_openPreview is { } existing) { existing.Close(); return; }
+            var preview = new ServerOverlayWindow { Owner = owner };
+            preview.Closed += (_, _) => _openPreview = null;
+            preview.Show();
+            _openPreview = preview;
+        }
+
+        // Do not attach to the watcher, game audio or global shortcuts in preview mode.
+        private ServerOverlayWindow()
+        {
+            _preview = true;
+            _watcher = null!;
+            InitializeComponent();
+            Title = Strings.Home_PreviewOverlay;
+            PanelHeading.Text = Strings.Overlay_Demo;
+            CollapseButton.ToolTip = Strings.Overlay_Collapse;
+            System.Windows.Automation.AutomationProperties.SetName(CollapseButton, Strings.Overlay_Collapse);
+            SourceText.Text = Strings.Overlay_DemoNote;
+            ShortcutNote.Visibility = Visibility.Collapsed;
+            RejoinButton.Content = Strings.ContextMenu_GameHistory_Rejoin;
+            RejoinButton.IsEnabled = false;
+            OverlayMain.Content = Strings.Common_Close;
+            BallValue.Text = "28";
+            LatencyBall.ToolTip = Strings.Overlay_Demo;
+            System.Windows.Automation.AutomationProperties.SetName(LatencyBall, Strings.Overlay_Demo);
+            ConnectionText.Text = Strings.Overlay_NotConnected;
+            LatencyText.Text = String.Format(Strings.Overlay_Latency, "28 ms");
+            RegionText.Text = String.Format(Strings.Overlay_Region, Strings.Overlay_Unavailable);
+            GameVolume.IsEnabled = true;
+            System.Windows.Automation.AutomationProperties.SetName(GameVolume, Strings.Overlay_Volume);
+            GameVolume.Value = 64;
+            _expanded = true;
+            DetailsPanel.Visibility = Visibility.Visible;
+            LatencyBall.Visibility = Visibility.Collapsed;
+            SizeChanged += (_, _) => PositionWindow();
+            PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(); };
+        }
+
+        private void Dismiss_Click(object sender, RoutedEventArgs e)
+        {
+            if (_preview) Close();
+            else TogglePanel_Click(sender,e);
+        }
+
         public ServerOverlayWindow(ActivityWatcher watcher, int processId)
         {
             _watcher = watcher;
@@ -39,7 +89,9 @@ namespace Bloxstrap.UI.Elements.Dialogs
             InitializeComponent();
 
             PanelHeading.Text = Strings.Overlay_Title;
-            CollapseButton.ToolTip = Strings.Common_Close;
+            CollapseButton.ToolTip = Strings.Overlay_Collapse;
+            System.Windows.Automation.AutomationProperties.SetName(CollapseButton, Strings.Overlay_Collapse);
+            DismissOverlay.Visibility = Visibility.Collapsed;
             SourceText.Text = Strings.Overlay_Source;
             RejoinButton.Content = Strings.ContextMenu_GameHistory_Rejoin;
             SizeChanged += (_, _) => PositionWindow();
@@ -64,6 +116,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
+            if (_preview) return;
             _source = PresentationSource.FromVisual(this) as HwndSource;
             if (_source is null)
                 return;
@@ -77,6 +130,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         protected override void OnClosed(EventArgs e)
         {
             _closed = true;
+            if (_preview) { base.OnClosed(e); return; }
             _timer.Stop();
             _watcher.OnGameJoin -= GameChanged;
             _watcher.OnGameLeave -= GameChanged;
@@ -122,6 +176,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void Volume_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
+            if (_preview) { if (VolumeText is not null) VolumeText.Text = Strings.Overlay_Volume + $": {e.NewValue:0}%"; return; }
             if (!_readingVolume && _expanded && GameVolume.IsEnabled && IsCurrentActivity(_watcher.Data))
                 UpdateVolume((float)(e.NewValue / 100));
         }
@@ -144,6 +199,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void OpenMain_Click(object sender, RoutedEventArgs e)
         {
+            if (_preview) { Close(); return; }
             try
             {
                 Process.Start(new ProcessStartInfo
@@ -161,6 +217,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void Rejoin_Click(object sender, RoutedEventArgs e)
         {
+            if (_preview) return;
             ActivityData activity = _watcher.Data;
             string jobId = activity.JobId;
             if (!_expanded || !IsCurrentActivity(activity) || String.IsNullOrWhiteSpace(jobId))
@@ -196,6 +253,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private async void Refresh()
         {
+            if (_preview) return;
             if (_closed || !IsVisible)
                 return;
 

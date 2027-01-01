@@ -20,7 +20,7 @@
                 <TextBlock FontSize="23" FontWeight="SemiBold" Text="{x:Static resources:Strings.Rail_Appearance}" />
                 <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap"
                            Text="{x:Static resources:Strings.Workshop_Subtitle}"
-                           Foreground="{StaticResource LsText2}" />
+                           Foreground="{DynamicResource LsText2}" />
             </StackPanel>
             <Button Grid.Column="1" Style="{StaticResource LsGhostButton}" Padding="12,6" FontSize="12" VerticalAlignment="Center"
                     Click="ResetAppearance_Click" Content="{x:Static resources:Strings.Workshop_RestoreDefault}" />
@@ -53,7 +53,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Luckstrap" FontSize="11" FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="1" x:Name="PvVersionText" Text="1.1 Beta" FontSize="10.5" Foreground="{StaticResource LsText2}" />
+                                <TextBlock Grid.Column="1" x:Name="PvVersionText" Text="1.1 Beta" FontSize="10.5" Foreground="{DynamicResource LsText2}" />
                             </Grid>
                             <Grid Margin="0,8,0,0">
                                 <Grid.ColumnDefinitions>
@@ -66,7 +66,7 @@
                                                Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                 </Border>
                             </Grid>
-                            <TextBlock x:Name="PvThemeInfo" Margin="0,10,0,0" FontSize="11.5" Foreground="{StaticResource LsText2}" />
+                            <TextBlock x:Name="PvThemeInfo" Margin="0,10,0,0" FontSize="11.5" Foreground="{DynamicResource LsText2}" />
                         </StackPanel>
                     </Border>
                 </Border>
@@ -151,7 +151,7 @@
                                 </Grid>
                             </Border>
                             <TextBlock Text="{x:Static resources:Strings.Backdrop_LiquidGlass}" FontSize="12.5" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Liquid}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Liquid}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" />
                         </StackPanel>
                     </RadioButton>
 
@@ -170,7 +170,7 @@
                                 </Grid>
                             </Border>
                             <TextBlock Text="{x:Static resources:Strings.Backdrop_Mica}" FontSize="12.5" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Mica}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Mica}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" />
                         </StackPanel>
                     </RadioButton>
 
@@ -190,7 +190,7 @@
                                 </Grid>
                             </Border>
                             <TextBlock Text="{x:Static resources:Strings.Backdrop_Acrylic}" FontSize="12.5" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Acrylic}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Acrylic}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" />
                         </StackPanel>
                     </RadioButton>
 
@@ -203,7 +203,7 @@
                                 </Grid>
                             </Border>
                             <TextBlock Text="{x:Static resources:Strings.Backdrop_Solid}" FontSize="12.5" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Solid}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Solid}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" />
                         </StackPanel>
                     </RadioButton>
                 </UniformGrid>
@@ -229,7 +229,7 @@
                                         <StackPanel>
                                             <Border Height="14" CornerRadius="4" Background="{Binding PreviewAccent}" />
                                             <TextBlock Text="{Binding Name}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource LsText2}" />
+                                                       TextTrimming="CharacterEllipsis" Foreground="{DynamicResource LsText2}" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>

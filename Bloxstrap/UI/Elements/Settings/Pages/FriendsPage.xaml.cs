@@ -169,7 +169,12 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
 
-            CancellationToken token = _cts.Token;
+            var lifetime = _cts.Token;
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+            budget.CancelAfter(TimeSpan.FromSeconds(8));
+            CancellationToken token = budget.Token;
+            bool listReady = false;
+            StatusBar.IsOpen = false;
 
             try
             {
@@ -198,7 +203,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
                 if (account is null || account.UserId == 0)
                 {
-                    var (resolved, _) = await CurrentAccount.ResolveAsync(blob);
+                    var (resolved, _) = await CurrentAccount.ResolveAsync(blob).WaitAsync(token);
                     account = resolved;
                 }
 
@@ -207,19 +212,31 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     _friends = new();
                     SectionList.ItemsSource = null;
                     ClearCount();
+                    StatusBar.IsOpen = false;
                     SetState(Strings.Friends_LoadFailed, SymbolRegular.Warning24, true);
                     return;
                 }
 
-                List<FriendEntry> friends = await FriendsService.GetFriendsAsync(cookie, account.UserId, token);
+                List<FriendEntry> friends = await FriendsService.GetFriendsAsync(cookie, account.UserId, token).WaitAsync(token);
 
+                token.ThrowIfCancellationRequested();
+                listReady = true;
+                _friends = friends;
+                if (!silent || _rendered.Count == 0)
+                {
+                    _presences.Clear();
+                    _presenceLoaded = false;
+                    Render();
+                }
+                StatusBar.IsOpen = false;
+                budget.CancelAfter(TimeSpan.FromSeconds(8));
                 List<long> ids = friends.Select(x => x.Id).ToList();
 
                 // 状态单独兜两层：presence 拿不到就退到 friends/online，
                 // 两边都挂了才显示未知，但好友照样列出来
                 bool presenceFallback = false;
 
-                _presenceLoaded = true;
+                bool havePresence = true;
 
                 if (ids.Count == 0)
                 {
@@ -255,19 +272,19 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                             App.Logger.WriteException(LOG_IDENT, fallbackEx);
 
                             _presences = new Dictionary<long, FriendPresence>();
-                            _presenceLoaded = false;
+                            havePresence = false;
                         }
                     }
                 }
 
-                _friends = friends;
-
-                Dictionary<long, string> headshots = ids.Count == 0
-                    ? new Dictionary<long, string>()
-                    : await FriendsService.GetHeadshotsAsync(ids, token);
-
+                token.ThrowIfCancellationRequested();
+                _presenceLoaded = havePresence;
                 Render();
-
+                SetPollInterval(true);
+                if (!silent && (presenceFallback || !_presenceLoaded))
+                    Info(Strings.Friends_Title, Strings.Friends_PresenceFailed, InfoBarSeverity.Warning);
+                budget.CancelAfter(TimeSpan.FromSeconds(8));
+                var headshots = await FriendsService.GetHeadshotsAsync(ids, token);
                 await LoadAvatarsAsync(headshots, token);
 
                 // 头像下完之后只补图，不重建卡片
@@ -277,24 +294,23 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                         item.Avatar = image;
                 }
 
-                if (presenceFallback)
-                {
-                    if (!silent)
-                        Info(Strings.Friends_Title, Strings.Friends_PresenceFailed, InfoBarSeverity.Warning);
-                }
-                else
-                {
-                    StatusBar.IsOpen = false;
-                }
-
-                SetPollInterval(true);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-                // 页面已经切走，这一轮结果丢掉
+                if (lifetime.IsCancellationRequested) return;
+                StatusBar.IsOpen = false;
+                if (!listReady || !_presenceLoaded)
+                {
+                    SetPollInterval(false);
+                    if (_friends.Count == 0) SetState(Strings.Friends_TimeoutHint, SymbolRegular.Warning24, true);
+                    else if (!silent) Info(Strings.Friends_Title, Strings.Friends_TimeoutHint, InfoBarSeverity.Warning);
+                }
             }
             catch (Exception ex)
             {
+                if (lifetime.IsCancellationRequested) return;
+                StatusBar.IsOpen = false;
+                if (listReady) { App.Logger.WriteLine(LOG_IDENT, ex.GetType().Name); return; }
                 bool firstFailure = _failStreak == 0;
                 SetPollInterval(false);
 
@@ -309,18 +325,18 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 if (_friends.Count == 0)
                 {
                     ClearCount();
-                    SetState(String.Format(Strings.Friends_LoadFailed_Detail, Describe(ex)), SymbolRegular.Warning24, true);
+                    SetState(Describe(ex).Contains("403") ? Strings.Friends_AccessHint : String.Format(Strings.Friends_LoadFailed_Detail, Describe(ex)), SymbolRegular.Warning24, true);
                 }
 
-                if (!silent)
-                    Info(Strings.Friends_Title, String.Format(Strings.Friends_LoadFailed_Detail, Describe(ex)), InfoBarSeverity.Error);
+                if (!silent && _friends.Count > 0)
+                    Info(Strings.Friends_Title, Describe(ex).Contains("403") ? Strings.Friends_AccessHint : String.Format(Strings.Friends_LoadFailed_Detail, Describe(ex)), InfoBarSeverity.Error);
             }
             finally
             {
                 _loading = false;
 
                 // 这一轮期间有人要刷新，补一次。页面已经切走（token 已取消）就不补了
-                if (_reloadPending && !token.IsCancellationRequested)
+                if (_reloadPending && IsLoaded)
                 {
                     bool silentNext = _pendingSilent;
                     _reloadPending = false;
@@ -614,7 +630,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             _searchText = (sender as System.Windows.Controls.TextBox)?.Text?.Trim() ?? "";
 
-            if (SectionList is not null)
+            if (SectionList is not null && _friends.Count > 0)
                 Render();
         }
 

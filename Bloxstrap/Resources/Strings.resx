@@ -3402,4 +3402,148 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Theme_DeepOcean" xml:space="preserve">
     <value>Deep Ocean</value>
   </data>
+  <data name="Overlay_Demo" xml:space="preserve">
+    <value>Preview · sample data</value>
+  </data>
+  <data name="Overlay_DemoNote" xml:space="preserve">
+    <value>For preview only. No connection or game audio changes.</value>
+  </data>
+  <data name="Overlay_Collapse" xml:space="preserve">
+    <value>Collapse to ball</value>
+  </data>
+  <data name="Friends_AccessHint" xml:space="preserve">
+    <value>Friends service denied access (403). Check service availability and sign-in.</value>
+  </data>
+  <data name="Friends_TimeoutHint" xml:space="preserve">
+    <value>Friends request timed out. Retry to refresh.</value>
+  </data>
+  <data name="Home_ClickToLaunch" xml:space="preserve">
+    <value>Click to launch</value>
+  </data>
+  <data name="Home_PreviewOverlay" xml:space="preserve">
+    <value>Preview overlay</value>
+  </data>
+  <data name="Home_RecentEmpty" xml:space="preserve">
+    <value>No recent game records yet. Launch Roblox once to see them here.</value>
+  </data>
+  <data name="Home_RecentTitle" xml:space="preserve">
+    <value>Recent games · quick launch</value>
+  </data>
+  <data name="Home_ViewAllGames" xml:space="preserve">
+    <value>All games</value>
+  </data>
+  <data name="Set_ActivityTracking" xml:space="preserve">
+    <value>Enable game activity tracking</value>
+  </data>
+  <data name="Set_ActivityTrackingDesc" xml:space="preserve">
+    <value>Read Roblox logs to know current server and session duration</value>
+  </data>
+  <data name="Set_AutoUpdate" xml:space="preserve">
+    <value>Check for updates on startup</value>
+  </data>
+  <data name="Set_AutoUpdateDesc" xml:space="preserve">
+    <value>Automatically check for Luckstrap updates when launching Roblox</value>
+  </data>
+  <data name="Set_BgUpdate" xml:space="preserve">
+    <value>Background updates</value>
+  </data>
+  <data name="Set_BgUpdateDesc" xml:space="preserve">
+    <value>Download and apply Luckstrap updates in background</value>
+  </data>
+  <data name="Set_BrowserIntercept" xml:space="preserve">
+    <value>Intercept browser launches</value>
+  </data>
+  <data name="Set_BrowserInterceptDesc" xml:space="preserve">
+    <value>Open games clicked on roblox.com through Luckstrap</value>
+  </data>
+  <data name="Set_CatAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Set_CatAppearance" xml:space="preserve">
+    <value>Appearance &amp; intro</value>
+  </data>
+  <data name="Set_CatGame" xml:space="preserve">
+    <value>Game &amp; flags</value>
+  </data>
+  <data name="Set_CatGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Set_CatIntegration" xml:space="preserve">
+    <value>Features &amp; integrations</value>
+  </data>
+  <data name="Set_CatUpdate" xml:space="preserve">
+    <value>Updates &amp; downloads</value>
+  </data>
+  <data name="Set_ConfirmLaunch" xml:space="preserve">
+    <value>Confirm before launching game</value>
+  </data>
+  <data name="Set_ConfirmLaunchDesc" xml:space="preserve">
+    <value>Ask for confirmation if a game instance is already running</value>
+  </data>
+  <data name="Set_DiscordRpc" xml:space="preserve">
+    <value>Discord Rich Presence</value>
+  </data>
+  <data name="Set_DiscordRpcDesc" xml:space="preserve">
+    <value>Show current game and server info on Discord profile</value>
+  </data>
+  <data name="Set_ForceLang" xml:space="preserve">
+    <value>Force Roblox display language to interface language</value>
+  </data>
+  <data name="Set_ForceLangDesc" xml:space="preserve">
+    <value>Set Roblox client language to match Luckstrap on launch</value>
+  </data>
+  <data name="Set_Language" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="Set_LanguageDesc" xml:space="preserve">
+    <value>Applies after restarting the launcher.</value>
+  </data>
+  <data name="Set_PreviewBtn" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Set_SaveCrash" xml:space="preserve">
+    <value>Save crash reports locally</value>
+  </data>
+  <data name="Set_SaveCrashDesc" xml:space="preserve">
+    <value>Write diagnostic logs and stack traces when crashes occur</value>
+  </data>
+  <data name="Set_SearchPlaceholder" xml:space="preserve">
+    <value>Search settings</value>
+  </data>
+  <data name="Set_ShowFriends" xml:space="preserve">
+    <value>Show friends sidebar at startup</value>
+  </data>
+  <data name="Set_ShowFriendsDesc" xml:space="preserve">
+    <value>The title bar button toggles the panel.</value>
+  </data>
+  <data name="Set_ShowServerDetails" xml:space="preserve">
+    <value>Show server location details</value>
+  </data>
+  <data name="Set_ShowServerDetailsDesc" xml:space="preserve">
+    <value>Query server region when joining a game</value>
+  </data>
+  <data name="Set_StudioUpdate" xml:space="preserve">
+    <value>Update Roblox Studio together</value>
+  </data>
+  <data name="Set_StudioUpdateDesc" xml:space="preserve">
+    <value>Also update Roblox Studio versions</value>
+  </data>
+  <data name="Set_Subtitle" xml:space="preserve">
+    <value>Choose a category or search across settings. Save to keep changes.</value>
+  </data>
+  <data name="Set_ThemeMode" xml:space="preserve">
+    <value>Window material</value>
+  </data>
+  <data name="Set_ThemeModeDesc" xml:space="preserve">
+    <value>Liquid glass, mica, acrylic or solid.</value>
+  </data>
+  <data name="Set_UseFlagManager" xml:space="preserve">
+    <value>Enable FastFlag manager</value>
+  </data>
+  <data name="Set_UseFlagManagerDesc" xml:space="preserve">
+    <value>Allow Luckstrap to write ClientAppSettings.json</value>
+  </data>
+  <data name="Set_VersionRow" xml:space="preserve">
+    <value>Current version</value>
+  </data>
 </root>

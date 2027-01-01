@@ -73,6 +73,27 @@ namespace Bloxstrap.Tests
                     WaitFor(process, "home launch button", window => FindById(window, "LaunchRobloxButton"));
                     // WPF-UI NavigationItem derives from ButtonBase without an automation peer, so it exposes
                     // no InvokePattern. Use the home page quick button (a real Button) that opens the same page.
+                    AutomationElement? PreviewControl(string id)
+                    {
+                        var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
+                            new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
+                        foreach (AutomationElement top in windows)
+                        {
+                            var target = FindById(top, id);
+                            if (target is not null && !target.Current.IsOffscreen) return target;
+                        }
+                        return null;
+                    }
+                    void Invoke(AutomationElement button) => Assert.IsType<InvokePattern>(button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                    Invoke(WaitFor(process, "preview button", w => FindById(w, "PreviewOverlayButton")));
+                    var collapse = WaitFor(process, "preview panel", _ => PreviewControl("CollapseButton"));
+                    var rejoin = PreviewControl("RejoinButton");
+                    Assert.NotNull(rejoin);
+                    Assert.False(rejoin.Current.IsEnabled);
+                    Invoke(collapse);
+                    Invoke(WaitFor(process, "latency ball", _ => PreviewControl("LatencyBall")));
+                    Invoke(WaitFor(process, "preview close", _ => PreviewControl("DismissOverlay")));
+                    WaitFor(process, "preview dismissed", w => PreviewControl("DismissOverlay") is null && PreviewControl("LatencyBall") is null ? FindById(w, "QuickPerfButton") : null);
                     var performance = WaitFor(process, "performance shortcut",
                         window => FindById(window, "QuickPerfButton"));
                     Assert.IsType<InvokePattern>(performance.GetCurrentPattern(InvokePattern.Pattern)).Invoke();

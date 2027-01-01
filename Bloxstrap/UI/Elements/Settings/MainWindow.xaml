@@ -91,7 +91,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" BorderBrush="{StaticResource LsDivider}" BorderThickness="0,0,1,0" Background="Transparent">
+            <Border Grid.Column="0" BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,0,1,0" Background="Transparent">
                 <Grid Margin="0,8,0,12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -166,7 +166,7 @@
                                 BorderBrush="#38FFFFFF" BorderThickness="2" Background="#3368D5C2">
                             <Grid>
                                 <TextBlock x:Name="AccountInitial" Text="?" FontSize="13" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource LsText1}" />
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource LsText1}" />
                                 <Ellipse x:Name="AccountAvatarEllipse" Visibility="Collapsed">
                                     <Ellipse.Fill>
                                         <ImageBrush x:Name="AccountAvatarBrush" Stretch="UniformToFill" />
@@ -187,7 +187,7 @@
                 </Grid.RowDefinitions>
 
                 <Border x:Name="BackToAllSettingsBar" Grid.Row="0" Margin="24,10,24,0" Padding="0,0,0,8"
-                        BorderBrush="{StaticResource LsDivider}" BorderThickness="0,0,0,1"
+                        BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,0,0,1"
                         Visibility="Collapsed">
                     <Button Style="{StaticResource LsLinkButton}" HorizontalAlignment="Left" Click="BackToAllSettings_Click">
                         <StackPanel Orientation="Horizontal">
@@ -206,7 +206,7 @@
                     <Frame x:Name="RootFrame" Grid.Column="0" Background="Transparent" />
 
                     <Border x:Name="FriendsRail" Grid.Column="1" Width="236" Visibility="Collapsed"
-                            BorderBrush="{StaticResource LsDivider}" BorderThickness="1,0,0,0" Background="#380A1014">
+                            BorderBrush="{DynamicResource LsDivider}" BorderThickness="1,0,0,0" Background="#380A1014">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -239,7 +239,7 @@
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="{x:Type ListBoxItem}">
                             <Setter Property="Padding" Value="10,7" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                         </Style>
                     </ListBox.ItemContainerStyle>
@@ -248,7 +248,7 @@
                 <TextBlock x:Name="SearchNoResults" Grid.Row="1" Grid.Column="0" Panel.ZIndex="30"
                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="34,18,0,0"
                            Text="{x:Static resources:Strings.Menu_Search_NoResults}" FontSize="12" TextWrapping="Wrap"
-                           Foreground="{StaticResource LsText3}" Visibility="Collapsed" />
+                           Foreground="{DynamicResource LsText3}" Visibility="Collapsed" />
 
                 <!-- 功能导航仍然挂在 Wpf.Ui 的导航控件上（页面类型、搜索索引、返回条都靠它），视觉由左侧自绘窄栏承担 -->
                 <Grid Visibility="Collapsed">
@@ -293,7 +293,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Luckstrap 1.1 Beta" FontSize="11.5" VerticalAlignment="Center"
-                           Foreground="{StaticResource LsText3}" />
+                           Foreground="{DynamicResource LsText3}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock x:Name="UnsavedIndicator" Text="{x:Static resources:Strings.Menu_UnsavedIndicator}" FontSize="12"
                                VerticalAlignment="Center" Margin="0,0,10,0"

@@ -8,10 +8,10 @@
         强调色跟随主题（SystemAccentColorPrimaryBrush），文字用主题的 TextFillColor* 画刷。
     -->
 
-    <SolidColorBrush x:Key="LsCardBg" Color="#0EFFFFFF" />
-    <SolidColorBrush x:Key="LsCardBorder" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="LsCardBg" Color="#0AFFFFFF" />
+    <SolidColorBrush x:Key="LsCardBorder" Color="#1CFFFFFF" />
     <SolidColorBrush x:Key="LsCardBorderStrong" Color="#2EFFFFFF" />
-    <SolidColorBrush x:Key="LsInsetBg" Color="#61080E12" />
+    <SolidColorBrush x:Key="LsInsetBg" Color="#78101618" />
     <SolidColorBrush x:Key="LsInsetBorder" Color="#17FFFFFF" />
     <SolidColorBrush x:Key="LsPillBg" Color="#0FFFFFFF" />
     <SolidColorBrush x:Key="LsPillBorder" Color="#14FFFFFF" />
@@ -31,8 +31,8 @@
 
     <!-- 卡片 -->
     <Style x:Key="LsCard" TargetType="{x:Type Border}">
-        <Setter Property="Background" Value="{StaticResource LsCardBg}" />
-        <Setter Property="BorderBrush" Value="{StaticResource LsCardBorder}" />
+        <Setter Property="Background" Value="{DynamicResource LsCardBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LsCardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="18" />
         <Setter Property="Padding" Value="20" />
@@ -40,7 +40,7 @@
 
     <!-- 卡片内的深色内嵌块（指标格、表格行） -->
     <Style x:Key="LsInset" TargetType="{x:Type Border}">
-        <Setter Property="Background" Value="{StaticResource LsInsetBg}" />
+        <Setter Property="Background" Value="{DynamicResource LsInsetBg}" />
         <Setter Property="BorderBrush" Value="{StaticResource LsInsetBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="10" />
@@ -59,7 +59,7 @@
     <Style x:Key="LsOkPill" TargetType="{x:Type Border}" BasedOn="{StaticResource LsPill}">
         <Setter Property="Background" Value="{StaticResource LsOkBg}" />
         <Setter Property="BorderBrush" Value="{StaticResource LsOkBorder}" />
-        <Setter Property="TextElement.Foreground" Value="{StaticResource LsOkFg}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource LsOkFg}" />
     </Style>
 
     <Style x:Key="LsAccentPill" TargetType="{x:Type Border}" BasedOn="{StaticResource LsPill}">
@@ -68,7 +68,7 @@
 
     <!-- 左侧窄栏入口：图标在上、文字在下，选中项用强调色底 + 左侧竖条 -->
     <Style x:Key="LsRailItem" TargetType="{x:Type RadioButton}">
-        <Setter Property="Foreground" Value="{StaticResource LsText2}" />
+        <Setter Property="Foreground" Value="{DynamicResource LsText2}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Margin" Value="0,3" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -85,7 +85,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bg" Property="Background" Value="{StaticResource LsHoverBg}" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Tint" Property="Opacity" Value="0.14" />
@@ -152,7 +152,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.92" />
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
@@ -168,7 +168,7 @@
 
     <!-- 次级按钮：半透明底 + 细描边 -->
     <Style x:Key="LsGhostButton" TargetType="{x:Type Button}">
-        <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+        <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
@@ -226,7 +226,7 @@
 
     <!-- 标题栏窗口按钮 -->
     <Style x:Key="LsWinButton" TargetType="{x:Type Button}">
-        <Setter Property="Foreground" Value="{StaticResource LsText2}" />
+        <Setter Property="Foreground" Value="{DynamicResource LsText2}" />
         <Setter Property="Width" Value="38" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Cursor" Value="Hand" />
@@ -240,7 +240,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource LsHoverBg}" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -269,7 +269,7 @@
 
     <!-- 小图标按钮（启动按钮右侧「更多」） -->
     <Style x:Key="LsMoreButton" TargetType="{x:Type Button}">
-        <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+        <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
         <Setter Property="Width" Value="52" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -291,31 +291,33 @@
 
     <!-- 方案页顶部的横向单选胶囊 -->
     <Style x:Key="LsProfPill" TargetType="{x:Type RadioButton}">
-        <Setter Property="Foreground" Value="{StaticResource LsText2}" />
+        <Setter Property="Foreground" Value="{DynamicResource LsText2}" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="Margin" Value="0,0,8,4" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RadioButton}">
-                    <Grid>
-                        <Border x:Name="Tint" CornerRadius="9" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Opacity="0" />
-                        <Border x:Name="Bd" CornerRadius="9" Background="#0FFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                    </Grid>
+                    <Border x:Name="Bd" CornerRadius="9" Background="#12000000" BorderBrush="#1CFFFFFF" BorderThickness="1"
+                            Padding="{TemplateBinding Padding}">
+                        <TextBlock x:Name="Lbl" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{TemplateBinding Foreground}"
+                                   FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
+                                   TextWrapping="NoWrap" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource LsHoverBg}" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                            <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF" />
+                            <Setter TargetName="Lbl" Property="Foreground" Value="#FFFFFF" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Tint" Property="Opacity" Value="0.13" />
+                            <Setter TargetName="Bd" Property="Background" Value="#2E68D5C2" />
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                            <Setter TargetName="Lbl" Property="Foreground" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -325,7 +327,7 @@
 
     <!-- 外观页的四材质卡片（RadioButton 承载，内部放缩略图 + 名称 + 说明） -->
     <Style x:Key="LsMatRadio" TargetType="{x:Type RadioButton}">
-        <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+        <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
@@ -333,7 +335,7 @@
                 <ControlTemplate TargetType="{x:Type RadioButton}">
                     <Grid>
                         <Border x:Name="Tint" CornerRadius="11" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Opacity="0" />
-                        <Border x:Name="Bd" CornerRadius="11" Background="{StaticResource LsCardBg}" BorderBrush="{StaticResource LsCardBorder}"
+                        <Border x:Name="Bd" CornerRadius="11" Background="{DynamicResource LsCardBg}" BorderBrush="{DynamicResource LsCardBorder}"
                                 BorderThickness="1" Padding="10,10,10,11">
                             <ContentPresenter />
                         </Border>
@@ -354,7 +356,7 @@
 
     <!-- 好友栏折叠开关 -->
     <Style x:Key="LsGhostToggle" TargetType="{x:Type ToggleButton}">
-        <Setter Property="Foreground" Value="{StaticResource LsText2}" />
+        <Setter Property="Foreground" Value="{DynamicResource LsText2}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
@@ -366,7 +368,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource LsHoverBg}" />
-                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />

@@ -1,5 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Diagnostics;
+using Bloxstrap.Integrations;
+using Bloxstrap.Models.Entities;
 
 using Bloxstrap.Models;
 
@@ -13,7 +16,12 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         public HomePage()
         {
             InitializeComponent();
-            Loaded += (_, _) => RefreshHomeState();
+            Unloaded += (_, _) => ++_recentGeneration;
+            Loaded += (_, _) =>
+            {
+                RefreshHomeState();
+                _ = LoadRecentAsync();
+            };
         }
 
         private void RefreshHomeState()
@@ -75,7 +83,6 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             LaunchSub.Text = matchedName + " · " + fps;
 
             ConfigDesc.Text = matchedName + " · " + fps;
-            ConfigIconText.Text = fps.Replace(" FPS", "");
 
             // 3. 官方白名单状态
             var allowlist = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
@@ -127,6 +134,63 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 Frontend.ShowMessageBox(ex.Message, System.Windows.MessageBoxImage.Error);
             }
         }
+
+        private int _recentGeneration;
+        private async Task LoadRecentAsync()
+        {
+            int generation = ++_recentGeneration;
+            try
+            {
+                var history = await Task.Run(() => ServerHistoryStore.Load());
+                if (!IsLoaded || generation != _recentGeneration) return;
+                void Draw()
+                {
+                    RecentList.ItemsSource = RecentGames.SelectLatest(history).Select(game =>
+                    {
+                        var details = game.UniverseDetails ?? (game.UniverseId > 0 ? UniverseDetails.LoadFromCache(game.UniverseId) : null);
+                        var name = details?.Data?.Name;
+                        var url = details?.Thumbnail?.ImageUrl;
+                        return new { game.PlaceId, Name = String.IsNullOrWhiteSpace(name) ? $"Roblox {game.PlaceId}" : name,
+                            Initial = String.IsNullOrWhiteSpace(name) ? "R" : System.Globalization.StringInfo.GetNextTextElement(name),
+                            ThumbnailUrl = Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? uri : null };
+                    }).ToArray();
+                    RecentEmptyText.Visibility = RecentList.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                }
+                Draw();
+                if (history.Any(x => x.PlaceId > 0 && x.UniverseId == 0))
+                {
+                    await RobloxPlaceResolver.ResolveAsync(history);
+                    if (!IsLoaded || generation != _recentGeneration) return;
+                    Draw();
+                }
+                var missing = RecentGames.SelectLatest(history).Select(x => x.UniverseId)
+                    .Where(id => id > 0 && UniverseDetails.LoadFromCache(id) is null).ToArray();
+                if (missing.Length == 0) return;
+                await UniverseDetails.FetchBulk(String.Join(",", missing));
+                if (IsLoaded && generation == _recentGeneration) Draw();
+            }
+            catch (Exception ex)
+            {
+                if (IsLoaded && generation == _recentGeneration && RecentList.Items.Count == 0)
+                    RecentEmptyText.Visibility = Visibility.Visible;
+                App.Logger.WriteLine("HomePage::Recent", ex.GetType().Name);
+            }
+        }
+
+        private void RecentGame_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button { Tag: long place } || place <= 0) return;
+            try
+            {
+                var start = new ProcessStartInfo(Paths.Process) { UseShellExecute = false };
+                start.ArgumentList.Add($"roblox://experiences/start?placeId={place}");
+                Process.Start(start);
+            }
+            catch (Exception ex) { Frontend.ShowMessageBox(ex.Message, MessageBoxImage.Error); }
+        }
+
+        private void PreviewOverlay_Click(object sender, RoutedEventArgs e)
+            => global::Bloxstrap.UI.Elements.Dialogs.ServerOverlayWindow.ShowPreview(Window.GetWindow(this));
 
         private void OpenLibrary_Click(object sender, RoutedEventArgs e)
             => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("games");

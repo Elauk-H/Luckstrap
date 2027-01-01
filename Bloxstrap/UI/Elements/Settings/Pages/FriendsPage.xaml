@@ -23,7 +23,7 @@
                     <TextBlock Text="{x:Static resources:Strings.Friends_Title}" FontSize="23" FontWeight="SemiBold" />
                     <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap" MaxWidth="580"
                                Text="{x:Static resources:Strings.Friends_Help}"
-                               Foreground="{StaticResource LsText2}" />
+                               Foreground="{DynamicResource LsText2}" />
                 </StackPanel>
                 <ui:TextBox Grid.Column="1" x:Name="FriendSearchBox" Width="210" Height="34" VerticalAlignment="Center"
                             Margin="12,0,0,0" Icon="Search24"
@@ -58,7 +58,7 @@
                 <TextBlock Grid.Column="2" x:Name="CountText"
                            HorizontalAlignment="Right" VerticalAlignment="Center"
                            Margin="8,0,10,0" FontSize="12"
-                           Foreground="{StaticResource LsText2}" />
+                           Foreground="{DynamicResource LsText2}" />
 
                 <ComboBox Grid.Column="3" x:Name="SortBox" Width="122" Height="32" VerticalAlignment="Center"
                           SelectionChanged="OnSortChanged">
@@ -74,12 +74,12 @@
         <!-- 空列表 / 未登录 / 加载失败状态 -->
         <StackPanel x:Name="StatePanel" Visibility="Collapsed" Margin="0,48,0,0" HorizontalAlignment="Center">
             <ui:SymbolIcon x:Name="StateIcon" Symbol="People24" FontSize="34" HorizontalAlignment="Center"
-                           Foreground="{StaticResource LsText3}" />
+                           Foreground="{DynamicResource LsText3}" />
             <ui:ProgressRing x:Name="StateProgress" IsIndeterminate="True" Width="30" Height="30" HorizontalAlignment="Center"
                              Visibility="Collapsed" />
             <TextBlock x:Name="StateText" Margin="0,12,0,0" MaxWidth="420"
                        FontSize="13" TextAlignment="Center" TextWrapping="Wrap"
-                       Foreground="{StaticResource LsText2}" />
+                       Foreground="{DynamicResource LsText2}" />
             <ui:Button x:Name="StateRetry" Margin="0,16,0,0" HorizontalAlignment="Center"
                        Content="{x:Static resources:Strings.Friends_Retry}"
                        Icon="ArrowClockwise24" Appearance="Primary" Click="OnRefresh" />
@@ -110,11 +110,11 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Orientation="Horizontal">
                                     <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
-                                               Foreground="{StaticResource LsText1}" VerticalAlignment="Center" />
+                                               Foreground="{DynamicResource LsText1}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <TextBlock x:Name="SidebarHint" Grid.Column="1" VerticalAlignment="Center"
                                            Text="{x:Static resources:Strings.Friends_SidebarHint}"
-                                           FontSize="11.5" Foreground="{StaticResource LsText3}">
+                                           FontSize="11.5" Foreground="{DynamicResource LsText3}">
                                     <TextBlock.Style>
                                         <Style TargetType="{x:Type TextBlock}">
                                             <Setter Property="Visibility" Value="Visible" />
@@ -160,7 +160,7 @@
                                                     <Border CornerRadius="18" Background="#3368D5C2">
                                                         <TextBlock Text="{Binding Initial}" FontSize="13" FontWeight="SemiBold"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                   Foreground="{StaticResource LsText1}" />
+                                                                   Foreground="{DynamicResource LsText1}" />
                                                     </Border>
                                                     <Ellipse>
                                                         <Ellipse.Fill>
@@ -183,9 +183,9 @@
 
                                                 <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
-                                                               TextTrimming="CharacterEllipsis" Foreground="{StaticResource LsText1}" />
+                                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource LsText1}" />
                                                     <TextBlock Text="{Binding Status}" Margin="0,2,0,0" FontSize="11"
-                                                               TextTrimming="CharacterEllipsis" Foreground="{StaticResource LsText2}" />
+                                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource LsText2}" />
                                                 </StackPanel>
 
                                                 <Button Grid.Column="2" VerticalAlignment="Center"

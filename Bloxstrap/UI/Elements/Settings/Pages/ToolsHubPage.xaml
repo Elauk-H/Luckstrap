@@ -14,7 +14,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock FontSize="23" FontWeight="SemiBold" Text="{x:Static resources:Strings.Rail_Tools}" />
             <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap" Text="{x:Static resources:Strings.Tools_Subtitle}"
-                       Foreground="{StaticResource LsText2}" />
+                       Foreground="{DynamicResource LsText2}" />
         </StackPanel>
 
         <!-- 网络与 529 诊断 -->
@@ -28,7 +28,7 @@
                 <ui:SymbolIcon Grid.Column="0" Symbol="Globe24" FontSize="20" VerticalAlignment="Center" Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="14" FontWeight="SemiBold" Text="{x:Static resources:Strings.Hub_Tools_Network}" />
-                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" Text="{x:Static resources:Strings.Tools_NetDesc}" />
+                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" Text="{x:Static resources:Strings.Tools_NetDesc}" />
                 </StackPanel>
                 <Button Grid.Column="2" Style="{StaticResource LsPrimaryButton}" Padding="14,7" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
                         Click="OpenNetworkTest_Click" Content="{x:Static resources:Strings.Tools_RunDiag}" />
@@ -46,7 +46,7 @@
                 <ui:SymbolIcon Grid.Column="0" Symbol="ArrowDownload24" FontSize="20" VerticalAlignment="Center" Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="14" FontWeight="SemiBold" Text="{x:Static resources:Strings.Tools_MigTitle}" />
-                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" Text="{x:Static resources:Strings.Tools_MigDesc}" />
+                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" Text="{x:Static resources:Strings.Tools_MigDesc}" />
                 </StackPanel>
                 <Button Grid.Column="2" Style="{StaticResource LsGhostButton}" Padding="14,7" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
                         Click="OpenImport_Click" Content="{x:Static resources:Strings.Home_Migrate}" />
@@ -64,7 +64,7 @@
                 <ui:SymbolIcon Grid.Column="0" Symbol="FolderOpen24" FontSize="20" VerticalAlignment="Center" Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="14" FontWeight="SemiBold" Text="{x:Static resources:Strings.Hub_Tools_Versions}" />
-                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" Text="{x:Static resources:Strings.Tools_VerDesc}" />
+                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" Text="{x:Static resources:Strings.Tools_VerDesc}" />
                 </StackPanel>
                 <Button Grid.Column="2" Style="{StaticResource LsGhostButton}" Padding="14,7" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
                         Click="OpenVersions_Click" Content="{x:Static resources:Strings.Tools_Open}" />
@@ -82,7 +82,7 @@
                 <ui:SymbolIcon Grid.Column="0" Symbol="DocumentText24" FontSize="20" VerticalAlignment="Center" Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="14" FontWeight="SemiBold" Text="{x:Static resources:Strings.Hub_Tools_Logs}" />
-                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" Text="{x:Static resources:Strings.Tools_LogDesc}" />
+                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" Text="{x:Static resources:Strings.Tools_LogDesc}" />
                 </StackPanel>
                 <Button Grid.Column="2" Style="{StaticResource LsGhostButton}" Padding="14,7" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
                         Click="OpenLogs_Click" Content="{x:Static resources:Strings.Tools_Open}" />

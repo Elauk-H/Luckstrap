@@ -10,49 +10,48 @@
       Title="HomePage"
       Scrollable="True">
 
-    <StackPanel Margin="24,12,24,20">
+    <StackPanel Margin="22,10,22,18">
         <!-- 顶部问候 + 状态胶囊 -->
-        <Grid Margin="0,0,0,16">
+        <Grid Margin="0,0,0,14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0">
-                <TextBlock x:Name="GreetingText" FontSize="23" FontWeight="SemiBold" />
-                <TextBlock x:Name="HomeSubtitle" FontSize="12.5" Margin="0,4,0,0" Foreground="{StaticResource LsText2}" />
+                <TextBlock x:Name="GreetingText" FontSize="23" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="HomeSubtitle" FontSize="12.5" Margin="0,4,0,0" Foreground="{DynamicResource LsText2}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                 <Border Style="{StaticResource LsPill}" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="7" Height="7" Fill="{StaticResource LsOkFg}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                        <TextBlock x:Name="AllowlistPill" FontSize="12" />
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource LsOkFg}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="AllowlistPill" FontSize="12" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource LsPill}">
                     <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="Globe24" FontSize="13" Margin="0,0,6,0" />
+                        <ui:SymbolIcon Symbol="Gauge24" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
                         <TextBlock x:Name="ChannelPill" FontSize="12" />
                     </StackPanel>
                 </Border>
             </StackPanel>
         </Grid>
 
-        <!-- 控制台双卡片 -->
+        <!-- 控制台双卡片：1.62fr + 1fr -->
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.62*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="1*" />
+                <ColumnDefinition Width="1.55*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" MinWidth="260" />
             </Grid.ColumnDefinitions>
 
             <!-- 当前方案 + 启动 -->
-            <Border Grid.Column="0" Style="{StaticResource LsCard}" Padding="24,22" MinHeight="300">
+            <Border Grid.Column="0" Style="{StaticResource LsCard}" Padding="22,18">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
@@ -64,38 +63,38 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ActiveProfileLabel" Grid.Column="0" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="{StaticResource LsText2}" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource LsText2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             <Button x:Name="QuickPerfButton" Grid.Column="1" Style="{StaticResource LsLinkButton}" Click="OpenPerformance_Click"
-                                    Content="{x:Static resources:Strings.Home_ChangeProfile}" />
+                                    Content="{x:Static resources:Strings.Home_ChangeProfile}" Padding="4,2" FontSize="12.5" />
                         </Grid>
-                        <TextBlock x:Name="ActiveProfileName" Margin="0,12,0,0" FontSize="26" FontWeight="Bold" />
-                        <TextBlock x:Name="ActiveProfileDesc" Margin="0,8,0,0" FontSize="13" TextWrapping="Wrap"
-                                   Foreground="{StaticResource LsText2}" />
+                        <TextBlock x:Name="ActiveProfileName" Margin="0,8,0,0" FontSize="25" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="ActiveProfileDesc" Margin="0,6,0,0" FontSize="12.5" TextWrapping="Wrap"
+                                    Foreground="{DynamicResource LsText2}" />
                     </StackPanel>
 
                     <!-- 快速指标 -->
-                    <Grid Grid.Row="2" Margin="0,16,0,0">
+                    <Grid Grid.Row="1" Margin="0,14,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="10" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Style="{StaticResource LsInset}">
+                        <Border Grid.Column="0" Style="{StaticResource LsInset}" Padding="12,9">
                             <StackPanel>
-                                <TextBlock Text="{x:Static resources:Strings.Home_FpsLimit}" FontSize="11" Foreground="{StaticResource LsText3}" />
-                                <TextBlock x:Name="FpsValue" FontSize="13.5" FontWeight="SemiBold" Margin="0,3,0,0" />
+                                <TextBlock Text="{x:Static resources:Strings.Home_FpsLimit}" FontSize="11.5" Foreground="{DynamicResource LsText3}" />
+                                <TextBlock x:Name="FpsValue" FontSize="14.5" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
-                        <Border Grid.Column="2" Style="{StaticResource LsInset}">
+                        <Border Grid.Column="2" Style="{StaticResource LsInset}" Padding="12,9">
                             <StackPanel>
-                                <TextBlock Text="{x:Static resources:Strings.Home_Quality}" FontSize="11" Foreground="{StaticResource LsText3}" />
-                                <TextBlock x:Name="QualityValue" FontSize="13.5" FontWeight="SemiBold" Margin="0,3,0,0" />
+                                <TextBlock Text="{x:Static resources:Strings.Home_Quality}" FontSize="11.5" Foreground="{DynamicResource LsText3}" />
+                                <TextBlock x:Name="QualityValue" FontSize="14.5" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
                     </Grid>
 
                     <!-- 启动行 -->
-                    <Grid Grid.Row="3" Margin="0,12,0,0">
+                    <Grid Grid.Row="2" Margin="0,14,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="10" />
@@ -108,14 +107,14 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:SymbolIcon Symbol="Play24" FontSize="24" VerticalAlignment="Center" />
-                                    <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Static resources:Strings.Home_LaunchRoblox}" FontSize="19" FontWeight="Bold" />
-                                        <TextBlock x:Name="LaunchSub" FontSize="11.5" FontWeight="SemiBold" Opacity="0.76" Margin="0,2,0,0" />
+                                <DockPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" Symbol="Play24" FontSize="23" VerticalAlignment="Center" />
+                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" Text="{x:Static resources:Strings.Home_LaunchRoblox}" FontSize="18" FontWeight="Bold" />
+                                        <TextBlock Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" x:Name="LaunchSub" FontSize="11.5" FontWeight="SemiBold" Opacity="0.8" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                </StackPanel>
-                                <ui:SymbolIcon Grid.Column="1" Symbol="ArrowRight24" FontSize="20" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ui:SymbolIcon Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" Grid.Column="1" Symbol="ArrowRight24" FontSize="20" VerticalAlignment="Center" />
                             </Grid>
                         </Button>
 
@@ -127,10 +126,11 @@
                 </Grid>
             </Border>
 
-            <!-- 参数配置卡 -->
-            <Border Grid.Column="2" Style="{StaticResource LsCard}" Padding="20,18">
+            <!-- 参数配置卡：用 Grid 明确行列宽度，杜绝文字重叠 -->
+            <Border Grid.Column="2" Style="{StaticResource LsCard}" Padding="18,16">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
@@ -142,57 +142,56 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_ConfigTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Border Grid.Column="1" Style="{StaticResource LsOkPill}">
-                            <TextBlock x:Name="ConfigBadge" FontSize="11.5" />
+                        <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_ConfigTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <Border Grid.Column="1" Style="{StaticResource LsOkPill}" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="ConfigBadge" FontSize="11" FontWeight="SemiBold" />
                         </Border>
                     </Grid>
 
                     <Grid Grid.Row="1" Margin="0,14,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="42" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="12" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Opacity="0.16" />
-                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="12">
-                            <TextBlock x:Name="ConfigIconText" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="11" Background="#2968D5C2">
+                            <ui:SymbolIcon Symbol="DocumentText24" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
                         </Border>
-                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="ClientAppSettings.json" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="ConfigDesc" FontSize="12" Margin="0,2,0,0" Foreground="{StaticResource LsText2}" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="ClientAppSettings.json" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="ConfigDesc" FontSize="11.5" Margin="0,3,0,0" Foreground="{DynamicResource LsText2}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
 
-                    <StackPanel Grid.Row="2" Margin="0,16,0,0">
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Perf_Allowlist}" FontSize="12.5" Foreground="{StaticResource LsText2}" />
-                            <TextBlock x:Name="AllowlistValue" Grid.Column="1" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        </Grid>
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_ApplyTiming}" FontSize="12.5" Foreground="{StaticResource LsText2}" />
-                            <TextBlock Grid.Column="1" Text="{x:Static resources:Strings.Home_ApplyTimingValue}" FontSize="12.5" FontWeight="SemiBold" />
-                        </Grid>
-                    </StackPanel>
+                    <Grid Grid.Row="2" Margin="0,14,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static resources:Strings.Perf_Allowlist}" FontSize="12" Foreground="{DynamicResource LsText2}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="AllowlistValue" FontSize="12" FontWeight="SemiBold"
+                                   TextAlignment="Right" TextWrapping="Wrap" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static resources:Strings.Home_ApplyTiming}" FontSize="12"
+                                   Foreground="{DynamicResource LsText2}" VerticalAlignment="Center" Margin="0,8,0,0" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static resources:Strings.Home_ApplyTimingValue}" FontSize="12"
+                                   FontWeight="SemiBold" TextAlignment="Right" TextWrapping="Wrap" Margin="8,8,0,0" />
+                    </Grid>
 
-                    <Border Grid.Row="3" Margin="0,10,0,0" Padding="0,10,0,0"
-                            BorderBrush="{StaticResource LsDivider}" BorderThickness="0,1,0,0">
+                    <Border Grid.Row="4" Margin="0,12,0,0" Padding="0,10,0,0"
+                            BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,1,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="FlagSummary" Grid.Column="0" FontSize="11.5" VerticalAlignment="Center"
-                                       Foreground="{StaticResource LsText2}" TextTrimming="CharacterEllipsis" />
+                                       Foreground="{DynamicResource LsText2}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
                             <Button Grid.Column="1" Style="{StaticResource LsLinkButton}" Click="OpenPerformance_Click"
+                                    Padding="2,2" FontSize="11.5"
                                     Content="{x:Static resources:Strings.Home_ViewFlags}" />
                         </Grid>
                     </Border>
@@ -200,17 +199,70 @@
             </Border>
         </Grid>
 
+        <!-- 最近玩过：只显示前 4 个，一键通过 Luckstrap 启动 -->
+        <Border Style="{StaticResource LsCard}" CornerRadius="16" Padding="16,14" Margin="0,12,0,0" x:Name="RecentCard">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_RecentTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Style="{StaticResource LsLinkButton}" Padding="2,2" FontSize="12"
+                            Click="OpenLibrary_Click" Content="{x:Static resources:Strings.Home_ViewAllGames}" />
+                </Grid>
+                <ItemsControl x:Name="RecentList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource LsGhostButton}" Margin="0,0,8,0" Padding="10,9"
+                                    HorizontalContentAlignment="Stretch" Click="RecentGame_Click" Tag="{Binding PlaceId}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                <DockPanel VerticalAlignment="Center">
+                                    <Grid DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,9,0">
+                                        <Border CornerRadius="9" Background="#2638BDF8">
+                                            <TextBlock Text="{Binding Initial}" FontSize="15" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource LsText1}" />
+                                        </Border>
+                                        <Border CornerRadius="9">
+                                            <Border.Background><ImageBrush ImageSource="{Binding ThumbnailUrl}" Stretch="UniformToFill" /></Border.Background>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"  />
+                                        <TextBlock Text="{x:Static resources:Strings.Home_ClickToLaunch}" FontSize="11"
+                                                   Margin="0,3,0,0" Foreground="{DynamicResource LsText3}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="RecentEmptyText" Visibility="Collapsed" FontSize="12" Foreground="{DynamicResource LsText3}"
+                           TextWrapping="Wrap" Text="{x:Static resources:Strings.Home_RecentEmpty}" />
+            </StackPanel>
+        </Border>
+
         <!-- 底部提示条 -->
-        <Border Style="{StaticResource LsCard}" CornerRadius="14" Padding="18,12" Margin="0,14,0,0">
+        <Border Style="{StaticResource LsCard}" CornerRadius="14" Padding="16,10" Margin="0,12,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_Subtitle}" FontSize="12.5"
-                           Foreground="{StaticResource LsText2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <Button Grid.Column="1" Style="{StaticResource LsGhostButton}" Click="OpenNetworkTest_Click"
-                        Content="{x:Static resources:Strings.Home_NetworkDiag}" />
+                <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_Subtitle}" FontSize="12"
+                           Foreground="{DynamicResource LsText2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Style="{StaticResource LsGhostButton}" Padding="12,5" FontSize="12" Margin="0,0,8,0"
+                            x:Name="PreviewOverlayButton" Click="PreviewOverlay_Click" Content="{x:Static resources:Strings.Home_PreviewOverlay}" />
+                    <Button Style="{StaticResource LsGhostButton}" Padding="12,5" FontSize="12" Click="OpenNetworkTest_Click"
+                            Content="{x:Static resources:Strings.Home_NetworkDiag}" />
+                </StackPanel>
             </Grid>
         </Border>
     </StackPanel>

@@ -3412,4 +3412,148 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Theme_DeepOcean" xml:space="preserve">
     <value>深洋蓝</value>
   </data>
+  <data name="Overlay_Demo" xml:space="preserve">
+    <value>预览模式 · 示例数据</value>
+  </data>
+  <data name="Overlay_DemoNote" xml:space="preserve">
+    <value>仅演示面板，不连接服务器，不改变游戏音量。</value>
+  </data>
+  <data name="Overlay_Collapse" xml:space="preserve">
+    <value>收起为悬浮球</value>
+  </data>
+  <data name="Friends_AccessHint" xml:space="preserve">
+    <value>好友服务拒绝访问（403），请检查服务可用性和登录状态。</value>
+  </data>
+  <data name="Friends_TimeoutHint" xml:space="preserve">
+    <value>好友请求超时，请重试。</value>
+  </data>
+  <data name="Home_ClickToLaunch" xml:space="preserve">
+    <value>点击启动</value>
+  </data>
+  <data name="Home_PreviewOverlay" xml:space="preserve">
+    <value>预览悬浮窗</value>
+  </data>
+  <data name="Home_RecentEmpty" xml:space="preserve">
+    <value>还没有最近玩过记录，启动一次游戏后会显示在这里。</value>
+  </data>
+  <data name="Home_RecentTitle" xml:space="preserve">
+    <value>最近玩过 · 一键启动</value>
+  </data>
+  <data name="Home_ViewAllGames" xml:space="preserve">
+    <value>全部游戏</value>
+  </data>
+  <data name="Set_ActivityTracking" xml:space="preserve">
+    <value>启用游戏活动跟踪</value>
+  </data>
+  <data name="Set_ActivityTrackingDesc" xml:space="preserve">
+    <value>读取 Roblox 客户端日志以追踪当前所在游戏与时长</value>
+  </data>
+  <data name="Set_AutoUpdate" xml:space="preserve">
+    <value>启动后检查更新</value>
+  </data>
+  <data name="Set_AutoUpdateDesc" xml:space="preserve">
+    <value>每次启动 Roblox 时自动检查并安装 Luckstrap 更新</value>
+  </data>
+  <data name="Set_BgUpdate" xml:space="preserve">
+    <value>后台静默更新</value>
+  </data>
+  <data name="Set_BgUpdateDesc" xml:space="preserve">
+    <value>在后台下载并应用 Luckstrap 更新</value>
+  </data>
+  <data name="Set_BrowserIntercept" xml:space="preserve">
+    <value>接管浏览器网页启动</value>
+  </data>
+  <data name="Set_BrowserInterceptDesc" xml:space="preserve">
+    <value>让在 roblox.com 网页点击的开始按钮经过 Luckstrap 启动</value>
+  </data>
+  <data name="Set_CatAbout" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Set_CatAppearance" xml:space="preserve">
+    <value>外观与引导</value>
+  </data>
+  <data name="Set_CatGame" xml:space="preserve">
+    <value>游戏与参数</value>
+  </data>
+  <data name="Set_CatGeneral" xml:space="preserve">
+    <value>通用</value>
+  </data>
+  <data name="Set_CatIntegration" xml:space="preserve">
+    <value>功能与集成</value>
+  </data>
+  <data name="Set_CatUpdate" xml:space="preserve">
+    <value>更新与下载</value>
+  </data>
+  <data name="Set_ConfirmLaunch" xml:space="preserve">
+    <value>启动游戏前弹出确认提示</value>
+  </data>
+  <data name="Set_ConfirmLaunchDesc" xml:space="preserve">
+    <value>当已有游戏实例运行时，再次启动前询问确认</value>
+  </data>
+  <data name="Set_DiscordRpc" xml:space="preserve">
+    <value>Discord 动态状态显示</value>
+  </data>
+  <data name="Set_DiscordRpcDesc" xml:space="preserve">
+    <value>在 Discord 个人资料上显示正在玩的游戏与服务器信息</value>
+  </data>
+  <data name="Set_ForceLang" xml:space="preserve">
+    <value>强制 Roblox 使用界面语言</value>
+  </data>
+  <data name="Set_ForceLangDesc" xml:space="preserve">
+    <value>启动游戏时将 Roblox 客户端语言同步为 Luckstrap 当前语言</value>
+  </data>
+  <data name="Set_Language" xml:space="preserve">
+    <value>界面语言</value>
+  </data>
+  <data name="Set_LanguageDesc" xml:space="preserve">
+    <value>保存并重启启动器后生效。</value>
+  </data>
+  <data name="Set_PreviewBtn" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="Set_SaveCrash" xml:space="preserve">
+    <value>在本地保存崩溃报告</value>
+  </data>
+  <data name="Set_SaveCrashDesc" xml:space="preserve">
+    <value>发生异常崩溃时在 Logs 目录生成诊断报告方便排查</value>
+  </data>
+  <data name="Set_SearchPlaceholder" xml:space="preserve">
+    <value>搜索设置</value>
+  </data>
+  <data name="Set_ShowFriends" xml:space="preserve">
+    <value>启动时展开好友栏</value>
+  </data>
+  <data name="Set_ShowFriendsDesc" xml:space="preserve">
+    <value>也可以点击标题栏的好友按钮随时展开或收起。</value>
+  </data>
+  <data name="Set_ShowServerDetails" xml:space="preserve">
+    <value>查询服务器地区详情</value>
+  </data>
+  <data name="Set_ShowServerDetailsDesc" xml:space="preserve">
+    <value>进入服务器时查询并显示服务器所在地区</value>
+  </data>
+  <data name="Set_StudioUpdate" xml:space="preserve">
+    <value>同步更新 Roblox Studio</value>
+  </data>
+  <data name="Set_StudioUpdateDesc" xml:space="preserve">
+    <value>同时检查并更新 Roblox Studio 客户端</value>
+  </data>
+  <data name="Set_Subtitle" xml:space="preserve">
+    <value>选择分类或搜索设置，修改后点击保存。</value>
+  </data>
+  <data name="Set_ThemeMode" xml:space="preserve">
+    <value>窗口材质</value>
+  </data>
+  <data name="Set_ThemeModeDesc" xml:space="preserve">
+    <value>液态玻璃、云母、亚克力或纯色。</value>
+  </data>
+  <data name="Set_UseFlagManager" xml:space="preserve">
+    <value>启用 FastFlag 参数管理</value>
+  </data>
+  <data name="Set_UseFlagManagerDesc" xml:space="preserve">
+    <value>允许 Luckstrap 向游戏写入 ClientAppSettings.json 参数</value>
+  </data>
+  <data name="Set_VersionRow" xml:space="preserve">
+    <value>当前版本</value>
+  </data>
 </root>

@@ -8970,5 +8970,245 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Theme_DeepOcean", resourceCulture);
             }
         }
+        public static string Overlay_Demo {
+            get {
+                return ResourceManager.GetString("Overlay_Demo", resourceCulture);
+            }
+        }
+        public static string Overlay_DemoNote {
+            get {
+                return ResourceManager.GetString("Overlay_DemoNote", resourceCulture);
+            }
+        }
+        public static string Overlay_Collapse {
+            get {
+                return ResourceManager.GetString("Overlay_Collapse", resourceCulture);
+            }
+        }
+        public static string Friends_AccessHint {
+            get {
+                return ResourceManager.GetString("Friends_AccessHint", resourceCulture);
+            }
+        }
+        public static string Friends_TimeoutHint {
+            get {
+                return ResourceManager.GetString("Friends_TimeoutHint", resourceCulture);
+            }
+        }
+        public static string Home_ClickToLaunch {
+            get {
+                return ResourceManager.GetString("Home_ClickToLaunch", resourceCulture);
+            }
+        }
+        public static string Home_PreviewOverlay {
+            get {
+                return ResourceManager.GetString("Home_PreviewOverlay", resourceCulture);
+            }
+        }
+        public static string Home_RecentEmpty {
+            get {
+                return ResourceManager.GetString("Home_RecentEmpty", resourceCulture);
+            }
+        }
+        public static string Home_RecentTitle {
+            get {
+                return ResourceManager.GetString("Home_RecentTitle", resourceCulture);
+            }
+        }
+        public static string Home_ViewAllGames {
+            get {
+                return ResourceManager.GetString("Home_ViewAllGames", resourceCulture);
+            }
+        }
+        public static string Set_ActivityTracking {
+            get {
+                return ResourceManager.GetString("Set_ActivityTracking", resourceCulture);
+            }
+        }
+        public static string Set_ActivityTrackingDesc {
+            get {
+                return ResourceManager.GetString("Set_ActivityTrackingDesc", resourceCulture);
+            }
+        }
+        public static string Set_AutoUpdate {
+            get {
+                return ResourceManager.GetString("Set_AutoUpdate", resourceCulture);
+            }
+        }
+        public static string Set_AutoUpdateDesc {
+            get {
+                return ResourceManager.GetString("Set_AutoUpdateDesc", resourceCulture);
+            }
+        }
+        public static string Set_BgUpdate {
+            get {
+                return ResourceManager.GetString("Set_BgUpdate", resourceCulture);
+            }
+        }
+        public static string Set_BgUpdateDesc {
+            get {
+                return ResourceManager.GetString("Set_BgUpdateDesc", resourceCulture);
+            }
+        }
+        public static string Set_BrowserIntercept {
+            get {
+                return ResourceManager.GetString("Set_BrowserIntercept", resourceCulture);
+            }
+        }
+        public static string Set_BrowserInterceptDesc {
+            get {
+                return ResourceManager.GetString("Set_BrowserInterceptDesc", resourceCulture);
+            }
+        }
+        public static string Set_CatAbout {
+            get {
+                return ResourceManager.GetString("Set_CatAbout", resourceCulture);
+            }
+        }
+        public static string Set_CatAppearance {
+            get {
+                return ResourceManager.GetString("Set_CatAppearance", resourceCulture);
+            }
+        }
+        public static string Set_CatGame {
+            get {
+                return ResourceManager.GetString("Set_CatGame", resourceCulture);
+            }
+        }
+        public static string Set_CatGeneral {
+            get {
+                return ResourceManager.GetString("Set_CatGeneral", resourceCulture);
+            }
+        }
+        public static string Set_CatIntegration {
+            get {
+                return ResourceManager.GetString("Set_CatIntegration", resourceCulture);
+            }
+        }
+        public static string Set_CatUpdate {
+            get {
+                return ResourceManager.GetString("Set_CatUpdate", resourceCulture);
+            }
+        }
+        public static string Set_ConfirmLaunch {
+            get {
+                return ResourceManager.GetString("Set_ConfirmLaunch", resourceCulture);
+            }
+        }
+        public static string Set_ConfirmLaunchDesc {
+            get {
+                return ResourceManager.GetString("Set_ConfirmLaunchDesc", resourceCulture);
+            }
+        }
+        public static string Set_DiscordRpc {
+            get {
+                return ResourceManager.GetString("Set_DiscordRpc", resourceCulture);
+            }
+        }
+        public static string Set_DiscordRpcDesc {
+            get {
+                return ResourceManager.GetString("Set_DiscordRpcDesc", resourceCulture);
+            }
+        }
+        public static string Set_ForceLang {
+            get {
+                return ResourceManager.GetString("Set_ForceLang", resourceCulture);
+            }
+        }
+        public static string Set_ForceLangDesc {
+            get {
+                return ResourceManager.GetString("Set_ForceLangDesc", resourceCulture);
+            }
+        }
+        public static string Set_Language {
+            get {
+                return ResourceManager.GetString("Set_Language", resourceCulture);
+            }
+        }
+        public static string Set_LanguageDesc {
+            get {
+                return ResourceManager.GetString("Set_LanguageDesc", resourceCulture);
+            }
+        }
+        public static string Set_PreviewBtn {
+            get {
+                return ResourceManager.GetString("Set_PreviewBtn", resourceCulture);
+            }
+        }
+        public static string Set_SaveCrash {
+            get {
+                return ResourceManager.GetString("Set_SaveCrash", resourceCulture);
+            }
+        }
+        public static string Set_SaveCrashDesc {
+            get {
+                return ResourceManager.GetString("Set_SaveCrashDesc", resourceCulture);
+            }
+        }
+        public static string Set_SearchPlaceholder {
+            get {
+                return ResourceManager.GetString("Set_SearchPlaceholder", resourceCulture);
+            }
+        }
+        public static string Set_ShowFriends {
+            get {
+                return ResourceManager.GetString("Set_ShowFriends", resourceCulture);
+            }
+        }
+        public static string Set_ShowFriendsDesc {
+            get {
+                return ResourceManager.GetString("Set_ShowFriendsDesc", resourceCulture);
+            }
+        }
+        public static string Set_ShowServerDetails {
+            get {
+                return ResourceManager.GetString("Set_ShowServerDetails", resourceCulture);
+            }
+        }
+        public static string Set_ShowServerDetailsDesc {
+            get {
+                return ResourceManager.GetString("Set_ShowServerDetailsDesc", resourceCulture);
+            }
+        }
+        public static string Set_StudioUpdate {
+            get {
+                return ResourceManager.GetString("Set_StudioUpdate", resourceCulture);
+            }
+        }
+        public static string Set_StudioUpdateDesc {
+            get {
+                return ResourceManager.GetString("Set_StudioUpdateDesc", resourceCulture);
+            }
+        }
+        public static string Set_Subtitle {
+            get {
+                return ResourceManager.GetString("Set_Subtitle", resourceCulture);
+            }
+        }
+        public static string Set_ThemeMode {
+            get {
+                return ResourceManager.GetString("Set_ThemeMode", resourceCulture);
+            }
+        }
+        public static string Set_ThemeModeDesc {
+            get {
+                return ResourceManager.GetString("Set_ThemeModeDesc", resourceCulture);
+            }
+        }
+        public static string Set_UseFlagManager {
+            get {
+                return ResourceManager.GetString("Set_UseFlagManager", resourceCulture);
+            }
+        }
+        public static string Set_UseFlagManagerDesc {
+            get {
+                return ResourceManager.GetString("Set_UseFlagManagerDesc", resourceCulture);
+            }
+        }
+        public static string Set_VersionRow {
+            get {
+                return ResourceManager.GetString("Set_VersionRow", resourceCulture);
+            }
+        }
     }
 }
