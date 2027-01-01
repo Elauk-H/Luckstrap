@@ -65,7 +65,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ActiveProfileLabel" Grid.Column="0" FontSize="13" FontWeight="SemiBold"
                                        Foreground="{StaticResource LsText2}" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Style="{StaticResource LsLinkButton}" Click="OpenPerformance_Click"
+                            <Button x:Name="QuickPerfButton" Grid.Column="1" Style="{StaticResource LsLinkButton}" Click="OpenPerformance_Click"
                                     Content="{x:Static resources:Strings.Home_ChangeProfile}" />
                         </Grid>
                         <TextBlock x:Name="ActiveProfileName" Margin="0,12,0,0" FontSize="26" FontWeight="Bold" />
