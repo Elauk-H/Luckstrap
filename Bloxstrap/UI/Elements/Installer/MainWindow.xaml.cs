@@ -234,7 +234,7 @@ namespace Bloxstrap.UI.Elements.Installer
             if (ZhLangBtn is null || EnLangBtn is null)
                 return;
 
-            string loc = App.Settings.Prop.Locale ?? "";
+            string loc = System.Globalization.CultureInfo.CurrentUICulture.Name ?? "";
             bool zh = loc.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
 
             ZhLangBtn.Background = zh ? HexBrush("#2E5ED6C4") : Brushes.Transparent;
