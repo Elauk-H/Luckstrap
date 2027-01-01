@@ -1,0 +1,153 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Automation;
+using Microsoft.Win32;
+using Xunit;
+
+namespace Bloxstrap.Tests
+{
+    public sealed class HostedWindowsUiFactAttribute : FactAttribute
+    {
+        public HostedWindowsUiFactAttribute()
+        {
+            if (!OperatingSystem.IsWindows() ||
+                Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+                Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted" ||
+                Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") != "pull_request")
+            {
+                Skip = "Requires a fresh GitHub-hosted Windows pull-request runner.";
+            }
+        }
+    }
+
+    public class WindowsUiSmokeTests
+    {
+        [HostedWindowsUiFact]
+        public void InstallerWelcome_CanAdvanceToLocation()
+        {
+            AssertCleanRunner();
+            using var process = StartLauncher();
+            try
+            {
+                WaitFor(process, "welcome page language picker", window => FindById(window, "LanguagePicker"));
+                // The installer ignores navigation clicks during its initial debounce interval.
+                Thread.Sleep(600);
+                var next = WaitFor(process, "enabled Next button", window => FindById(window, "NextButton"));
+                Assert.IsType<InvokePattern>(next.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                WaitFor(process, "installation location page", window =>
+                {
+                    var button = FindById(window, "NextButton");
+                    return button?.Current.Name == Resources.Strings.Common_Navigation_Install ? button : null;
+                });
+            }
+            finally
+            {
+                StopLauncher(process);
+            }
+        }
+
+        [HostedWindowsUiFact]
+        public void SettingsMenu_OpensHomeAndDisplaysPerformanceParameters()
+        {
+            AssertCleanRunner();
+            string directory = Directory.CreateTempSubdirectory("luckstrap-ui-").FullName;
+            try
+            {
+                File.Copy(LauncherPath, Path.Combine(directory, "Luckstrap.exe"));
+                File.WriteAllText(Path.Combine(directory, "Settings.json"),
+                    """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""");
+                using (var key = Registry.CurrentUser.CreateSubKey(App.UninstallKey))
+                    key.SetValue("InstallLocation", directory);
+
+                using var process = StartLauncher();
+                try
+                {
+                    WaitFor(process, "home launch button", window => FindByName(window, Resources.Strings.Home_LaunchRoblox));
+                    var performance = WaitFor(process, "performance navigation",
+                        window => FindByName(window, Resources.Strings.Nav_Performance));
+                    Assert.IsType<InvokePattern>(performance.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                    WaitFor(process, "performance flag table", window =>
+                    {
+                        var table = FindById(window, "FlagDetails");
+                        return table?.TryGetCurrentPattern(GridPattern.Pattern, out object pattern) == true &&
+                            pattern is GridPattern grid && grid.Current.RowCount > 0 ? table : null;
+                    });
+                }
+                finally
+                {
+                    StopLauncher(process);
+                }
+            }
+            finally
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(App.UninstallKey, throwOnMissingSubKey: false);
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        private static string LauncherPath => Path.Combine(
+            Environment.GetEnvironmentVariable("GITHUB_WORKSPACE")!, "Bloxstrap", "bin",
+            "Release", "net10.0-windows", "Luckstrap.exe");
+
+        private static void AssertCleanRunner()
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(App.UninstallKey);
+            Assert.Null(key);
+        }
+
+        private static Process StartLauncher()
+        {
+            Assert.True(File.Exists(LauncherPath), $"CI launcher is missing: {LauncherPath}");
+            return Process.Start(new ProcessStartInfo(LauncherPath, "-menu")
+            {
+                WorkingDirectory = Path.GetDirectoryName(LauncherPath)!,
+                UseShellExecute = false
+            }) ?? throw new InvalidOperationException("Could not start the launcher.");
+        }
+
+        private static void StopLauncher(Process process)
+        {
+            if (!process.HasExited)
+                process.Kill();
+
+            Assert.True(process.WaitForExit(10_000), "The UI test launcher process did not exit.");
+        }
+
+        private static AutomationElement WaitFor(Process process, string description,
+            Func<AutomationElement, AutomationElement?> find)
+        {
+            var elapsed = Stopwatch.StartNew();
+            string windowTitle = "";
+            while (elapsed.Elapsed < TimeSpan.FromSeconds(45))
+            {
+                process.Refresh();
+                Assert.False(process.HasExited, $"Launcher exited before showing {description}.");
+                if (process.MainWindowHandle != IntPtr.Zero)
+                {
+                    try
+                    {
+                        var window = AutomationElement.FromHandle(process.MainWindowHandle);
+                        windowTitle = window.Current.Name;
+                        var element = find(window);
+                        if (element is not null && element.Current.IsEnabled && !element.Current.IsOffscreen)
+                            return element;
+                    }
+                    catch (ElementNotAvailableException)
+                    {
+                        // Navigation can replace WPF automation peers while polling.
+                    }
+                }
+
+                Thread.Sleep(150);
+            }
+
+            throw new TimeoutException($"Could not find {description}. Last window title: '{windowTitle}'.");
+        }
+
+        private static AutomationElement? FindById(AutomationElement root, string id) =>
+            root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+
+        private static AutomationElement? FindByName(AutomationElement root, string name) =>
+            root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
+    }
+}
