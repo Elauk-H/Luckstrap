@@ -91,7 +91,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
             // 默认页放在窗口画出来之后再导航。
             // 在 Loaded 里导航会和 Wpf.Ui 的切页动画抢时序，页面停在透明度 0，右边一片空白
-            ContentRendered += (_, _) => RootNavigation.Navigate(typeof(HomePage));
+            ContentRendered += (_, _) => Navigate(typeof(HomePage));
 
             // 切号后刷新
             Activated += (_, _) =>
@@ -113,7 +113,8 @@ namespace Bloxstrap.UI.Elements.Settings
         private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
         {
             RootFrame.Background = Brushes.Transparent;
-            var pageType = RootFrame.Content?.GetType();
+            // 事件触发时 Frame.Content 可能还没换成新页，优先用导航事件带过来的目标页
+            var pageType = e.CurrentPage?.PageType ?? RootFrame.Content?.GetType();
             UpdateFriendsRail();
             UpdateRailState(pageType);
             if (pageType is null)
@@ -1085,6 +1086,8 @@ namespace Bloxstrap.UI.Elements.Settings
             var origin = RootFrame.Content?.GetType();
             if (!RootNavigation.Navigate(target))
                 return false;
+
+            UpdateRailState(target);
 
             if (target != typeof(FastFlagEditorWarningPage))
                 _editorWarningOrigin = null;
