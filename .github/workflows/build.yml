@@ -253,7 +253,7 @@ jobs:
       #   ...-full-compressed.zip         压缩，自包含
       #   ...-lite-compressed.zip         压缩，框架依赖（多文件，由 zip 提供压缩）
       - name: Retrieve the tested self-contained distribution
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: Luckstrap-Desktop-win-x64
           path: .
