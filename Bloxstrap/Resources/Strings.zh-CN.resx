@@ -3092,7 +3092,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>自定义配置</value>
   </data>
   <data name="Perf_CustomCurrentDesc" xml:space="preserve">
-    <value>当前 FastFlags 与单一内置方案不完全一致，可点击下方卡片切换为预设方案。</value>
+    <value>当前参数与内置方案不完全一致。</value>
   </data>
   <data name="Perf_TexLevel_Value" xml:space="preserve">
     <value>贴图档位：</value>

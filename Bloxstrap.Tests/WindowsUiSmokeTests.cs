@@ -62,7 +62,7 @@ namespace Bloxstrap.Tests
                 else File.Copy(LauncherPath, Path.Combine(directory, "Luckstrap.exe"));
                 File.WriteAllText(Path.Combine(directory, "Settings.json"),
                     PackageDir is null ? """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""" :
-                        """{"Locale":"zh-CN","CheckForUpdates":false,"ShowFriends":false}""");
+                        """{"Locale":"zh-CN","CheckForUpdates":false,"ShowFriends":false,"Theme":"Dark","ThemeStyle":"Dark","AccentColor":"#2DD4BF","BackdropMode":"LiquidGlass"}""");
                 File.WriteAllText(Path.Combine(directory, "State.json"), "{}");
                 File.WriteAllText(Path.Combine(directory, "RobloxState.json"), "{}");
 

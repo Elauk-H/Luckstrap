@@ -10,7 +10,7 @@
       Title="FastFlagProfilesPage"
       Scrollable="False">
 
-    <Grid Margin="0,0,14,14">
+    <Grid Margin="22,10,22,18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -19,7 +19,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="{x:Static resources:Strings.Nav_Profiles}" FontSize="20" FontWeight="Medium" />
+            <TextBlock Text="{x:Static resources:Strings.Nav_Profiles}" FontSize="23" FontWeight="SemiBold" />
             <TextBlock Margin="0,4,0,12"
                        TextWrapping="Wrap"
                        FontSize="14"
@@ -42,7 +42,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <Border Grid.Column="0" Style="{StaticResource LsCard}" CornerRadius="14" Padding="3">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -74,7 +74,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="2" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <Border Grid.Column="2" Style="{StaticResource LsCard}" CornerRadius="14" Padding="3">
                 <Grid Margin="10">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />

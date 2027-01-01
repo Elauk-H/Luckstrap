@@ -80,7 +80,12 @@ namespace Bloxstrap.UI.Elements.Settings
             PreviewKeyDown += MainWindow_PreviewKeyDown;
 
             // 右上角账号卡要读登录态再打网络请求，异步做，别卡窗口
-            RootNavigation.Navigated += RootNavigation_Navigated;
+            // Use the committed page, not the previous content during the navigation request.
+            RootFrame.Navigated += (_, e) =>
+            {
+                if (e.Content is System.Windows.Controls.Page page && ReferenceEquals(e.Navigator, RootFrame))
+                    SyncNavigation(page.GetType());
+            };
 
             Loaded += (_, _) =>
             {
@@ -110,16 +115,11 @@ namespace Bloxstrap.UI.Elements.Settings
             "home", "workshop", "performance", "games", "accounts", "friends", "tools", "allsettings"
         };
 
-        private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation? sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
+        private void SyncNavigation(Type pageType)
         {
             RootFrame.Background = Brushes.Transparent;
-            // Navigated 触发时 Frame 内容可能还没换好，也可能 e.CurrentPage 还指着旧项；
-            // 先用真正加载好的页面类型，再退回事件参数
-            var pageType = RootFrame.Content?.GetType() ?? e.CurrentPage?.PageType;
             UpdateFriendsRail();
             UpdateRailState(pageType);
-            if (pageType is null)
-                return;
 
             bool isPrimary = false;
             foreach (var item in _navItems)
@@ -156,18 +156,26 @@ namespace Bloxstrap.UI.Elements.Settings
                 RailLaunch, RailProfiles, RailAppearance, RailFriends, RailAccounts, RailTools, RailSettings
             };
 
-            foreach (var rail in railItems)
+            _syncingRail = true;
+            try
             {
-                bool active = currentTag is not null &&
-                    String.Equals(rail.Tag as string, currentTag, StringComparison.OrdinalIgnoreCase);
-                if (rail.IsChecked != active)
-                    rail.IsChecked = active;
+                foreach (var rail in railItems)
+                {
+                    bool active = currentTag is not null &&
+                        String.Equals(rail.Tag as string, currentTag, StringComparison.OrdinalIgnoreCase);
+                    if (rail.IsChecked != active)
+                        rail.IsChecked = active;
+                }
             }
+            finally { _syncingRail = false; }
         }
 
-        private void Rail_Click(object sender, RoutedEventArgs e)
+        private bool _syncingRail;
+
+        private void Rail_Checked(object sender, RoutedEventArgs e)
         {
-            if (sender is FrameworkElement { Tag: string tag })
+            // UI Automation and keyboard selection do not necessarily generate a Click.
+            if (!_syncingRail && sender is RadioButton { Tag: string tag } rail && ReferenceEquals(e.OriginalSource, rail))
                 NavigateToTag(tag);
         }
 

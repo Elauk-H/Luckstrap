@@ -100,6 +100,9 @@
                             <Setter TargetName="Bg" Property="Background" Value="{StaticResource LsHoverBg}" />
                             <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                         </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Tint" Property="Opacity" Value="0.08" />
                             <Setter TargetName="Bar" Property="Visibility" Value="Visible" />

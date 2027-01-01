@@ -62,7 +62,7 @@
                             <TextBlock x:Name="ActiveProfileLabel" Grid.Column="0" FontSize="13" FontWeight="SemiBold"
                                        Foreground="{DynamicResource LsText2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <Button x:Name="QuickCustomProfiles" Style="{StaticResource LsLinkButton}" Click="OpenCustomProfiles_Click" Content="{x:Static resources:Strings.Perf_Customize}" Padding="4,2" FontSize="12" Margin="0,0,6,0" />
+                                <Button x:Name="QuickCustomProfiles" Style="{StaticResource LsLinkButton}" Click="OpenCustomProfiles_Click" Content="{x:Static resources:Strings.Nav_Profiles}" ToolTip="{x:Static resources:Strings.Perf_Customize}" Padding="4,2" FontSize="12" Margin="0,0,6,0" />
                                 <Button x:Name="QuickPerfButton" Style="{StaticResource LsLinkButton}" Click="OpenPerformance_Click"
                                     Content="{x:Static resources:Strings.Home_ChangeProfile}" Padding="4,2" FontSize="12" />
                             </StackPanel>
