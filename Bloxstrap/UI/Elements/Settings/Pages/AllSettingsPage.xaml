@@ -10,16 +10,22 @@
       Title="AllSettingsPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,18">
-        <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.AllSettings_Title}" />
-        <TextBlock Margin="0,6,0,0" FontSize="14" TextWrapping="Wrap"
-                   Text="{x:Static resources:Strings.AllSettings_Subtitle}"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-
-        <!-- 搜索条直接嵌入全部设置顶部 -->
-        <ui:TextBox x:Name="FilterBox" Margin="0,18,0,0" Icon="Search24"
-                    PlaceholderText="{x:Static resources:Strings.Menu_Search_Placeholder}"
-                    TextChanged="FilterBox_TextChanged" />
+    <StackPanel Margin="24,12,24,20">
+        <Grid Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock FontSize="23" FontWeight="SemiBold" Text="{x:Static resources:Strings.Rail_Settings}" />
+                <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{x:Static resources:Strings.AllSettings_Subtitle}"
+                           Foreground="{StaticResource LsText2}" />
+            </StackPanel>
+            <ui:TextBox Grid.Column="1" x:Name="FilterBox" Width="230" VerticalAlignment="Center" Margin="12,0,0,0" Icon="Search24"
+                        PlaceholderText="{x:Static resources:Strings.Menu_Search_Placeholder}"
+                        TextChanged="FilterBox_TextChanged" />
+        </Grid>
 
         <StackPanel x:Name="CardsContainer" Margin="0,14,0,0" />
     </StackPanel>

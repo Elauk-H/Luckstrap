@@ -68,24 +68,42 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
                 foreach (var entry in items)
                 {
-                    var card = new Wpf.Ui.Controls.CardAction
+                    var card = new Button
                     {
-                        Icon = (Wpf.Ui.Common.SymbolRegular)Enum.Parse(typeof(Wpf.Ui.Common.SymbolRegular), entry.Icon),
-                        Margin = new Thickness(0, 0, 0, 6),
+                        Style = (Style)FindResource("LsGhostButton"),
+                        HorizontalContentAlignment = HorizontalAlignment.Left,
+                        Margin = new Thickness(0, 0, 0, 8),
                         Padding = new Thickness(14, 10, 14, 10),
                         Tag = entry.PageType
                     };
 
-                    var sp = new StackPanel();
-                    sp.Children.Add(new TextBlock { Text = entry.Title, FontSize = 14, FontWeight = FontWeights.Medium });
+                    var row = new Grid();
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+                    var icon = new Wpf.Ui.Controls.SymbolIcon
+                    {
+                        Symbol = (Wpf.Ui.Common.SymbolRegular)Enum.Parse(typeof(Wpf.Ui.Common.SymbolRegular), entry.Icon),
+                        FontSize = 20,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Foreground = (Brush)FindResource("SystemAccentColorPrimaryBrush")
+                    };
+                    Grid.SetColumn(icon, 0);
+                    row.Children.Add(icon);
+
+                    var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                    sp.Children.Add(new TextBlock { Text = entry.Title, FontSize = 13.5, FontWeight = FontWeights.SemiBold });
                     sp.Children.Add(new TextBlock
                     {
                         Text = entry.Desc,
                         FontSize = 12,
                         Margin = new Thickness(0, 2, 0, 0),
-                        Foreground = (Brush)FindResource("TextFillColorSecondaryBrush")
+                        Foreground = (Brush)FindResource("LsText2")
                     });
-                    card.Content = sp;
+                    Grid.SetColumn(sp, 1);
+                    row.Children.Add(sp);
+
+                    card.Content = row;
                     card.Click += Card_Click;
                     CardsContainer.Children.Add(card);
                 }
@@ -94,7 +112,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void Card_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Wpf.Ui.Controls.CardAction { Tag: Type t })
+            if (sender is Button { Tag: Type t })
                 (Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(t);
         }
     }

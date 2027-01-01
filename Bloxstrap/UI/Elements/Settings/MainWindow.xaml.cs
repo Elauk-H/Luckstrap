@@ -113,8 +113,9 @@ namespace Bloxstrap.UI.Elements.Settings
         private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
         {
             RootFrame.Background = Brushes.Transparent;
-            // 事件触发时 Frame.Content 可能还没换成新页，优先用导航事件带过来的目标页
-            var pageType = e.CurrentPage?.PageType ?? RootFrame.Content?.GetType();
+            // Navigated 触发时 Frame 内容可能还没换好，也可能 e.CurrentPage 还指着旧项；
+            // 先用真正加载好的页面类型，再退回事件参数
+            var pageType = RootFrame.Content?.GetType() ?? e.CurrentPage?.PageType;
             UpdateFriendsRail();
             UpdateRailState(pageType);
             if (pageType is null)
