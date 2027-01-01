@@ -1,7 +1,7 @@
 namespace Bloxstrap.UI.Elements.Settings.Pages
 {
     /// <summary>
-    /// 排查/维护用的几页：网络诊断 / 旧版本清理 / 日志
+    /// 工具箱：网络诊断、配置导入、版本清理与日志入口集中成列表，点按钮进对应原页面
     /// </summary>
     public partial class ToolsHubPage
     {
@@ -9,5 +9,17 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             InitializeComponent();
         }
+
+        private void OpenNetworkTest_Click(object sender, System.Windows.RoutedEventArgs e)
+            => (System.Windows.Window.GetWindow(this) as MainWindow)?.NavigateToTag("nettest");
+
+        private void OpenVersions_Click(object sender, System.Windows.RoutedEventArgs e)
+            => (System.Windows.Window.GetWindow(this) as MainWindow)?.NavigateToTag("versions");
+
+        private void OpenLogs_Click(object sender, System.Windows.RoutedEventArgs e)
+            => (System.Windows.Window.GetWindow(this) as MainWindow)?.NavigateToTag("logs");
+
+        private void OpenImport_Click(object sender, System.Windows.RoutedEventArgs e)
+            => (System.Windows.Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(typeof(BloxstrapPage));
     }
 }

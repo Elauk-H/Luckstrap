@@ -3270,4 +3270,28 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Mat_Desc_Solid" xml:space="preserve">
     <value>Fully opaque, crisp text</value>
   </data>
+  <data name="Tools_Subtitle" xml:space="preserve">
+    <value>Network diagnostics, migration and repair tools in one place.</value>
+  </data>
+  <data name="Tools_NetDesc" xml:space="preserve">
+    <value>Check hosts conflicts, proxy leftovers and Roblox domain reachability</value>
+  </data>
+  <data name="Tools_MigTitle" xml:space="preserve">
+    <value>Import from Bloxstrap / Corestrap</value>
+  </data>
+  <data name="Tools_MigDesc" xml:space="preserve">
+    <value>Import FastFlags, mods and settings from Bloxstrap or Corestrap</value>
+  </data>
+  <data name="Tools_VerDesc" xml:space="preserve">
+    <value>View and clean up downloaded Roblox client version packages</value>
+  </data>
+  <data name="Tools_LogDesc" xml:space="preserve">
+    <value>Open launcher and client log folders</value>
+  </data>
+  <data name="Tools_RunDiag" xml:space="preserve">
+    <value>Diagnose now</value>
+  </data>
+  <data name="Tools_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
 </root>

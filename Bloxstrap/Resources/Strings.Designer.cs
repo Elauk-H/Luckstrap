@@ -8618,5 +8618,69 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Mat_Desc_Solid", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Network diagnostics, migration and repair tools in one place..
+        /// </summary>
+        public static string Tools_Subtitle {
+            get {
+                return ResourceManager.GetString("Tools_Subtitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Check hosts conflicts, proxy leftovers and Roblox domain reachability.
+        /// </summary>
+        public static string Tools_NetDesc {
+            get {
+                return ResourceManager.GetString("Tools_NetDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Import from Bloxstrap / Corestrap.
+        /// </summary>
+        public static string Tools_MigTitle {
+            get {
+                return ResourceManager.GetString("Tools_MigTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Import FastFlags, mods and settings from Bloxstrap or Corestrap.
+        /// </summary>
+        public static string Tools_MigDesc {
+            get {
+                return ResourceManager.GetString("Tools_MigDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to View and clean up downloaded Roblox client version packages.
+        /// </summary>
+        public static string Tools_VerDesc {
+            get {
+                return ResourceManager.GetString("Tools_VerDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open launcher and client log folders.
+        /// </summary>
+        public static string Tools_LogDesc {
+            get {
+                return ResourceManager.GetString("Tools_LogDesc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Diagnose now.
+        /// </summary>
+        public static string Tools_RunDiag {
+            get {
+                return ResourceManager.GetString("Tools_RunDiag", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Open.
+        /// </summary>
+        public static string Tools_Open {
+            get {
+                return ResourceManager.GetString("Tools_Open", resourceCulture);
+            }
+        }
     }
 }
