@@ -76,22 +76,25 @@ namespace Bloxstrap
             }
         }
 
+        public bool LastSaveSucceeded { get; private set; }
+
+        protected virtual void ReportSaveError(Exception ex)
+        {
+            string message = String.Format(Strings.Bootstrapper_JsonManagerSaveFailed, ClassName, ex.Message);
+            Frontend.ShowMessageBox(message, System.Windows.MessageBoxImage.Warning);
+        }
+
         public virtual void Save()
         {
+            LastSaveSucceeded = false;
             string LOG_IDENT = $"{LOG_IDENT_CLASS}::Save";
-            
             App.Logger.WriteLine(LOG_IDENT, $"Saving to {FileLocation}...");
-
-            Directory.CreateDirectory(Path.GetDirectoryName(FileLocation)!);
-
+            // Concurrent launcher instances must not move or clean up each other's staging file.
+            string tempPath = FileLocation + $".{Guid.NewGuid():N}.tmp";
             try
             {
+                Directory.CreateDirectory(Path.GetDirectoryName(FileLocation)!);
                 string contents = JsonSerializer.Serialize(Prop, new JsonSerializerOptions { WriteIndented = true });
-
-                // 先写临时文件，再整体换过去。
-                // 直接覆盖写的话，写到一半崩溃、断电或者磁盘满，会留下半截 json，
-                // 下次启动读不出来就按默认值重来，用户的设置就没了
-                string tempPath = FileLocation + ".tmp";
 
                 File.WriteAllText(tempPath, contents);
 
@@ -118,27 +121,25 @@ namespace Bloxstrap
                 }
 
                 LastFileHash = MD5Hash.FromString(contents);
+                LastSaveSucceeded = true;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
             {
                 App.Logger.WriteLine(LOG_IDENT, "Failed to save");
                 App.Logger.WriteException(LOG_IDENT, ex);
 
                 try
                 {
-                    string tempPath = FileLocation + ".tmp";
-
                     if (File.Exists(tempPath))
                         File.Delete(tempPath);
                 }
                 catch (Exception cleanupEx)
                 {
-                    App.Logger.WriteLine(LOG_IDENT, $"Failed to remove {FileLocation}.tmp");
+                    App.Logger.WriteLine(LOG_IDENT, $"Failed to remove {tempPath}");
                     App.Logger.WriteException(LOG_IDENT, cleanupEx);
                 }
 
-                string errorMessage = string.Format(Resources.Strings.Bootstrapper_JsonManagerSaveFailed, ClassName, ex.Message);
-                Frontend.ShowMessageBox(errorMessage, System.Windows.MessageBoxImage.Warning);
+                ReportSaveError(ex);
 
                 return;
             }

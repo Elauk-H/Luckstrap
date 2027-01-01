@@ -20,7 +20,7 @@
   <a href="https://github.com/Elauk-H/Luckstrap/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Elauk-H/Luckstrap?label=%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE&color=blue" alt="License"></a>
 </p>
 
-## ▶ 实机演示视频（B站 · 68 秒 · 旧版 v3.7.1 界面演示，非 1.1 Beta 新界面）
+## ▶ 实机演示视频（B站 · 68 秒 · 旧版 v3.7.1 界面演示，非 1.1.0 新界面）
 
 <p align="center">
   <a href="https://www.bilibili.com/video/BV1L92pztEQ5/">
@@ -32,28 +32,30 @@
 
 ## ⚡ 国内高速下载（镜像直连，无需翻墙）
 
-| 版本 | 体积 | 适合谁 | 国内镜像下载（推荐） | GitHub 备用 |
+**[下载 Windows x64 桌面版（自带运行库）](https://github.com/Elauk-H/Luckstrap/releases/latest/download/Luckstrap-Desktop-win-x64.zip)**。完整解压后打开 `Luckstrap.exe`，不要把 EXE 单独移出文件夹。
+
+| 版本 | 体积 | 适合谁 | 国内镜像下载 | GitHub 备用 |
 | --- | --- | --- | --- | --- |
-| **Lite 轻量版**（推荐） | 6.7 MB（6.69 MiB） | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-lite.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0-beta.1/Luckstrap-lite.exe) |
-| **Full 完整版** | 178 MB（177.97 MiB） | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-full.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0-beta.1/Luckstrap-full.exe) |
+| **Lite 轻量版**（推荐） | 6.7 MB（6.69 MiB） | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v1.1.0/Luckstrap-lite.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0/Luckstrap-lite.exe) |
+| **Full 完整版** | 178 MB（177.97 MiB） | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v1.1.0/Luckstrap-full.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0/Luckstrap-full.exe) |
 | .NET 10 桌面运行时 | 57 MB | 一般不用手动下：Lite 缺运行时会自动引导安装，也可在这里手动装一次 | **[📦 国内秒下运行时](https://luckstrap.elauk.top/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe)** | [微软官网](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) |
 
 > **Lite 提示缺少 .NET 10 运行时？** v3.7.0 起 Lite 内置原生引导壳，缺运行时会弹窗确认后自动从国内镜像（失败时回退微软官方）下载并以 `/passive` 静默安装；若自动安装失败，可点上面第三行手动安装，或直接换 **Full 完整版**。
 >
 > 版本校验文件：`SHA256SUMS.txt`（见 [Releases](https://github.com/Elauk-H/Luckstrap/releases)）。也可以去 [官网首页](https://luckstrap.elauk.top/) 查看图文说明。
 
-> **3.7.x 老用户请注意**：由于版本线重映射，已安装的 v3.7.x「自动检查更新」不会自动识别并升级到 1.1 Beta。请直接下载上面的 `Luckstrap-lite.exe` 或 `Luckstrap-full.exe` **覆盖安装**，安装器已做版本映射，可正常升级并保留现有配置（后续 1.1 Beta 系列内更新可正常自动检查）。
+> **3.7.x 老用户请注意**：由于版本线重映射，已安装的 v3.7.x「自动检查更新」不会自动识别并升级到 1.1.0。请直接下载上面的 `Luckstrap-lite.exe` 或 `Luckstrap-full.exe` **覆盖安装**，安装器已做版本映射，可正常升级并保留现有配置（后续 1.1.0 系列内更新可正常自动检查）。
 
 ## 界面预览
 
 <table>
   <tr>
-    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-home-liquid-forest.png" width="1160" height="740" alt="1.1 Beta 新首页：液态玻璃与森林主题"></td>
-    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-performance.png" width="1160" height="740" alt="1.1 Beta 性能与画质方案卡"></td>
+    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-home-liquid-forest.png" width="1160" height="740" alt="1.1.0 新首页：液态玻璃与森林主题"></td>
+    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-performance.png" width="1160" height="740" alt="1.1.0 性能与画质方案卡"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-workshop.png" width="1160" height="740" alt="1.1 Beta 外观工坊"></td>
-    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-home-acrylic-violet.png" width="1160" height="740" alt="1.1 Beta 亚克力与紫罗兰首页"></td>
+    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-workshop.png" width="1160" height="740" alt="1.1.0 外观工坊"></td>
+    <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/v11-home-acrylic-violet.png" width="1160" height="740" alt="1.1.0 亚克力与紫罗兰首页"></td>
   </tr>
   <tr>
     <td width="50%"><img src="https://luckstrap.elauk.top/assets/screens/zh-accounts.png" alt="多账号管理"></td>
@@ -75,7 +77,7 @@
 - **模组**：死亡音效、鼠标指针、字体、表情；支持一键还原默认模组
 - **进程优先级**：设置 Roblox 进程的优先级
 - **崩溃报告**：异常现场保存在本地并自动脱敏，可一键带报告去 GitHub 开 issue
-- **1.1 Beta 新界面**：默认直达新首页（一键启动、方案切换、色板与材质快速切换），老设置全部收进「全部设置」与搜索；重做玻璃风格三步安装向导
+- **1.1.0 新界面**：默认直达新首页（一键启动、方案切换、色板与材质快速切换），老设置全部收进「全部设置」与搜索；重做玻璃风格三步安装向导
 - **玻璃材质与主题**：液态玻璃、毛玻璃、亚克力、纯色 4 种材质，13 款配色主题（Midnight、Forest、Violet、Amber、Paper、Glacier、Rose Noir、Sakura、Aurora、Mint、Sunset、OLED Black、Deep Ocean）+ Dark / Light / System，外观工坊集中调整字体、光标与音效
 - **性能与画质方案卡**：6 套卡片化性能方案一键套用，同步官方 FastFlag 白名单并保留手动解锁入口
 - **界面**：多种启动器风格，设置页可搜索，跟随系统语言
@@ -157,15 +159,15 @@ A multi-purpose Roblox launcher based on [Bloxstrap](https://github.com/bloxstra
 - **Mods**: death sound, mouse cursor, fonts, emoji, plus one-click restore to defaults
 - **Process priority**: sets the priority of the Roblox process
 - **Crash reports**: exceptions are saved locally with secrets removed, and can be sent as a pre-filled GitHub issue
-- **1.1 Beta UI**: liquid-glass / mica / acrylic / solid window materials, 13 colour themes plus Dark / Light / System, Appearance Workshop, a new Home page and a redesigned glass installer wizard
+- **1.1.0 UI**: liquid-glass / mica / acrylic / solid window materials, 13 colour themes plus Dark / Light / System, Appearance Workshop, a new Home page and a redesigned glass installer wizard
 - **Performance cards**: 6 card-based performance presets with official FastFlag allowlist notes
 - **Interface**: several launcher styles, searchable settings, follows the system language
 
 ## Install
 
-Download 1.1 Beta from [Releases](https://github.com/Elauk-H/Luckstrap/releases/tag/v1.1.0-beta.1), or directly grab [`Luckstrap-lite.exe`](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0-beta.1/Luckstrap-lite.exe) (6.69 MiB) or [`Luckstrap-full.exe`](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0-beta.1/Luckstrap-full.exe) (177.97 MiB).
+Download 1.1.0 from [Releases](https://github.com/Elauk-H/Luckstrap/releases/tag/v1.1.0), or directly grab [`Luckstrap-lite.exe`](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0/Luckstrap-lite.exe) (6.69 MiB) or [`Luckstrap-full.exe`](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0/Luckstrap-full.exe) (177.97 MiB).
 
-> **Upgrading from 3.7.x:** automatic update checks in installed 3.7.x clients do not recognize 1.1 Beta due to the version-line change. Download and run the new installer above over your existing install — settings are preserved, and later 1.1 Beta builds update normally.
+> **Upgrading from 3.7.x:** automatic update checks in installed 3.7.x clients do not recognize 1.1.0 due to the version-line change. Download and run the new installer above over your existing install — settings are preserved, and later 1.1.0 builds update normally.
 
 `Luckstrap-lite.exe` is recommended: 6.7 MB with a native bootstrapper — if the [.NET 10 Desktop Runtime](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) is missing, it prompts to download and install it automatically (or you can install it manually once, about 57 MB).
 

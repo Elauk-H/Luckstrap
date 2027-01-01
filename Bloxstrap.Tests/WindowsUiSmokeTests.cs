@@ -13,9 +13,11 @@ namespace Bloxstrap.Tests
             if (!OperatingSystem.IsWindows() ||
                 Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
                 Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted" ||
-                Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") != "pull_request")
+                !(Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request" ||
+                  (Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "push" &&
+                   Environment.GetEnvironmentVariable("GITHUB_REF") == "refs/heads/main")))
             {
-                Skip = "Requires a fresh GitHub-hosted Windows pull-request runner.";
+                Skip = "Requires a fresh GitHub-hosted Windows PR or main push runner.";
             }
         }
     }
@@ -178,6 +180,12 @@ namespace Bloxstrap.Tests
 
             Visible("HomeBackdropCombo");
             CaptureWindow(process, "01-home");
+            // A clean machine must reach the Studio installer without starting a download.
+            Click(Visible("LaunchStudioButton"));
+            SelectedTab("工作室");
+            Assert.Equal("安装工作室", WaitFor(process, "Studio installer action", w => FindByName(w, "安装工作室")).Current.Name);
+            CaptureWindow(process, "08-studio");
+            Home();
             var fullWidth = Visible("LaunchRobloxButton").Current.BoundingRectangle.Width;
             Click(Visible("FriendsHeaderButton"));
             Visible("CompactSearchBox");
@@ -207,13 +215,31 @@ namespace Bloxstrap.Tests
             Click(WaitFor(process, "appearance shortcut", w => FindByName(w, "进入外观工坊")));
             Visible("RbLiquidGlass");
             CaptureWindow(process, "05-appearance");
+            Click(Visible("FriendsHeaderButton"));
+            Visible("CompactSearchBox");
             Rail("RailFriends");
             Visible("FriendSearchBox");
+            WaitFor(process, "no duplicate sidebar on Friends", w => FindById(w, "CompactSearchBox") is { Current.IsOffscreen: false } ? null : FindById(w, "FriendSearchBox"));
             Rail("RailAccounts");
             Visible("CurrentName");
             Rail("RailSettings");
             Visible("FilterBox");
             CaptureWindow(process, "06-settings");
+            Click(Visible("SettingsCategory_appearance"));
+            Visible("SettingsShowFriends");
+            Click(Visible("SettingsCategory_integration"));
+            Visible("SettingsActivityTracking");
+            CaptureWindow(process, "09-integrations");
+            Click(Visible("SettingsCategory_general"));
+            var confirm = Visible("SettingsConfirmLaunch");
+            var toggle = Assert.IsType<TogglePattern>(confirm.GetCurrentPattern(TogglePattern.Pattern));
+            Assert.Equal(ToggleState.Off, toggle.Current.ToggleState);
+            toggle.Toggle();
+            Click(Visible("SaveButton"));
+            WaitFor(process, "save completion", w => FindById(w, "SaveButton") is { Current.IsEnabled: false } ? FindById(w, "FilterBox") : null);
+            var file = Path.Combine(Path.GetDirectoryName(process.MainModule!.FileName)!, "Settings.json");
+            using var saved = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+            Assert.True(saved.RootElement.GetProperty("ConfirmLaunches").GetBoolean());
             foreach (var (name, target) in new[] {
                 ("快速启动", "ResultBox"), ("收藏游戏", "InputBox"), ("游戏快捷方式", "PickBox"),
                 ("启动器快捷方式", ""), ("工作室", "StateText"), ("区服选择", "RegionBox"), ("最近玩过", "EmptyText") })

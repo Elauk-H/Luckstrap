@@ -24,6 +24,76 @@ public class DesktopRegressionTests
     }
 
     [Fact]
+    public void TrackingOffPreservesPreferencesForWhenTrackingReturns()
+    {
+        var previous = App.Settings.Prop;
+        try
+        {
+            App.Settings.Prop = new Models.Persistable.Settings
+            {
+                EnableActivityTracking = true, ShowServerDetails = true, ShowServerOverlay = true,
+                UseDiscordRichPresence = true, HideRPCButtons = false
+            };
+            var model = new UI.ViewModels.Settings.IntegrationsViewModel();
+            model.ActivityTrackingEnabled = false;
+            Assert.False(App.Settings.Prop.EnableActivityTracking);
+            Assert.True(model.DiscordActivityEnabled);
+            model.ActivityTrackingEnabled = true;
+            Assert.True(model.ServerOverlayEnabled);
+            Assert.True(model.ShowServerDetailsEnabled);
+            Assert.True(model.DiscordActivityJoinEnabled);
+        }
+        finally { App.Settings.Prop = previous; }
+    }
+
+    [Fact]
+    public void StudioUsesManagedInstallWhenMissingAndRespectsUpdatePreference()
+    {
+        const string exe = @"C:\Program Files\Roblox\RobloxStudioBeta.exe";
+        var direct = StudioPage.BuildStartInfo("Luckstrap.exe", exe, true, false);
+        Assert.Equal(exe, direct.FileName);
+        Assert.Empty(direct.ArgumentList);
+        foreach (var (installed, updates) in new[] { (false, false), (false, true), (true, true) })
+        {
+            var info = StudioPage.BuildStartInfo("Luckstrap.exe", exe, installed, updates);
+            Assert.Equal("Luckstrap.exe", info.FileName);
+            Assert.Equal(Enums.LaunchMode.Studio, new LaunchSettings(info.ArgumentList.ToArray()).RobloxLaunchMode);
+        }
+    }
+
+    private sealed class TestFlags(string path) : FastFlagManager
+    {
+        public override string FileLocation => path;
+        public Exception? Error { get; private set; }
+        protected override void ReportSaveError(Exception ex) => Error = ex;
+    }
+
+    [Fact]
+    public void FailedWriteDoesNotDiscardEditsOrMarkThemSaved()
+    {
+        using var temp = new TestFolder();
+        string path = Path.Combine(temp.Sub("config"), "ClientAppSettings.json");
+        var flags = new TestFlags(path);
+        flags.Prop["Example"] = "old";
+        flags.Save();
+        Assert.True(flags.LastSaveSucceeded);
+        flags.Prop["Example"] = "new";
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            flags.Save();
+            Assert.NotNull(flags.Error);
+            Assert.False(flags.LastSaveSucceeded);
+            Assert.True(flags.Changed);
+            Assert.Equal("old", flags.OriginalProp["Example"]);
+        }
+        Assert.Contains("old", File.ReadAllText(path));
+        flags.Save();
+        Assert.True(flags.LastSaveSucceeded);
+        Assert.False(flags.Changed);
+        Assert.Contains("new", File.ReadAllText(path));
+    }
+
+    [Fact]
     public void ManualOldDefaultIsNotMigratedTwice()
     {
         var size = UI.Elements.Settings.MainWindow.FitWindow(new System.Windows.Size(1920, 1040),

@@ -187,31 +187,61 @@ namespace Bloxstrap
         {
             try
             {
-                Directory.CreateDirectory(Paths.Profiles);
-                var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (string file in Directory.GetFiles(Paths.Profiles, "*.json"))
-                {
-                    try
-                    {
-                        var p = JsonSerializer.Deserialize<FastFlagProfile>(File.ReadAllText(file));
-                        if (p?.Name is not null)
-                            existing.Add(p.Name);
-                    }
-                    catch { }
-                }
-
-                foreach (var profile in GetBuiltinProfiles())
-                {
-                    if (existing.Contains(profile.Name))
-                        continue;
-
-                    string filePath = Path.Combine(Paths.Profiles, SanitizeFileName(profile.Name) + ".json");
-                    File.WriteAllText(filePath, JsonSerializer.Serialize(profile, FileJsonOptions));
-                }
+                SeedProfiles(Paths.Profiles);
             }
             catch (Exception ex)
             {
                 App.Logger.WriteLine("FastFlagProfileDefaults::EnsureSeeded", ex.Message);
+            }
+        }
+
+        internal static void SeedProfiles(string directory)
+        {
+            Directory.CreateDirectory(directory);
+            var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string file in Directory.GetFiles(directory, "*.json"))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                    var root = doc.RootElement;
+                    if (root.ValueKind != JsonValueKind.Object)
+                        continue;
+                    string? name = root.TryGetProperty("Name", out var value) && value.ValueKind == JsonValueKind.String
+                        ? value.GetString() : null;
+                    existing.Add(string.IsNullOrWhiteSpace(name) ? Path.GetFileNameWithoutExtension(file) : name.Trim());
+                }
+                catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+                {
+                    // 损坏或暂时不可读的文件也不能被预设覆盖。
+                }
+            }
+
+            foreach (var profile in GetBuiltinProfiles())
+            {
+                if (!existing.Add(profile.Name))
+                    continue;
+                string name = SanitizeFileName(profile.Name);
+                string path = Path.Combine(directory, name + ".json");
+                for (int i = 2; File.Exists(path); i++)
+                    path = Path.Combine(directory, $"{name} ({i}).json");
+                WriteProfile(profile, path);
+            }
+        }
+
+        internal static void WriteProfile(FastFlagProfile profile, string path, bool overwrite = false)
+        {
+            string directory = Path.GetDirectoryName(path)!;
+            Directory.CreateDirectory(directory);
+            string temp = Path.Combine(directory, Path.GetRandomFileName());
+            try
+            {
+                File.WriteAllText(temp, JsonSerializer.Serialize(profile, FileJsonOptions));
+                File.Move(temp, path, overwrite);
+            }
+            finally
+            {
+                File.Delete(temp);
             }
         }
 
@@ -223,21 +253,60 @@ namespace Bloxstrap
             return name;
         }
 
-        /// <summary>
-        /// 应用整套预设方案到 ClientAppSettings.json（与 FastFlagProfilesPage.ApplyFlags 行为一致：
-        /// 保留基础 FLogNetwork=7 和 ManualFullscreen=False），立即落盘
-        /// </summary>
-        public static void ApplyToFastFlags(FastFlagProfile profile)
+        // 竞技包含低配的所有参数，优先匹配参数更多的预设。
+        internal static FastFlagProfile? MatchBuiltin(IReadOnlyDictionary<string, object> current) =>
+            GetBuiltinProfiles().OrderByDescending(p => p.Flags.Count).FirstOrDefault(p =>
+                p.Flags.All(pair => current.TryGetValue(pair.Key, out object? value) &&
+                    string.Equals(value?.ToString(), pair.Value, StringComparison.OrdinalIgnoreCase)));
+
+        internal static Dictionary<string, object> BuildFlags(FastFlagProfile profile,
+            IReadOnlyDictionary<string, object> current, bool replaceAll)
         {
             var next = new Dictionary<string, object>(StringComparer.Ordinal);
+            if (!replaceAll)
+            {
+                // 性能页只替换能识别出的上一套预设，不清空用户的其他参数。
+                var previous = MatchBuiltin(current);
+                foreach (var pair in current)
+                {
+                    if (previous?.Flags.ContainsKey(pair.Key) != true && pair.Value is not null)
+                        next.Add(pair.Key, pair.Value);
+                }
+            }
+
             foreach (var pair in profile.Flags)
                 next[pair.Key] = pair.Value;
 
-            next[FastFlagManager.PresetFlags["Network.Log"]] = "7";
-            next[FastFlagManager.PresetFlags["Rendering.ManualFullscreen"]] = "False";
+            void SetDefault(string key, string fallback)
+            {
+                if (!next.TryGetValue(key, out object? value) || string.IsNullOrEmpty(value?.ToString()))
+                    next[key] = fallback;
+            }
+            SetDefault(FastFlagManager.PresetFlags["Network.Log"], "7");
+            SetDefault(FastFlagManager.PresetFlags["Rendering.ManualFullscreen"], "False");
+            return next;
+        }
 
-            App.FastFlags.Prop = next;
-            App.FastFlags.Save();
+        public static void ApplyToFastFlags(FastFlagProfile profile) =>
+            SaveFlags(App.FastFlags, BuildFlags(profile, App.FastFlags.Prop, replaceAll: false));
+
+        internal static void SaveFlags(FastFlagManager manager, Dictionary<string, object> next)
+        {
+            var previous = manager.Prop;
+            var original = manager.OriginalProp;
+            try
+            {
+                manager.Prop = next;
+                manager.Save();
+                if (!manager.LastSaveSucceeded)
+                    throw new IOException(string.Format(Strings.Bootstrapper_JsonManagerSaveFailed, manager.ClassName, manager.FileLocation));
+            }
+            catch
+            {
+                manager.Prop = previous;
+                manager.OriginalProp = original;
+                throw;
+            }
         }
     }
 }

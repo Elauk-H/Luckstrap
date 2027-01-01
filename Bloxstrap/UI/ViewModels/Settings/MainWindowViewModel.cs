@@ -43,21 +43,35 @@ namespace Bloxstrap.UI.ViewModels.Settings
             const string LOG_IDENT = "MainWindowViewModel::SaveSettings";
 
             App.Settings.Save();
+            if (!App.Settings.LastSaveSucceeded) return;
             App.State.Save();
-            App.FastFlags.Save();
+            if (!App.State.LastSaveSucceeded) return;
+            if (App.FastFlags.Changed || !File.Exists(App.FastFlags.FileLocation))
+            {
+                App.FastFlags.Save();
+                if (!App.FastFlags.LastSaveSucceeded) return;
+            }
 
-            foreach (var pair in App.PendingSettingTasks)
+            foreach (var pair in App.PendingSettingTasks.ToArray())
             {
                 var task = pair.Value;
 
-                if (task.Changed)
+                try
                 {
-                    App.Logger.WriteLine(LOG_IDENT, $"Executing pending task '{task}'");
-                    task.Execute();
+                    if (task.Changed)
+                    {
+                        App.Logger.WriteLine(LOG_IDENT, $"Executing pending task '{task}'");
+                        task.Execute();
+                    }
+                    App.PendingSettingTasks.Remove(pair.Key);
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteException(LOG_IDENT, ex);
+                    Frontend.ShowMessageBox(String.Format(Strings.Bootstrapper_JsonManagerSaveFailed, task.Name, ex.Message), MessageBoxImage.Warning);
+                    return;
                 }
             }
-
-            App.PendingSettingTasks.Clear();
 
             // Discord 的两个开关改完立刻按新配置重推一次状态
             if (Integrations.DiscordRichPresence.Current is not null)

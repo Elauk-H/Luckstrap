@@ -26,7 +26,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             FastFlagProfileDefaults.EnsureSeededInProfilesFolder();
             ProfileCards.Items.Clear();
             var profiles = FastFlagProfileDefaults.GetBuiltinProfiles();
-            var selected = profiles.FirstOrDefault(profile => ProfileMatches(profile, App.FastFlags.Prop))
+            var selected = FastFlagProfileDefaults.MatchBuiltin(App.FastFlags.Prop)
                 ?? profiles.FirstOrDefault(profile => FastFlagProfileDefaults.KeyOf(profile.Name) == "balanced");
             foreach (var profile in profiles)
             {
@@ -39,7 +39,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 };
                 radio.Checked += (_, _) => SelectProfile(profile);
                 ProfileCards.Items.Add(radio);
-                radio.IsChecked = ReferenceEquals(profile, selected);
+                radio.IsChecked = profile.Name == selected?.Name;
             }
         }
 
@@ -80,17 +80,6 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _ => Strings.Perf_Unknown
         };
 
-        private static bool ProfileMatches(FastFlagProfile profile, Dictionary<string, object> current)
-        {
-            foreach (var pair in profile.Flags)
-            {
-                string? cur = current.TryGetValue(pair.Key, out object? v) ? v?.ToString() : null;
-                if (!String.Equals(cur, pair.Value, StringComparison.OrdinalIgnoreCase))
-                    return false;
-            }
-            return true;
-        }
-
         private void ApplyProfile_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedProfile is null)
@@ -100,8 +89,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             {
                 FastFlagProfileDefaults.ApplyToFastFlags(_selectedProfile);
 
-                // 清掉主窗口的未保存提示状态，避免关掉设置时误报未保存
-                (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+                (Window.GetWindow(this) as MainWindow)?.MarkFlagsSaved();
 
                 ApplyResultBar.Title = Strings.Perf_AppliedPrefix + _selectedProfile.Name;
                 ApplyResultBar.Message = Strings.Perf_ApplyDone;

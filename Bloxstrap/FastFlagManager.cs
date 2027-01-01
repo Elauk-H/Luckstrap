@@ -238,12 +238,11 @@ namespace Bloxstrap
             // convert all flag values to strings before saving
 
             foreach (var pair in Prop)
-                Prop[pair.Key] = pair.Value.ToString()!;
+                Prop[pair.Key] = pair.Value?.ToString() ?? String.Empty;
 
             base.Save();
-
-            // clone the dictionary
-            OriginalProp = new(Prop);
+            if (LastSaveSucceeded)
+                OriginalProp = new(Prop);
         }
 
         public override void Load(bool alertFailure = true)

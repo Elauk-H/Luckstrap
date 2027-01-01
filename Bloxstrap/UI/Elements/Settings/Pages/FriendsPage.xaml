@@ -26,7 +26,7 @@
                                Foreground="{DynamicResource LsText2}" />
                 </StackPanel>
                 <ui:TextBox Grid.Column="1" x:Name="FriendSearchBox" Width="210" Height="34" VerticalAlignment="Center"
-                            Margin="12,0,0,0" Icon="Search24"
+                            Margin="12,0,0,0" Icon="Search24" AutomationProperties.Name="{x:Static resources:Strings.Friends_Search}"
                             PlaceholderText="{x:Static resources:Strings.Friends_Search}"
                             TextChanged="OnFriendSearchChanged" />
             </Grid>
@@ -37,30 +37,29 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <Button Grid.Column="0" Style="{StaticResource LsGhostButton}" Padding="10,6" Click="OnRefresh"
-                        ToolTip="{x:Static resources:Strings.Common_Refresh}">
+                        AutomationProperties.Name="{x:Static resources:Strings.Common_Refresh}" ToolTip="{x:Static resources:Strings.Common_Refresh}">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="14" VerticalAlignment="Center" />
                         <TextBlock x:Name="RefreshLabel" Text="{x:Static resources:Strings.Common_Refresh}" Margin="6,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
 
-                <ui:TextBox Grid.Column="1" x:Name="CompactSearchBox" Width="118" Height="32" VerticalAlignment="Center"
-                            Margin="8,0,0,0" Icon="Search24"
+                <ui:TextBox Grid.Column="1" x:Name="CompactSearchBox" Height="32" VerticalAlignment="Center"
+                            Margin="8,0,0,0" Icon="Search24" AutomationProperties.Name="{x:Static resources:Strings.Friends_Search}"
                             PlaceholderText="{x:Static resources:Strings.Friends_Search}"
                             TextChanged="OnFriendSearchChanged" Visibility="Collapsed" />
 
-                <TextBlock Grid.Column="2" x:Name="CountText"
+                <TextBlock Grid.Column="1" x:Name="CountText" TextTrimming="CharacterEllipsis"
                            HorizontalAlignment="Right" VerticalAlignment="Center"
                            Margin="8,0,10,0" FontSize="12"
                            Foreground="{DynamicResource LsText2}" />
 
-                <ComboBox Grid.Column="3" x:Name="SortBox" Width="122" Height="32" VerticalAlignment="Center"
+                <ComboBox Grid.Column="2" x:Name="SortBox" Width="122" Height="32" VerticalAlignment="Center"
                           SelectionChanged="OnSortChanged">
                     <ComboBoxItem Content="{x:Static resources:Strings.Friends_Sort_Status}" IsSelected="True" />
                     <ComboBoxItem Content="{x:Static resources:Strings.Friends_Sort_NameAsc}" />
@@ -83,6 +82,8 @@
             <ui:Button x:Name="StateRetry" Margin="0,16,0,0" HorizontalAlignment="Center"
                        Content="{x:Static resources:Strings.Friends_Retry}"
                        Icon="ArrowClockwise24" Appearance="Primary" Click="OnRefresh" />
+            <Button x:Name="ResetSearch" Margin="0,12,0,0" HorizontalAlignment="Center" Visibility="Collapsed"
+                    Style="{StaticResource LsGhostButton}" Content="{x:Static resources:Strings.Common_Reset}" Click="OnResetSearch" />
         </StackPanel>
 
         <ItemsControl x:Name="SectionList">
@@ -175,22 +176,23 @@
                                                     <Border CornerRadius="18" Background="#3368D5C2">
                                                         <TextBlock Text="{Binding Initial}" FontSize="13" FontWeight="SemiBold"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                   Foreground="{DynamicResource LsText1}" />
+                                                                   Foreground="{DynamicResource LsText1}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Avatar}" Value="{x:Null}">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
                                                     </Border>
                                                     <Ellipse RenderOptions.BitmapScalingMode="HighQuality">
                                                         <Ellipse.Fill>
                                                             <ImageBrush ImageSource="{Binding Avatar}" Stretch="UniformToFill" />
                                                         </Ellipse.Fill>
-                                                        <Ellipse.Style>
-                                                            <Style TargetType="{x:Type Ellipse}">
-                                                                <Setter Property="Opacity" Value="1" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding Avatar}" Value="{x:Null}">
-                                                                        <Setter Property="Opacity" Value="0" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </Ellipse.Style>
                                                     </Ellipse>
                                                     <Ellipse Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                              Fill="{Binding StatusBrush}" Stroke="#15191E" StrokeThickness="2" />

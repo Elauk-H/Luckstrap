@@ -49,7 +49,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Luckstrap" FontSize="11" FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="1" x:Name="PvVersionText" Text="1.1 Beta" FontSize="10.5" Foreground="{DynamicResource LsText2}" />
+                                <TextBlock Grid.Column="1" x:Name="PvVersionText" FontSize="10.5" Foreground="{DynamicResource LsText2}" />
                             </Grid>
                             <Grid Margin="0,8,0,0">
                                 <Grid.ColumnDefinitions>

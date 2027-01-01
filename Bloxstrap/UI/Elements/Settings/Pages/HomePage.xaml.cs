@@ -28,21 +28,14 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void RefreshHomeState()
         {
-            // 1. 当前方案概要：匹配内置 6 套预设之一的 flag 集合，匹配不到显示「自定义」
-            var builtin = FastFlagProfileDefaults.GetBuiltinProfiles();
             var current = App.FastFlags.Prop;
-            string matchedName = Strings.Perf_CustomCurrent;
-            string matchedDesc = Strings.Perf_CustomCurrentDesc;
-
-            foreach (var p in builtin.OrderByDescending(profile => profile.Flags.Count))
-            {
-                if (IsSubsetMatch(p.Flags, current))
-                {
-                    matchedName = p.Name;
-                    matchedDesc = FastFlagProfileDefaults.GetProfileNote(matchedName);
-                    break;
-                }
-            }
+            var matched = FastFlagProfileDefaults.MatchBuiltin(current);
+            string matchedName = matched?.Name ?? Strings.Perf_CustomCurrent;
+            string matchedDesc = matched is null ? Strings.Perf_CustomCurrentDesc : FastFlagProfileDefaults.GetProfileNote(matched.Name);
+            bool installed = StudioPage.IsInstalled;
+            bool zhStudio = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
+            StudioActionLabel.Text = installed ? (zhStudio ? "启动 Studio" : "Launch Studio") : (zhStudio ? "安装 Studio" : "Install Studio");
+            System.Windows.Automation.AutomationProperties.SetName(LaunchStudioButton, installed ? Strings.LaunchMenu_LaunchRobloxStudio : StudioActionLabel.Text);
 
             // 2. 关键指标：帧率上限与画质档位，取当前实际写入的 flag，没有就显示默认
             string fps = current.TryGetValue("DFIntTaskSchedulerTargetFps", out object? fpsObj) && fpsObj?.ToString() is { Length: > 0 } fpsText
@@ -140,7 +133,12 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 var swatch = new Button { Width = 24, Height = 26, Padding = new Thickness(2), Style = (Style)FindResource("LsGhostButton"), ToolTip = theme.Name,
                     Content = new System.Windows.Shapes.Ellipse { Width = 14, Height = 14, Fill = theme.PreviewAccent } };
                 System.Windows.Automation.AutomationProperties.SetName(swatch,theme.Name);
-                swatch.Click += (_, _) => { appearance.SelectedTheme = theme; App.Settings.Save(); };
+                swatch.Click += (_, _) =>
+                {
+                    appearance.SelectedTheme = theme;
+                    App.Settings.Save();
+                    (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
+                };
                 HomeThemeSwatches.Children.Add(swatch);
             }
             _syncAppearance = false;
@@ -153,6 +151,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             ChannelPill.Text = HomeBackdropCombo.Text;
             if (HomeBackdropCombo.SelectedItem is KeyValuePair<BackdropMode,string> item) ChannelPill.Text = item.Value;
             App.Settings.Save();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
             global::Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
         }
 
@@ -161,15 +160,20 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private void OpenWorkshopLink_Click(object sender, RoutedEventArgs e)
             => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("workshop");
 
-        private static bool IsSubsetMatch(Dictionary<string, string> preset, Dictionary<string, object> current)
+        private void LaunchStudio_Click(object sender, RoutedEventArgs e)
         {
-            foreach (var kv in preset)
+            // Never silently install Studio from the home page. Show the installation action first.
+            if (!StudioPage.IsInstalled)
             {
-                string? cur = current.TryGetValue(kv.Key, out object? v) ? v?.ToString() : null;
-                if (!String.Equals(cur, kv.Value, StringComparison.OrdinalIgnoreCase))
-                    return false;
+                (Window.GetWindow(this) as MainWindow)?.ShowStudioPage();
+                return;
             }
-            return true;
+            try { StudioPage.StartStudio(); }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("HomePage::Studio", ex);
+                Frontend.ShowMessageBox($"{Strings.Studio_LaunchFailed}\n{ex.Message}", MessageBoxImage.Error);
+            }
         }
 
         private void LaunchRoblox_Click(object sender, RoutedEventArgs e)

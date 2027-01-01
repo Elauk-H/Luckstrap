@@ -101,7 +101,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Button x:Name="LaunchRobloxButton" Grid.Column="0" Style="{StaticResource LsLaunchButton}" Click="LaunchRoblox_Click">
+                        <Button x:Name="LaunchRobloxButton" Grid.Column="0" Style="{StaticResource LsLaunchButton}" Click="LaunchRoblox_Click" Padding="14,0" AutomationProperties.Name="{x:Static resources:Strings.Home_LaunchRoblox}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -118,9 +118,14 @@
                             </Grid>
                         </Button>
 
-                        <Button Grid.Column="2" Style="{StaticResource LsMoreButton}" Click="OpenLibrary_Click"
-                                ToolTip="{x:Static resources:Strings.Home_GameLibrary}">
-                            <ui:SymbolIcon Symbol="FolderOpen24" FontSize="20" />
+                        <Button x:Name="LaunchStudioButton" Grid.Column="2" Style="{StaticResource LsMoreButton}"
+                                Width="112" Height="66" Click="LaunchStudio_Click" ToolTip="{x:Static resources:Strings.Studio_Help}"
+                                AutomationProperties.Name="{x:Static resources:Strings.LaunchMenu_LaunchRobloxStudio}">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.65" StrokeLineJoin="Round"
+                                      Stroke="{DynamicResource SystemAccentColorPrimaryBrush}" Data="M 3,5 L 15,1 21,4 21,19 15,22 3,18 3,13 10,11 3,9 Z M 15,1 V 22 M 10,11 L 15,9" />
+                                <TextBlock x:Name="StudioActionLabel" Text="Studio" FontSize="12.5" Margin="0,4,0,0" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            </StackPanel>
                         </Button>
                     </Grid>
                 </Grid>

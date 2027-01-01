@@ -54,7 +54,7 @@
                        RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
                 <TextBlock Text="Luckstrap" FontSize="14.5" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
                 <Border Style="{StaticResource LsPill}" Margin="10,0,0,0" VerticalAlignment="Center" Padding="8,2">
-                    <TextBlock x:Name="VersionTag" Text="1.1 Beta" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock x:Name="VersionTag" FontSize="11" FontWeight="SemiBold" />
                 </Border>
             </StackPanel>
 
@@ -225,7 +225,7 @@
                                 <Button Grid.Column="1" Style="{StaticResource LsGhostButton}" Padding="8,3" FontSize="11.5"
                                         Click="CollapseFriendsRail_Click" Content="{x:Static resources:Strings.Friends_Collapse}" />
                             </Grid>
-                            <Frame Grid.Row="1" x:Name="FriendsFrame" NavigationUIVisibility="Hidden" Background="Transparent" />
+                            <Grid Grid.Row="1" x:Name="FriendsHost" />
                         </Grid>
                     </Border>
                 </Grid>
@@ -295,7 +295,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="Luckstrap 1.1 Beta" FontSize="11.5" VerticalAlignment="Center"
+                <TextBlock Grid.Column="0" Text="{Binding ElementName=VersionTag, Path=Text, StringFormat='Luckstrap {0}'}" FontSize="11.5" VerticalAlignment="Center"
                            Foreground="{DynamicResource LsText3}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock x:Name="UnsavedIndicator" Text="{x:Static resources:Strings.Menu_UnsavedIndicator}" FontSize="12"

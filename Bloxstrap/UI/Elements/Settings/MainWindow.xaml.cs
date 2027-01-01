@@ -26,7 +26,8 @@ namespace Bloxstrap.UI.Elements.Settings
         // ── 设置页外壳（搜索 / 脏状态 / 快捷键）的状态 ────────────────
 
         /// <summary>打开窗口时的设置快照，用来判断有没有未保存的更改</summary>
-        private string _savedSnapshot = "";
+        internal readonly record struct SavedValues(string Settings, string State, string Flags);
+        private SavedValues _savedSnapshot;
 
         private readonly DispatcherTimer _dirtyTimer = new() { Interval = TimeSpan.FromMilliseconds(800) };
 
@@ -95,8 +96,10 @@ namespace Bloxstrap.UI.Elements.Settings
             // Use the committed page, not the previous content during the navigation request.
             RootFrame.Navigated += (_, e) =>
             {
-                if (e.Content is System.Windows.Controls.Page page && ReferenceEquals(e.Navigator, RootFrame))
-                    SyncNavigation(page.GetType());
+                if (e.Content is not System.Windows.Controls.Page page || !ReferenceEquals(e.Navigator, RootFrame)) return;
+                if (_openStudioTab && page is GamesHubPage games) games.StudioTab.IsSelected = true;
+                _openStudioTab = false;
+                SyncNavigation(page.GetType());
             };
 
             Loaded += (_, _) =>
@@ -115,8 +118,8 @@ namespace Bloxstrap.UI.Elements.Settings
             {
                 string? blob = SafeReadBlob();
 
-                if (blob != _shownBlob)
-                    LoadCurrentAccount();
+                if (blob != _shownBlob && IsLoaded)
+                    RefreshAccount();
             };
         }
 
@@ -130,6 +133,8 @@ namespace Bloxstrap.UI.Elements.Settings
         private void SyncNavigation(Type pageType)
         {
             RootFrame.Background = Brushes.Transparent;
+            _showingFriendsPage = pageType == typeof(FriendsPage);
+            FriendsHeaderButton.Visibility = _showingFriendsPage ? Visibility.Collapsed : Visibility.Visible;
             _drawerOpen = false;
             UpdateFriendsRail();
             UpdateRailState(pageType);
@@ -231,7 +236,7 @@ namespace Bloxstrap.UI.Elements.Settings
         }
 
         private const double DrawerThreshold = 1160;
-        private bool _narrow, _drawerOpen, _friendsRailOpen;
+        private bool _narrow, _drawerOpen, _friendsRailOpen, _showingFriendsPage, _openStudioTab;
 
         private void FriendsHeader_Click(object sender, RoutedEventArgs e)
         {
@@ -251,21 +256,42 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private void UpdateFriendsRail()
         {
-            if (FriendsFrame is null || FriendsRail is null)
-                return;
-
-            bool visible = _narrow ? _drawerOpen : _friendsRailOpen;
+            if (FriendsHost is null || FriendsRail is null) return;
+            bool visible = !_showingFriendsPage && (_narrow ? _drawerOpen : _friendsRailOpen);
             Grid.SetColumn(FriendsRail, _narrow ? 0 : 1);
             FriendsRail.SetResourceReference(Border.BackgroundProperty, _narrow ? "LsDrawerBg" : "LsRailBg");
             FriendsScrim.Visibility = _narrow && visible ? Visibility.Visible : Visibility.Collapsed;
-            RootFrame.IsEnabled = !_drawerOpen;
+            RootFrame.IsEnabled = !(visible && _narrow);
             FriendsRail.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-            FriendsFrame.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            if (!visible)
+            {
+                FriendsHost.Children.Clear();
+                SetOnlineCount(null);
+            }
+            else if (FriendsHost.Children.Count == 0)
+            {
+                // Give the compact Page a private, disposable journal. Rapid close/reopen
+                // must not race with Frame.Navigate(null) or resurrect the old account.
+                var frame = new Frame
+                {
+                    JournalOwnership = System.Windows.Navigation.JournalOwnership.OwnsJournal,
+                    NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden,
+                    Background = Brushes.Transparent
+                };
+                FriendsHost.Children.Add(frame);
+                frame.Navigate(new FriendsPage(compact: true));
+            }
+        }
 
-            if (visible && FriendsFrame.Content is null)
-                FriendsFrame.Content = new FriendsPage(compact: true);
-            else if (!visible && FriendsFrame.Content is not null)
-                FriendsFrame.Content = null;
+        internal void ShowStudioPage()
+        {
+            if (RootFrame.Content is GamesHubPage games)
+            {
+                games.StudioTab.IsSelected = true;
+                return;
+            }
+            _openStudioTab = true;
+            if (!Navigate(typeof(GamesHubPage))) _openStudioTab = false;
         }
 
         private void BackToAllSettings_Click(object sender, RoutedEventArgs e)
@@ -298,45 +324,31 @@ namespace Bloxstrap.UI.Elements.Settings
                 BackToAllSettingsBar.Visibility = Visibility.Visible;
         }
 
-        /// <summary>内部方法直接改完配置并已落盘后调用，清除「有未保存更改」状态</summary>
-        public void MarkAllSaved()
+        // Each file has its own saved baseline. A theme write cannot commit flags or pending tasks.
+        public void MarkFlagsSaved()
         {
-            CommitPendingTextBindings(this);
-            MarkSaved();
+            if (App.FastFlags.LastSaveSucceeded)
+                _savedSnapshot = _savedSnapshot with { Flags = JsonSerializer.Serialize(App.FastFlags.OriginalProp) };
+            RefreshDirtyState();
         }
 
-        // ── 未保存状态 ────────────────────────────────────────────────
-
-        /// <summary>
-        /// 当前所有「点了保存才会落盘」的东西：设置、状态、FastFlags、待执行任务数
-        /// </summary>
-        private static string CaptureSettingsSnapshot()
+        internal void MarkSettingsSaved()
         {
-            try
-            {
-                var state = new
-                {
-                    Settings = App.Settings.Prop,
-                    State = App.State.Prop,
-                    FastFlags = App.FastFlags.Prop,
-                    PendingTasks = App.PendingSettingTasks.Count
-                };
-
-                return JsonSerializer.Serialize(state);
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine("MainWindow::CaptureSettingsSnapshot", $"Failed to capture snapshot: {ex.Message}");
-                return "";
-            }
+            if (App.Settings.LastSaveSucceeded)
+                _savedSnapshot = _savedSnapshot with { Settings = JsonSerializer.Serialize(App.Settings.Prop) };
+            RefreshDirtyState();
         }
+
+        private static SavedValues CaptureSettingsSnapshot() => new(
+            JsonSerializer.Serialize(App.Settings.Prop), JsonSerializer.Serialize(App.State.Prop),
+            JsonSerializer.Serialize(App.FastFlags.Prop));
 
         private bool _isDirty;
 
         private void RefreshDirtyState()
         {
-            string current = CaptureSettingsSnapshot();
-            bool dirty = current != _savedSnapshot;
+            var current = CaptureSettingsSnapshot();
+            bool dirty = current != _savedSnapshot || App.PendingSettingTasks.Values.Any(task => task.Changed);
 
             _isDirty = dirty;
 
@@ -560,9 +572,7 @@ namespace Bloxstrap.UI.Elements.Settings
                 {
                     string tag = TagOf(item);
                     if (PrimaryNavTags.Contains(tag))
-                        item.Visibility = item == FriendsNavItem
-                            ? (App.Settings.Prop.ShowFriends ? Visibility.Visible : Visibility.Collapsed)
-                            : Visibility.Visible;
+                        item.Visibility = _defaultNavVisibility[item];
                     else
                         item.Visibility = Visibility.Collapsed;
                 }
@@ -626,7 +636,7 @@ namespace Bloxstrap.UI.Elements.Settings
         private static string TagOf(Wpf.Ui.Controls.NavigationItem item)
             => item.Tag is string tag && tag.Length > 0 ? tag : item.PageTag ?? "";
 
-        /// <summary>搜索时只列本来就该出现的页面：隐藏的编辑器页、好友开关关掉的项都不能被搜出来</summary>
+        /// <summary>隐藏内部警告页，好友栏启动偏好不影响好友页搜索。</summary>
         private bool IsNavItemAvailable(Wpf.Ui.Controls.NavigationItem item)
         {
             if (item.PageType is null)
@@ -635,9 +645,6 @@ namespace Bloxstrap.UI.Elements.Settings
             string tag = TagOf(item);
             if (tag == "fastflageditorwarning")
                 return false;
-
-            if (item == FriendsNavItem)
-                return App.Settings.Prop.ShowFriends;
 
             return true;
         }
@@ -869,14 +876,8 @@ namespace Bloxstrap.UI.Elements.Settings
             _narrow = ActualWidth < DrawerThreshold;
             _drawerOpen = false;
             _friendsRailOpen = show;
-            // 记下开关本身的意图，搜索过滤完之后按这个还原
-            _defaultNavVisibility[FriendsNavItem] = show ? Visibility.Visible : Visibility.Collapsed;
+            // ShowFriends controls auto-expansion, not access to the full page.
             UpdateFriendsRail();
-
-            if (String.IsNullOrWhiteSpace(SearchBox.Text))
-                FriendsNavItem.Visibility = _defaultNavVisibility[FriendsNavItem];
-            else
-                ApplySearch(SearchBox.Text);
         }
 
         private string? _shownBlob;
@@ -893,7 +894,10 @@ namespace Bloxstrap.UI.Elements.Settings
             _shownBlob = null;
             _avatarUserId = 0;
 
-            // 切号时清掉旧头像
+            // Drop the old account's list and count along with the profile photo.
+            FriendsHost.Children.Clear();
+            SetOnlineCount(null);
+            UpdateFriendsRail();
             AccountAvatarBrush.ImageSource = null;
             AccountAvatarEllipse.Visibility = Visibility.Collapsed;
 

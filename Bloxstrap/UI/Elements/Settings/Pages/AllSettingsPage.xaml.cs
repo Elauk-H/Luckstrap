@@ -1,7 +1,10 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Media;
-
+using System.Windows.Input;
+using Bloxstrap.UI.ViewModels.Settings;
+using SymbolIcon = Wpf.Ui.Controls.SymbolIcon;
+using SymbolRegular = Wpf.Ui.Common.SymbolRegular;
 using ToggleSwitch = Wpf.Ui.Controls.ToggleSwitch;
 using WpfUiWindow = Bloxstrap.UI.Elements.Base.WpfUiWindow;
 
@@ -9,309 +12,352 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 {
     public partial class AllSettingsPage
     {
-        private record Entry(string Group, string Title, string Desc, string Icon, Type PageType, string Tag);
+        private static string Local(string zh, string en) =>
+            CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? zh : en;
 
-        private static readonly List<Entry> AllEntries = new()
+        private static readonly (string Key, Func<string> Label, SymbolRegular Icon)[] Categories =
         {
-            // 启动器与系统
-            new("launcher", Strings.Menu_Integrations_Title, "Discord 状态、进服提示与活动跟踪", "Apps24", typeof(IntegrationsPage), "integrations"),
-            new("launcher", Strings.Menu_Behaviour_Title, "后台更新、启动确认与语言行为", "Play24", typeof(BehaviourPage), "bootstrapper"),
-            new("launcher", App.ProjectName + " " + Strings.Nav_AllSettings, "检查更新、崩溃报告、配置导入与进程优先级", "Settings24", typeof(BloxstrapPage), "bloxstrap"),
-            new("launcher", Strings.Nav_Profiles, "管理、导入导出 FastFlag 配置方案文件", "Layer24", typeof(FastFlagProfilesPage), "ffprofiles"),
-            new("launcher", Strings.Hub_Tools_Network, "检测 529 错误、域名延迟、hosts 与 Fleasion 残留", "Globe24", typeof(NetworkTestPage), "nettest"),
-            new("launcher", Strings.Hub_Tools_Logs, "查看与打开启动器和客户端日志目录", "DocumentText24", typeof(LogsPage), "logs"),
-            new("launcher", Strings.Hub_Tools_Versions, "查看本机已下载的 Roblox 客户端版本包", "FolderOpen24", typeof(VersionsPage), "versions"),
-
-            // 游戏与个性化
-            new("game", Strings.Nav_Games, "快速启动、收藏与桌面快捷方式", "PlayCircle24", typeof(GamesHubPage), "games"),
-            new("game", Strings.Nav_Servers, "服务器地区选择与最近加入记录", "Globe24", typeof(ServersHubPage), "servers"),
-            new("game", Strings.Nav_Accounts, "保存多个登录账号并快速切换", "PersonAccounts24", typeof(AccountsPage), "accounts"),
-            new("game", Strings.Nav_Friends, "查看好友在线状态并一键加入", "People24", typeof(FriendsPage), "friends"),
-            new("game", Strings.Menu_FastFlags_Title, "帧率、材质、渲染器与预设开关", "Flag24", typeof(FastFlagsPage), "fastflags"),
-            new("game", Strings.Menu_FastFlagEditor_Title, "编辑原始 FastFlag 键值并清理失效项", "DocumentText24", typeof(FastFlagEditorPage), "fastflageditor"),
-            new("game", Strings.Menu_Mods_Title, "光标、字体、材质与老版音效还原", "PaintBrush24", typeof(ModsPage), "mods"),
-            new("game", Strings.Menu_Appearance_Title, "语言、启动画面样式与自定义图标", "Desktop24", typeof(AppearancePage), "appearance"),
+            ("general", () => Strings.Set_CatGeneral, SymbolRegular.Settings24),
+            ("appearance", () => Strings.Set_CatAppearance, SymbolRegular.PaintBrush24),
+            ("update", () => Strings.Set_CatUpdate, SymbolRegular.ArrowDownload24),
+            ("integration", () => Strings.Set_CatIntegration, SymbolRegular.Apps24),
+            ("game", () => Strings.Set_CatGame, SymbolRegular.Play24),
+            ("about", () => Strings.Set_CatAbout, SymbolRegular.Info24)
         };
 
-        private sealed record RowDef(string Category, string Title, string Desc, Func<object> Get, Action<object>? Set = null, string? ActionLabel = null, Action? ActionClick = null, Func<IEnumerable<KeyValuePair<string, string>>>? Options = null);
-
-
-        private int _selectedCategory;
-
-        private static readonly string[] Categories =
+        internal sealed record Entry(string Category, string Tag, string Title, string Desc, Type PageType)
         {
-            "general", "appearance", "update", "integration", "game", "about"
+            internal bool Matches(string selected, string query) =>
+                MatchesFilter(selected, query, Category, Tag, Title, Desc);
+        }
+
+        // 读取当前界面语言，不在首次打开页面时缓存翻译。
+        internal static Entry[] AllEntries => new Entry[]
+        {
+            new("general", "bootstrapper", Strings.Menu_Behaviour_Title,
+                Local("设置启动确认、后台更新或重新安装 Roblox", "Configure launch prompts, background updates or a Roblox reinstall"), typeof(BehaviourPage)),
+            new("general", "bloxstrap", Local($"{App.ProjectName} 维护与诊断", $"{App.ProjectName} maintenance"),
+                Local("导入配置、检查更新、导出诊断包或调整进程优先级", "Import settings, check for updates, export diagnostics or set process priority"), typeof(BloxstrapPage)),
+            new("appearance", "appearance", Strings.Menu_Appearance_Title,
+                Local("更改主题、语言、启动画面和图标", "Change the theme, language, launch screen and icon"), typeof(AppearancePage)),
+            new("appearance", "mods", Strings.Menu_Mods_Title,
+                Local("自定义光标、字体和音效，或还原模组", "Customize the cursor, fonts and sounds or reset mods"), typeof(ModsPage)),
+            new("update", "nettest", Strings.Hub_Tools_Network,
+                Local("排查 529 错误、hosts 冲突、域名延迟和 Fleasion 残留", "Check for error 529, hosts conflicts, network latency and leftover Fleasion settings"), typeof(NetworkTestPage)),
+            new("update", "versions", Strings.Hub_Tools_Versions, Strings.Tools_VerDesc, typeof(VersionsPage)),
+            new("integration", "integrations", Strings.Menu_Integrations_Title,
+                Local("配置 Discord、浏览器启动和随游戏启动的程序", "Configure Discord, browser launches and apps that start with Roblox"), typeof(IntegrationsPage)),
+            new("integration", "accounts", Strings.Nav_Accounts,
+                Local("添加、管理和切换已保存的账号", "Add, manage and switch between saved accounts"), typeof(AccountsPage)),
+            new("integration", "friends", Strings.Nav_Friends,
+                Local("查看在线好友并加入他们的游戏", "See who’s online and join a friend’s game"), typeof(FriendsPage)),
+            new("game", "fastflags", Strings.Menu_FastFlags_Title,
+                Local("调整帧率上限、材质质量和渲染器", "Adjust the FPS limit, texture quality and renderer"), typeof(FastFlagsPage)),
+            new("game", "ffprofiles", Strings.Nav_Profiles,
+                Local("管理、导入和导出 FastFlag 方案", "Manage, import and export FastFlag profiles"), typeof(FastFlagProfilesPage)),
+            new("game", "fastflageditor", Strings.Menu_FastFlagEditor_Title,
+                Local("编辑 FastFlag 键值并清理失效项", "Edit FastFlag values and remove invalid entries"), typeof(FastFlagEditorPage)),
+            new("game", "games", Strings.Nav_Games,
+                Local("快速启动、收藏游戏、创建快捷方式或打开工作室", "Launch games, manage favorites, create shortcuts or open Studio"), typeof(GamesHubPage)),
+            new("game", "servers", Strings.Nav_Servers,
+                Local("选择服务器地区或查看最近玩过的游戏", "Choose a server region or view recently played games"), typeof(ServersHubPage)),
+            new("about", "logs", Strings.Hub_Tools_Logs, Strings.Tools_LogDesc, typeof(LogsPage))
         };
 
-        private List<RowDef> BuildRows() => new()
+        private static bool MatchesFilter(string selected, string query, string category, string key, string title, string desc)
         {
-            // 通用
-            new("general", Strings.Set_Language, Strings.Set_LanguageDesc,
-                () => App.Settings.Prop.Locale, v => ChangeLocale(v.ToString() ?? "zh-CN"),
-                Options: () => Locale.SupportedLocales.Select(x => new KeyValuePair<string,string>(x.Key, x.Key == "nil" ? Strings.Common_SystemDefault : x.Value))),
-            new("general", Strings.Set_ConfirmLaunch, Strings.Set_ConfirmLaunchDesc,
-                () => App.Settings.Prop.ConfirmLaunches, v => { App.Settings.Prop.ConfirmLaunches = (bool)v; }),
-            new("general", Strings.Set_BrowserIntercept, Strings.Set_BrowserInterceptDesc,
-                () => App.Settings.Prop.InterceptBrowserLaunches, v => { App.Settings.Prop.InterceptBrowserLaunches = (bool)v; }),
+            if (string.IsNullOrWhiteSpace(query))
+                return selected == category;
 
-            // 外观与引导
-            new("appearance", Strings.Set_ThemeMode, Strings.Set_ThemeModeDesc,
+            string label = Categories.First(c => c.Key == category).Label();
+            string text = $"{label} {title} {desc} {key}";
+            return query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                .All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private sealed record RowDef(string Category, string Id, string Title, string Desc,
+            Func<object>? Get = null, Action<object>? Set = null, bool RequiresTracking = false,
+            string? ActionLabel = null, Action? ActionClick = null, IEnumerable<KeyValuePair<string, string>>? Options = null);
+
+        private readonly IntegrationsViewModel _integrations = new();
+        private readonly List<Action> _refreshDependencies = new();
+        private string _selectedCategory = "general";
+
+        private RowDef[] BuildRows() => new RowDef[]
+        {
+            new("general", "SettingsLanguage", Strings.Set_Language, Strings.Set_LanguageDesc,
+                () => App.Settings.Prop.Locale, v => App.Settings.Prop.Locale = (string)v,
+                Options: Locale.SupportedLocales.Select(x => new KeyValuePair<string, string>(x.Key, x.Key == "nil" ? Strings.Common_SystemDefault : x.Value))),
+            new("general", "SettingsConfirmLaunch", Strings.Set_ConfirmLaunch, Strings.Set_ConfirmLaunchDesc,
+                () => App.Settings.Prop.ConfirmLaunches, v => App.Settings.Prop.ConfirmLaunches = (bool)v),
+            new("general", "SettingsBrowserIntercept", Strings.Set_BrowserIntercept, Strings.Set_BrowserInterceptDesc,
+                () => _integrations.BrowserLaunchInterceptEnabled, v => _integrations.BrowserLaunchInterceptEnabled = (bool)v),
+            new("general", "SettingsForceLanguage", Strings.Menu_Behaviour_ForceRobloxLanguage_Title, Strings.Menu_Behaviour_ForceRobloxLanguage_Description,
+                () => App.Settings.Prop.ForceRobloxLanguage, v => App.Settings.Prop.ForceRobloxLanguage = (bool)v),
+
+            new("appearance", "SettingsBackdrop", Strings.Set_ThemeMode, Strings.Set_ThemeModeDesc,
                 () => App.Settings.Prop.BackdropMode.ToString(), v =>
                 {
-                    if (Enum.TryParse<Bloxstrap.Enums.BackdropMode>(v.ToString(), out var m))
-                    {
-                        App.Settings.Prop.BackdropMode = m;
-                        WpfUiWindow.ApplyThemeToAllWindows();
-                    }
+                    App.Settings.Prop.BackdropMode = Enum.Parse<BackdropMode>((string)v);
+                    WpfUiWindow.ApplyThemeToAllWindows();
                 },
-                Options: () => new[]
+                Options: new Dictionary<string, string>
                 {
-                    new KeyValuePair<string, string>("LiquidGlass", Strings.Backdrop_LiquidGlass),
-                    new KeyValuePair<string, string>("Mica", Strings.Backdrop_Mica),
-                    new KeyValuePair<string, string>("Acrylic", Strings.Backdrop_Acrylic),
-                    new KeyValuePair<string, string>("Solid", Strings.Backdrop_Solid)
+                    [nameof(BackdropMode.LiquidGlass)] = Strings.Backdrop_LiquidGlass,
+                    [nameof(BackdropMode.Mica)] = Strings.Backdrop_Mica,
+                    [nameof(BackdropMode.Acrylic)] = Strings.Backdrop_Acrylic,
+                    [nameof(BackdropMode.Solid)] = Strings.Backdrop_Solid
                 }),
-            new("appearance", Strings.Set_ShowFriends, Strings.Set_ShowFriendsDesc,
+            new("appearance", "SettingsShowFriends", Strings.Set_ShowFriends, Strings.Set_ShowFriendsDesc,
                 () => App.Settings.Prop.ShowFriends, v =>
                 {
                     App.Settings.Prop.ShowFriends = (bool)v;
-                    (System.Windows.Application.Current.Windows.OfType<MainWindow>().FirstOrDefault())?.RefreshFriendNav();
+                    (Window.GetWindow(this) as MainWindow)?.RefreshFriendNav();
                 }),
-            new("appearance", Strings.Set_ForceLang, Strings.Set_ForceLangDesc,
-                () => App.Settings.Prop.ForceRobloxLanguage, v => { App.Settings.Prop.ForceRobloxLanguage = (bool)v; }),
 
-            // 更新与下载
-            new("update", Strings.Set_AutoUpdate, Strings.Set_AutoUpdateDesc,
-                () => App.Settings.Prop.CheckForUpdates, v => { App.Settings.Prop.CheckForUpdates = (bool)v; }),
-            new("update", Strings.Set_BgUpdate, Strings.Set_BgUpdateDesc,
-                () => App.Settings.Prop.BackgroundUpdatesEnabled, v => { App.Settings.Prop.BackgroundUpdatesEnabled = (bool)v; }),
-            new("update", Strings.Set_StudioUpdate, Strings.Set_StudioUpdateDesc,
-                () => App.Settings.Prop.StudioCheckForUpdates, v => { App.Settings.Prop.StudioCheckForUpdates = (bool)v; }),
+            new("update", "SettingsAutoUpdate", Strings.Set_AutoUpdate, Strings.Set_AutoUpdateDesc,
+                () => App.Settings.Prop.CheckForUpdates, v => App.Settings.Prop.CheckForUpdates = (bool)v),
+            new("update", "SettingsBackgroundUpdates", Strings.Set_BgUpdate, Strings.Menu_Behaviour_BackgroundUpdates_Description,
+                () => App.Settings.Prop.BackgroundUpdatesEnabled, v => App.Settings.Prop.BackgroundUpdatesEnabled = (bool)v),
+            new("update", "SettingsStudioUpdate", $"Roblox Studio · {Strings.Studio_CheckUpdates}", Strings.Studio_CheckUpdates_Description,
+                () => App.Settings.Prop.StudioCheckForUpdates, v => App.Settings.Prop.StudioCheckForUpdates = (bool)v),
 
-            // 功能与集成
-            new("integration", Strings.Overlay_Title, Strings.Overlay_SettingDescription,
-                () => App.Settings.Prop.ShowServerOverlay, v => { App.Settings.Prop.ShowServerOverlay = (bool)v; },
-                ActionLabel: Strings.Set_PreviewBtn, ActionClick: () => global::Bloxstrap.UI.Elements.Dialogs.ServerOverlayWindow.ShowPreview(Window.GetWindow(this))),
-            new("integration", Strings.Set_ShowServerDetails, Strings.Set_ShowServerDetailsDesc,
-                () => App.Settings.Prop.ShowServerDetails, v => { App.Settings.Prop.ShowServerDetails = (bool)v; }),
-            new("integration", Strings.Set_ActivityTracking, Strings.Set_ActivityTrackingDesc,
-                () => App.Settings.Prop.EnableActivityTracking, v => { App.Settings.Prop.EnableActivityTracking = (bool)v; }),
-            new("integration", Strings.Set_DiscordRpc, Strings.Set_DiscordRpcDesc,
-                () => App.Settings.Prop.UseDiscordRichPresence, v => { App.Settings.Prop.UseDiscordRichPresence = (bool)v; }),
-
-            // 游戏与参数
-            new("game", Strings.Set_UseFlagManager, Strings.Set_UseFlagManagerDesc,
-                () => App.Settings.Prop.UseFastFlagManager, v => { App.Settings.Prop.UseFastFlagManager = (bool)v; }),
-            new("game", Strings.Set_SaveCrash, Strings.Set_SaveCrashDesc,
-                () => App.Settings.Prop.SaveCrashReports, v => { App.Settings.Prop.SaveCrashReports = (bool)v; }),
-
-            // 关于
-            new("about", Strings.Set_VersionRow, App.DisplayVersion,
-                () => true, null, ActionLabel: Strings.Menu_About_Title, ActionClick: () =>
+            new("integration", "SettingsActivityTracking", Strings.Set_ActivityTracking, Strings.Set_ActivityTrackingDesc,
+                () => App.Settings.Prop.EnableActivityTracking, v =>
                 {
-                    if (Window.GetWindow(this)?.DataContext is global::Bloxstrap.UI.ViewModels.Settings.MainWindowViewModel vm)
-                        vm.OpenAboutCommand.Execute(null);
+                    // 跟踪关闭时保留子选项偏好，Discord 仍可显示主页状态。
+                    App.Settings.Prop.EnableActivityTracking = (bool)v;
+                    foreach (var refresh in _refreshDependencies) refresh();
                 }),
-        };
+            new("integration", "SettingsServerOverlay", Strings.Overlay_Title, Strings.Overlay_SettingDescription,
+                () => _integrations.ServerOverlayEnabled, v => _integrations.ServerOverlayEnabled = (bool)v, RequiresTracking: true,
+                ActionLabel: Strings.Set_PreviewBtn, ActionClick: () => global::Bloxstrap.UI.Elements.Dialogs.ServerOverlayWindow.ShowPreview(Window.GetWindow(this))),
+            new("integration", "SettingsShowServerDetails", Strings.Set_ShowServerDetails, Strings.Set_ShowServerDetailsDesc,
+                () => _integrations.ShowServerDetailsEnabled, v => _integrations.ShowServerDetailsEnabled = (bool)v, RequiresTracking: true),
+            new("integration", "SettingsDiscordRpc", Strings.Set_DiscordRpc,
+                Local("在 Discord 显示游戏和服务器信息。关闭活动跟踪后只显示主页状态。", "Show the game and server on Discord. Without activity tracking, only the home status is shown."),
+                () => _integrations.DiscordActivityEnabled, v => _integrations.DiscordActivityEnabled = (bool)v),
 
-        private readonly List<Button> _catButtons = new();
+            new("game", "SettingsUseFlagManager", Strings.Set_UseFlagManager, Strings.Set_UseFlagManagerDesc,
+                () => App.Settings.Prop.UseFastFlagManager, v => App.Settings.Prop.UseFastFlagManager = (bool)v),
+            new("about", "SettingsSaveCrashReports", Strings.Set_SaveCrash, Strings.Set_SaveCrashDesc,
+                () => App.Settings.Prop.SaveCrashReports, v => App.Settings.Prop.SaveCrashReports = (bool)v),
+            new("about", "SettingsVersion", Strings.Set_VersionRow, App.DisplayVersion,
+                ActionLabel: Strings.Menu_About_Title, ActionClick: () =>
+                {
+                    if (Window.GetWindow(this)?.DataContext is MainWindowViewModel vm)
+                        vm.OpenAboutCommand.Execute(null);
+                })
+        };
 
         public AllSettingsPage()
         {
             InitializeComponent();
-            Loaded += (_, _) =>
+            FilterBox.PlaceholderText = Local("搜索所有分类", "Search all categories");
+            NoMatchText.Text = Local("没有匹配的设置。请换个关键词，或选择左侧分类。", "No matching settings. Try another keyword or choose a category.");
+            BuildCategories();
+            // 旧页可能继续复用此实例。再次显示时从设置对象读取最新值，不改动筛选和滚动位置。
+            IsVisibleChanged += (_, e) =>
             {
-                if (CategoryList.Children.Count == 0)
-                    BuildCategories();
-                Rebuild();
+                if (e.NewValue is true) Rebuild();
             };
         }
 
         private void BuildCategories()
         {
-            CategoryList.Children.Clear();
-            _catButtons.Clear();
-
-            string[] labels =
+            foreach (var category in Categories)
             {
-                Strings.Set_CatGeneral, Strings.Set_CatAppearance, Strings.Set_CatUpdate,
-                Strings.Set_CatIntegration, Strings.Set_CatGame, Strings.Set_CatAbout
-            };
+                var label = category.Label();
+                var content = new DockPanel();
+                content.Children.Add(new SymbolIcon { Symbol = category.Icon, FontSize = 18, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+                content.Children.Add(new TextBlock { Text = label, FontSize = 13, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+                var button = new Button
+                {
+                    Style = (Style)FindResource("SettingLink"), Content = content,
+                    Margin = new Thickness(0, 0, 0, 3)
+                };
+                Identify(button, "SettingsCategory_" + category.Key, label);
+                button.Click += (_, _) =>
+                {
+                    _selectedCategory = category.Key;
+                    if (FilterBox.Text.Length != 0) FilterBox.Clear();
+                    else Rebuild(resetScroll: true);
+                };
+                CategoryList.Children.Add(button);
+            }
+        }
 
+        private void FilterBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || FilterBox.Text.Length == 0) return;
+            FilterBox.Clear();
+            e.Handled = true;
+        }
+
+        private void FilterBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (IsVisible && RowsPanel is not null) Rebuild(resetScroll: true);
+        }
+
+        private void Rebuild(bool resetScroll = false)
+        {
+            string query = FilterBox.Text.Trim();
+            bool searching = query.Length != 0;
             for (int i = 0; i < Categories.Length; i++)
             {
-                int idx = i;
-                var btn = new Button
-                {
-                    Style = (Style)FindResource("LsGhostButton"),
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Padding = new Thickness(14, 9, 14, 9),
-                    Margin = new Thickness(0, 0, 0, 4),
-                    FontSize = 13,
-                    Content = labels[i],
-                    Tag = idx
-                };
-                btn.Click += (_, _) =>
-                {
-                    _selectedCategory = idx;
-                    FilterBox.Text = "";
-                    HighlightCategory();
-                    Rebuild();
-                };
-                CategoryList.Children.Add(btn);
-                _catButtons.Add(btn);
+                var button = (Button)CategoryList.Children[i];
+                button.Tag = !searching && Categories[i].Key == _selectedCategory ? "selected" : null;
             }
 
-            HighlightCategory();
-        }
-
-        private void HighlightCategory()
-        {
-            Brush accent = (Brush)FindResource("SystemAccentColorPrimaryBrush");
-
-            for (int i = 0; i < _catButtons.Count; i++)
-            {
-                _catButtons[i].Foreground = i == _selectedCategory ? accent : (Brush)FindResource("LsText1");
-                _catButtons[i].BorderBrush = i == _selectedCategory ? accent : Brushes.Transparent;
-            }
-        }
-
-        private void FilterBox_TextChanged(object sender, TextChangedEventArgs e) => Rebuild();
-
-        private void Rebuild()
-        {
-            if (RowsPanel is null)
-                return;
-
+            var rows = BuildRows().Where(r => MatchesFilter(_selectedCategory, query, r.Category, r.Id["Settings".Length..], r.Title, r.Desc)).ToArray();
+            var entries = AllEntries.Where(e => e.Matches(_selectedCategory, query)).ToArray();
+            int count = rows.Length + entries.Length;
+            PanelTitle.Text = searching
+                ? Local($"全部分类 · {count} 项结果", $"All categories · {count} {(count == 1 ? "result" : "results")}")
+                : Categories.First(c => c.Key == _selectedCategory).Label();
+            NoMatchText.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            _refreshDependencies.Clear();
             RowsPanel.Children.Clear();
-            string q = (FilterBox?.Text ?? "").Trim().ToLowerInvariant();
-            string key = Categories[_selectedCategory];
-            string[] catTitles =
+            if (rows.Length > 0)
             {
-                Strings.Set_CatGeneral, Strings.Set_CatAppearance, Strings.Set_CatUpdate,
-                Strings.Set_CatIntegration, Strings.Set_CatGame, Strings.Set_CatAbout
-            };
-            PanelTitle.Text = catTitles[_selectedCategory];
-
-            var rows = BuildRows()
-                .Where(r => (q.Length > 0 || r.Category == key) &&
-                            (q.Length == 0 || r.Title.ToLowerInvariant().Contains(q) || r.Desc.ToLowerInvariant().Contains(q)))
-                .ToList();
-
-            foreach (var entry in AllEntries)
-            {
-                string category = entry.Tag switch
-                {
-                    "appearance" or "mods" => "appearance",
-                    "nettest" or "versions" or "bootstrapper" => "update",
-                    "integrations" or "friends" or "accounts" => "integration",
-                    "logs" => "about", "bloxstrap" => "general", _ => "game"
-                };
-                if (q.Length == 0 ? category != key : !entry.Title.Contains(q, StringComparison.CurrentCultureIgnoreCase) && !entry.Tag.Contains(q)) continue;
-                rows.Add(new RowDef(category, entry.Title, "", () => true, ActionLabel: Strings.Tools_Open,
-                    ActionClick: () => (Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(entry.PageType)));
+                AddSection(Local("直接调整", "Quick settings"));
+                foreach (var row in rows) RowsPanel.Children.Add(BuildRow(row));
             }
-            if (q.Length > 0) PanelTitle.Text = Strings.Set_SearchPlaceholder;
-            NoMatchText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-            foreach (var r in rows)
-                RowsPanel.Children.Add(BuildRow(r));
+            if (entries.Length > 0)
+            {
+                AddSection(Local("进阶设置与工具", "Advanced settings and tools"));
+                foreach (var entry in entries) RowsPanel.Children.Add(BuildPageLink(entry));
+            }
+            if (resetScroll) RowsScroll.ScrollToTop();
         }
 
-        private UIElement BuildRow(RowDef r)
+        private void AddSection(string label)
         {
-            var border = new Border
-            {
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                BorderBrush = (Brush)FindResource("LsDivider"),
-                Padding = new Thickness(2, 12, 2, 12)
-            };
+            var heading = Text(label, 13, "LsText2");
+            heading.FontWeight = FontWeights.SemiBold;
+            heading.Margin = new Thickness(0, RowsPanel.Children.Count == 0 ? 0 : 20, 0, 3);
+            RowsPanel.Children.Add(heading);
+        }
 
+        private static TextBlock Text(string value, double size, string resource)
+        {
+            var text = new TextBlock { Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap };
+            text.SetResourceReference(TextBlock.ForegroundProperty, resource);
+            return text;
+        }
+
+        private static void Identify(Control control, string id, string title, string? description = null)
+        {
+            AutomationProperties.SetAutomationId(control, id);
+            AutomationProperties.SetName(control, title);
+            if (description is not null) AutomationProperties.SetHelpText(control, description);
+        }
+
+        private static Grid RowLayout(string title, string description, UIElement controls)
+        {
             var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition());
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
+            var name = Text(title, 14, "LsText1");
+            name.FontWeight = FontWeights.SemiBold;
+            labels.Children.Add(name);
+            var detail = Text(description, 12.5, "LsText2");
+            detail.Margin = new Thickness(0, 3, 0, 0);
+            labels.Children.Add(detail);
+            grid.Children.Add(labels);
+            Grid.SetColumn(controls, 1);
+            grid.Children.Add(controls);
+            return grid;
+        }
 
-            var left = new StackPanel { Margin = new Thickness(0, 0, 14, 0) };
-            left.Children.Add(new TextBlock { Text = r.Title, FontSize = 13.5, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("LsText1"), TextWrapping = TextWrapping.Wrap });
-            if (!string.IsNullOrWhiteSpace(r.Desc))
-                left.Children.Add(new TextBlock { Text = r.Desc, FontSize = 11.5, Margin = new Thickness(0, 4, 0, 0), Foreground = (Brush)FindResource("LsText2"), TextWrapping = TextWrapping.Wrap });
-
-            Grid.SetColumn(left, 0);
-            grid.Children.Add(left);
-
-            var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-
-            if (r.Options is not null && r.Set is not null)
+        private Button BuildPageLink(Entry entry)
+        {
+            var arrow = new SymbolIcon { Symbol = SymbolRegular.ArrowRight24, FontSize = 17, VerticalAlignment = VerticalAlignment.Center };
+            var link = new Button
             {
-                var cb = new ComboBox { MinWidth = 150, Height = 32, FontSize = 12 };
-                var items = r.Options().ToList();
-                foreach (var kv in items)
-                    cb.Items.Add(new ComboBoxItem { Content = kv.Value, Tag = kv.Key });
+                Style = (Style)FindResource("SettingLink"),
+                Padding = new Thickness(12, 10, 12, 10),
+                Content = RowLayout(entry.Title, entry.Desc, arrow)
+            };
+            Identify(link, "SettingsPage_" + entry.Tag, entry.Title, entry.Desc);
+            link.Click += (_, _) => (Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(entry.PageType);
+            return link;
+        }
 
-                string cur = r.Get()?.ToString() ?? "";
-                foreach (ComboBoxItem item in cb.Items)
+        private UIElement BuildRow(RowDef row)
+        {
+            var controls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var layout = RowLayout(row.Title, row.Desc, controls);
+            if (row.ActionClick is not null)
+            {
+                var button = new Button
                 {
-                    if (string.Equals(item.Tag as string, cur, StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(item.Content as string, cur, StringComparison.OrdinalIgnoreCase))
+                    Style = (Style)FindResource("LsGhostButton"), Content = row.ActionLabel,
+                    Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(0, 0, row.Set is null ? 0 : 12, 0)
+                };
+                Identify(button, row.Id + "Action", $"{row.ActionLabel} · {row.Title}");
+                button.Click += (_, _) => row.ActionClick();
+                controls.Children.Add(button);
+            }
+
+            if (row.Options is not null && row.Set is not null)
+            {
+                var items = row.Options.ToList();
+                string? current = row.Get?.Invoke()?.ToString();
+                var combo = new ComboBox
+                {
+                    Width = 174, MinHeight = 34, FontSize = 13, DisplayMemberPath = "Value", SelectedValuePath = "Key",
+                    ItemsSource = items, SelectedIndex = Math.Max(0, items.FindIndex(item => string.Equals(item.Key, current, StringComparison.OrdinalIgnoreCase)))
+                };
+                Identify(combo, row.Id, row.Title, row.Desc);
+                combo.SelectionChanged += (_, _) =>
+                {
+                    if (combo.SelectedValue is string key) row.Set(key);
+                };
+                controls.Children.Add(combo);
+            }
+            else if (row.Set is not null && row.Get is not null)
+            {
+                var toggle = new ToggleSwitch { IsChecked = row.Get() is true, VerticalAlignment = VerticalAlignment.Center };
+                Identify(toggle, row.Id, row.Title, row.Desc);
+                if (row.RequiresTracking)
+                {
+                    string message = Local($"请先在“{Strings.Set_CatIntegration}”中开启游戏活动跟踪。", $"Turn on game activity tracking in {Strings.Set_CatIntegration} first.");
+                    var hint = Text(message, 12.5, "LsText2");
+                    hint.Margin = new Thickness(0, 5, 0, 0);
+                    layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                    layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                    Grid.SetRow(hint, 1);
+                    Grid.SetColumnSpan(hint, 2);
+                    layout.Children.Add(hint);
+                    void Refresh()
                     {
-                        cb.SelectedItem = item;
-                        break;
+                        toggle.IsEnabled = _integrations.ActivityTrackingEnabled;
+                        toggle.IsChecked = row.Get() is true;
+                        hint.Visibility = toggle.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+                        AutomationProperties.SetHelpText(toggle, toggle.IsEnabled ? row.Desc : message);
                     }
+                    Refresh();
+                    _refreshDependencies.Add(Refresh);
                 }
 
-                bool internalChange = false;
-                cb.SelectionChanged += (_, _) =>
+                void Changed(object sender, RoutedEventArgs args)
                 {
-                    if (internalChange || cb.SelectedItem is not ComboBoxItem { Tag: string tag })
-                        return;
-                    internalChange = true;
-                    try { r.Set(tag); HighlightCategory(); Rebuild(); }
-                    finally { internalChange = false; }
-                };
-                System.Windows.Automation.AutomationProperties.SetName(cb,r.Title);
-                right.Children.Add(cb);
+                    bool value = toggle.IsChecked == true;
+                    if (toggle.IsEnabled && value != (row.Get() is true)) row.Set(value);
+                }
+                toggle.Checked += Changed;
+                toggle.Unchecked += Changed;
+                controls.Children.Add(toggle);
             }
-            else if (r.Set is not null)
+
+            var rowBorder = new Border
             {
-                var toggle = new ToggleSwitch
-                {
-                    IsChecked = r.Get() is true,
-                    VerticalAlignment = VerticalAlignment.Center
-                };
-                System.Windows.Automation.AutomationProperties.SetName(toggle,r.Title);
-                if (r.Title == Strings.Overlay_Title || r.Title == Strings.Set_ShowServerDetails || r.Title == Strings.Set_DiscordRpc)
-                    toggle.IsEnabled = App.Settings.Prop.EnableActivityTracking;
-                toggle.Click += (_, _) =>
-                {
-                    r.Set(toggle.IsChecked == true);
-                    if (r.Title == Strings.Set_ActivityTracking) Rebuild();
-                };
-                right.Children.Add(toggle);
-            }
-
-            if (r.ActionClick is not null)
-            {
-                var btn = new Button
-                {
-                    Style = (Style)FindResource("LsGhostButton"),
-                    Content = r.ActionLabel ?? Strings.Tools_Open,
-                    Padding = new Thickness(12, 5, 12, 5),
-                    FontSize = 12,
-                    Margin = new Thickness(8, 0, 0, 0)
-                };
-                btn.Click += (_, _) => r.ActionClick();
-                right.Children.Add(btn);
-            }
-
-            Grid.SetColumn(right, 1);
-            grid.Children.Add(right);
-            border.Child = grid;
-            return border;
-        }
-
-        private static void ChangeLocale(string locale)
-        {
-            App.Settings.Prop.Locale = locale;
+                BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(12, 12, 12, 12), Child = layout
+            };
+            rowBorder.SetResourceReference(Border.BorderBrushProperty, "LsDivider");
+            return rowBorder;
         }
     }
 }

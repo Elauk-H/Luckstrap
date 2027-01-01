@@ -129,7 +129,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             App.Settings.Prop.AccentColor = "";
             App.Settings.Save();
             Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
-            (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
             RefreshSelections();
         }
 
@@ -170,7 +170,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             App.Settings.Save();
 
             Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
-            (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
             RefreshSelections();
         }
 
@@ -183,6 +183,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             var rgb = picker.Color;
             App.Settings.Prop.AccentColor = $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}";
             App.Settings.Save();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
             global::Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
             RefreshSelections();
         }
@@ -215,7 +216,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
             App.Settings.Save();
             Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
-            (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
         }
 
         private void CursorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -277,7 +278,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 }
 
                 App.Settings.Save();
-                (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+                if (!App.Settings.LastSaveSucceeded) return;
+                (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
 
                 WorkshopStatusBar.Title = Strings.Nav_AppearanceWorkshop;
                 WorkshopStatusBar.Message = Strings.Workshop_ModsSaved;

@@ -67,20 +67,9 @@ namespace Bloxstrap.UI.ViewModels.Settings
             get => App.Settings.Prop.EnableActivityTracking;
             set
             {
+                // The watcher gates activity-dependent features. Keep the user's choices for re-enabling.
                 App.Settings.Prop.EnableActivityTracking = value;
-
-                if (!value)
-                {
-                    ShowServerDetailsEnabled = value;
-                    DisableAppPatchEnabled = value;
-                    DiscordActivityEnabled = value;
-                    DiscordActivityJoinEnabled = value;
-
-                    OnPropertyChanged(nameof(ShowServerDetailsEnabled));
-                    OnPropertyChanged(nameof(DisableAppPatchEnabled));
-                    OnPropertyChanged(nameof(DiscordActivityEnabled));
-                    OnPropertyChanged(nameof(DiscordActivityJoinEnabled));
-                }
+                OnPropertyChanged(nameof(ActivityTrackingEnabled));
             }
         }
 

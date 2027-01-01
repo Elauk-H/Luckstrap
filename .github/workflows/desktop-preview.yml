@@ -1,7 +1,6 @@
-name: Desktop preview
+name: Desktop package
 on:
-  pull_request:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +24,7 @@ jobs:
           dotnet publish Bloxstrap/Bloxstrap.csproj -c Release -r win-x64
           --self-contained true -p:PublishSingleFile=false -p:EnableCompressionInSingleFile=false
           -p:IncludeNativeLibrariesForSelfExtract=false -p:LuckstrapVariant=full-folder
-          -p:CommitHash=${{ github.sha }} -p:CommitRef=preview/${{ github.run_id }}
+          -p:CommitHash=${{ github.sha }} -p:CommitRef=${{ github.ref_type }}/${{ github.ref_name }}
           -p:DebugType=None -p:DebugSymbols=false -o desktop
       - name: Verify dependencies and unpack a clean copy of the archive
         shell: python
@@ -48,13 +47,13 @@ jobs:
           for p in files+[manifest]: assert (Path('verify')/p.relative_to(src)).read_bytes()==p.read_bytes(),p
           print('Desktop ZIP SHA256:',hashlib.sha256(package.read_bytes()).hexdigest())
       - name: Test welcome and installed Chinese UI using unpacked payload
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
           LUCKSTRAP_DESKTOP_DIR: ${{ github.workspace }}\verify
           LUCKSTRAP_UI_SHOTS: ${{ runner.temp }}\luckstrap-ui-shots
         run: dotnet test Bloxstrap.Tests/Bloxstrap.Tests.csproj -c Release --filter "FullyQualifiedName~WindowsUiSmokeTests|FullyQualifiedName~DesktopRegressionTests" --logger "console;verbosity=normal"
       - name: Save Chinese UI screenshots from the unpacked app
-        if: always() && github.event_name == 'pull_request'
+        if: always() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
         uses: actions/upload-artifact@v7
         with:
           name: Luckstrap-UI-zh-CN
@@ -65,5 +64,4 @@ jobs:
         with:
           name: Luckstrap-Desktop-win-x64
           path: Luckstrap-Desktop-win-x64.zip
-          archive: false
           if-no-files-found: error
