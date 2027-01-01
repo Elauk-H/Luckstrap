@@ -253,6 +253,12 @@ namespace Bloxstrap.Tests
                 finally { graphics.ReleaseHdc(dc); }
             }
             image.Save(Path.Combine(folder, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+            if (name == "01-home")
+            {
+                // The middle of the unoccupied title bar must stay dark over a white desktop.
+                var background = image.GetPixel(image.Width / 2, 24);
+                Assert.True(background.GetBrightness() < .32f, $"Dark glass washed out: {background}");
+            }
         }
 
         private static string? PackageDir => Environment.GetEnvironmentVariable("LUCKSTRAP_DESKTOP_DIR");

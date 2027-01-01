@@ -221,9 +221,10 @@ namespace Bloxstrap.UI
 
             byte tintAlpha = mode switch
             {
-                Enums.BackdropMode.LiquidGlass => (byte)(isDark ? 136 : 166),
-                Enums.BackdropMode.Acrylic => (byte)(isDark ? 165 : 202),
-                Enums.BackdropMode.Mica => (byte)(isDark ? 222 : 231),
+                // Retain contrast even over a white desktop or a non-composited remote session.
+                Enums.BackdropMode.LiquidGlass => (byte)(isDark ? 227 : 218),
+                Enums.BackdropMode.Acrylic => (byte)(isDark ? 237 : 229),
+                Enums.BackdropMode.Mica => (byte)(isDark ? 244 : 237),
                 _ => (byte)255
             };
             Color accent = (window.TryFindResource("SystemAccentColorPrimaryBrush") as SolidColorBrush)?.Color ?? baseColor;
