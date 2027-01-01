@@ -64,7 +64,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         }
 
         internal static string AllowlistStatus(string key, IReadOnlySet<string>? list) =>
-            list is null || list.Count == 0 ? Strings.Shell_NotVerified :
+            list is null || list.Count == 0 ? Strings.Perf_Unknown :
             global::Bloxstrap.Utility.RobloxFastFlagAllowlist.IsAllowed(key, list) ? Strings.Perf_Allowed : Strings.Perf_Blocked;
 
         private static string DescribeFlag(string key) => key switch

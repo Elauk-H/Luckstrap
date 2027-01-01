@@ -51,7 +51,16 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           LUCKSTRAP_DESKTOP_DIR: ${{ github.workspace }}\verify
+          LUCKSTRAP_UI_SHOTS: ${{ runner.temp }}\luckstrap-ui-shots
         run: dotnet test Bloxstrap.Tests/Bloxstrap.Tests.csproj -c Release --filter "FullyQualifiedName~WindowsUiSmokeTests|FullyQualifiedName~DesktopRegressionTests" --logger "console;verbosity=normal"
+      - name: Save Chinese UI screenshots from the unpacked app
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Luckstrap-UI-zh-CN
+          path: ${{ runner.temp }}\luckstrap-ui-shots\*.png
+          retention-days: 7
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v7
         with:
           name: Luckstrap-Desktop-win-x64

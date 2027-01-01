@@ -78,8 +78,8 @@ namespace Bloxstrap.Tests
                 try
                 {
                     WaitFor(process, "home launch button", window => FindById(window, "LaunchRobloxButton"));
-                    // WPF-UI NavigationItem derives from ButtonBase without an automation peer, so it exposes
-                    // no InvokePattern. Use the home page quick button (a real Button) that opens the same page.
+                    if (PackageDir is not null)
+                        VerifyDesktopRoutes(process);
                     AutomationElement? PreviewControl(string id)
                     {
                         var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
@@ -134,6 +134,105 @@ namespace Bloxstrap.Tests
                 Registry.CurrentUser.DeleteSubKeyTree(App.UninstallKey, throwOnMissingSubKey: false);
                 Directory.Delete(directory, recursive: true);
             }
+        }
+
+        // Drive the published Chinese app, not the WPF views in the test process.
+        private static void VerifyDesktopRoutes(Process process)
+        {
+            AutomationElement Visible(string id) => WaitFor(process, id, w => FindById(w, id));
+            void Click(AutomationElement button) => Assert.IsType<InvokePattern>(button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            void Rail(string id)
+            {
+                var item = Visible(id);
+                Assert.IsType<SelectionItemPattern>(item.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+            }
+            void Home()
+            {
+                Rail("RailLaunch");
+                Visible("LaunchRobloxButton");
+            }
+            void SelectedTab(string name)
+            {
+                WaitFor(process, "selected tab: " + name, w =>
+                {
+                    var tabs = FindById(w, "HubTabs");
+                    var tab = tabs?.FindFirst(TreeScope.Descendants, new AndCondition(
+                        new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem),
+                        new PropertyCondition(AutomationElement.NameProperty, name)));
+                    return tab?.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var p) == true &&
+                        p is SelectionItemPattern selection && selection.Current.IsSelected ? tab : null;
+                });
+            }
+
+            Visible("HomeBackdropCombo");
+            CaptureWindow(process, "01-home");
+            Click(Visible("FriendsHeaderButton"));
+            Visible("CompactSearchBox");
+            CaptureWindow(process, "02-sidebar");
+            Click(Visible("FriendsHeaderButton"));
+            WaitFor(process, "sidebar collapsed", w => FindById(w, "CompactSearchBox") is { Current.IsOffscreen: false } ? null : FindById(w, "QuickCustomProfiles"));
+            Click(Visible("QuickCustomProfiles"));
+            Visible("ProfileList");
+            CaptureWindow(process, "03-custom-profiles");
+            Home();
+            Click(Visible("QuickLibrary"));
+            SelectedTab("快速启动");
+            Visible("ResultBox");
+            CaptureWindow(process, "04-library");
+            Home();
+            Click(Visible("QuickServers"));
+            SelectedTab("区服选择");
+            Visible("RegionBox");
+            Home();
+            Click(WaitFor(process, "appearance shortcut", w => FindByName(w, "进入外观工坊")));
+            Visible("RbLiquidGlass");
+            CaptureWindow(process, "05-appearance");
+            Rail("RailFriends");
+            Visible("FriendSearchBox");
+            Rail("RailAccounts");
+            Visible("CurrentName");
+            Rail("RailSettings");
+            Visible("FilterBox");
+            CaptureWindow(process, "06-settings");
+            foreach (var (name, target) in new[] {
+                ("快速启动", "ResultBox"), ("收藏游戏", "InputBox"), ("游戏快捷方式", "PickBox"),
+                ("启动器快捷方式", ""), ("工作室", "StateText"), ("区服选择", "RegionBox"), ("最近玩过", "EmptyText") })
+            {
+                Rail("RailTools");
+                var button = WaitFor(process, "tool: " + name, w => w.FindFirst(TreeScope.Descendants, new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+                    new PropertyCondition(AutomationElement.NameProperty, name))));
+                if (name == "快速启动") CaptureWindow(process, "07-tools");
+                Click(button);
+                SelectedTab(name);
+                if (target.Length > 0) Visible(target);
+                else WaitFor(process, "launcher shortcut settings", w => FindByName(w, "快捷方式"));
+            }
+            Home();
+        }
+
+        // Only the launched application's window on a clean hosted runner, never the desktop.
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
+
+        private static void CaptureWindow(Process process, string name)
+        {
+            if (Environment.GetEnvironmentVariable("LUCKSTRAP_UI_SHOTS") is not { Length: > 0 } folder) return;
+            Directory.CreateDirectory(folder);
+            Thread.Sleep(400); // Let the 220 ms page transition and layout complete.
+            process.Refresh();
+            var handle = process.MainWindowHandle;
+            var window = AutomationElement.FromHandle(handle);
+            Assert.Equal(process.Id, window.Current.ProcessId);
+            var bounds = window.Current.BoundingRectangle;
+            using var image = new System.Drawing.Bitmap((int)bounds.Width, (int)bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            using (var graphics = System.Drawing.Graphics.FromImage(image))
+            {
+                var dc = graphics.GetHdc();
+                try { Assert.True(PrintWindow(handle, dc, 2), "Could not capture " + name); }
+                finally { graphics.ReleaseHdc(dc); }
+            }
+            image.Save(Path.Combine(folder, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
         }
 
         private static string? PackageDir => Environment.GetEnvironmentVariable("LUCKSTRAP_DESKTOP_DIR");
