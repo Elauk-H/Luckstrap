@@ -56,6 +56,14 @@ namespace Bloxstrap.Tests
                 File.Copy(LauncherPath, Path.Combine(directory, "Luckstrap.exe"));
                 File.WriteAllText(Path.Combine(directory, "Settings.json"),
                     """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""");
+                File.WriteAllText(Path.Combine(directory, "State.json"), "{}");
+                File.WriteAllText(Path.Combine(directory, "RobloxState.json"), "{}");
+
+                // An installed launcher has a FastFlag file. Without it, startup opens a modal warning.
+                string clientSettings = Path.Combine(directory, "Modifications", "ClientSettings");
+                Directory.CreateDirectory(clientSettings);
+                File.WriteAllText(Path.Combine(clientSettings, "ClientAppSettings.json"), "{}");
+
                 using (var key = Registry.CurrentUser.CreateSubKey(App.UninstallKey))
                     key.SetValue("InstallLocation", directory);
 
