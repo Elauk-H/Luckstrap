@@ -324,9 +324,9 @@ namespace Bloxstrap.UI.Elements.Settings
             if (SettingSearch.Matches(title, query))
                 return true;
 
-            // XAML 里写的是 FrameworkElement.Tag（如 Tag="bloxstrap"）。
-            // Wpf.Ui 自己的 PageTag 只在 Content 是字符串时才自动填，这里一直是空串，不能只看它
-            string tag = !String.IsNullOrEmpty(item.PageTag) ? item.PageTag : item.Tag?.ToString() ?? "";
+            // XAML 里写的是 FrameworkElement.Tag（如 Tag="bloxstrap"）。Wpf.Ui 的 PageTag 会被自动填成
+            // 本地化后的 Content 文本（"performance & graphics" 之类），不能当标签用，统一走 TagOf
+            string tag = TagOf(item);
 
             if (tag.Contains(query, StringComparison.OrdinalIgnoreCase))
                 return true;
@@ -501,8 +501,14 @@ namespace Bloxstrap.UI.Elements.Settings
             SearchNoResults.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        /// <summary>
+        /// 导航项的稳定标签：XAML 里显式写的 FrameworkElement.Tag（如 Tag="performance"）。
+        /// Wpf.Ui 在 Content 是字符串时会把 PageTag 自动填成 Content 的小写文本（本地化后是
+        /// "performance &amp; graphics" 之类），拿它当标签会让首页快捷卡、搜索、侧栏还原全部对不上号，
+        /// 所以优先用 Tag，只有没写 Tag 的项才退回 PageTag。
+        /// </summary>
         private static string TagOf(Wpf.Ui.Controls.NavigationItem item)
-            => !String.IsNullOrEmpty(item.PageTag) ? item.PageTag : item.Tag?.ToString() ?? "";
+            => item.Tag is string tag && tag.Length > 0 ? tag : item.PageTag ?? "";
 
         /// <summary>搜索时只列本来就该出现的页面：隐藏的编辑器页、好友开关关掉的项都不能被搜出来</summary>
         private bool IsNavItemAvailable(Wpf.Ui.Controls.NavigationItem item)
