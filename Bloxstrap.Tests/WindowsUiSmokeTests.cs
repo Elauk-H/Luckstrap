@@ -71,8 +71,10 @@ namespace Bloxstrap.Tests
                 try
                 {
                     WaitFor(process, "home launch button", window => FindById(window, "LaunchRobloxButton"));
-                    var performance = WaitFor(process, "performance navigation",
-                        window => FindByName(window, Resources.Strings.Nav_Performance));
+                    // WPF-UI NavigationItem derives from ButtonBase without an automation peer, so it exposes
+                    // no InvokePattern. Use the home page quick button (a real Button) that opens the same page.
+                    var performance = WaitFor(process, "performance shortcut",
+                        window => FindById(window, "QuickPerfButton"));
                     Assert.IsType<InvokePattern>(performance.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
                     WaitFor(process, "performance flag table", window =>
                     {
