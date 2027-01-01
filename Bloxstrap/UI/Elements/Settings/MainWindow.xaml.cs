@@ -84,7 +84,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
             Loaded += (_, _) =>
             {
-                RootTitleBar.Title = "Luckstrap  " + App.DisplayVersion;
+                VersionTag.Text = App.DisplayVersion;
                 RefreshFriendNav();
                 LoadCurrentAccount();
             };
@@ -107,7 +107,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private static readonly HashSet<string> PrimaryNavTags = new(StringComparer.OrdinalIgnoreCase)
         {
-            "home", "workshop", "performance", "games", "accounts", "friends", "allsettings"
+            "home", "workshop", "performance", "games", "accounts", "friends", "tools", "allsettings"
         };
 
         private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
@@ -115,6 +115,7 @@ namespace Bloxstrap.UI.Elements.Settings
             RootFrame.Background = Brushes.Transparent;
             var pageType = RootFrame.Content?.GetType();
             UpdateFriendsRail();
+            UpdateRailState(pageType);
             if (pageType is null)
                 return;
 
@@ -134,6 +135,69 @@ namespace Bloxstrap.UI.Elements.Settings
                 AllSettingsNavItem.IsActive = !isPrimary || pageType == typeof(AllSettingsPage);
             }
         }
+
+        // ── 自绘外壳（标题栏 + 左侧窄栏）────────────────────────────────
+
+        /// <summary>按当前页面同步左侧窄栏的选中态（窄栏是自绘的 RadioButton，页面类型到 tag 的映射走导航项表）</summary>
+        private void UpdateRailState(Type? pageType)
+        {
+            string? currentTag = null;
+            if (pageType is not null)
+            {
+                var item = _navItems.FirstOrDefault(x => x.PageType == pageType);
+                if (item is not null)
+                    currentTag = TagOf(item);
+            }
+
+            RadioButton[] railItems =
+            {
+                RailLaunch, RailProfiles, RailAppearance, RailFriends, RailAccounts, RailTools, RailSettings
+            };
+
+            foreach (var rail in railItems)
+            {
+                bool active = currentTag is not null &&
+                    String.Equals(rail.Tag as string, currentTag, StringComparison.OrdinalIgnoreCase);
+                if (rail.IsChecked != active)
+                    rail.IsChecked = active;
+            }
+        }
+
+        private void Rail_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement { Tag: string tag })
+                NavigateToTag(tag);
+        }
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                ToggleMaximize();
+                return;
+            }
+
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                try
+                {
+                    DragMove();
+                }
+                catch (InvalidOperationException)
+                {
+                    // 鼠标已经松开时 DragMove 会抛异常，忽略
+                }
+            }
+        }
+
+        private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+        private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+        private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void ToggleMaximize()
+            => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
         private void FriendsToggle_Changed(object sender, RoutedEventArgs e) => UpdateFriendsRail();
 

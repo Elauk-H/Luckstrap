@@ -3193,4 +3193,64 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Overlay_Volume" xml:space="preserve">
     <value>游戏音量</value>
   </data>
+  <data name="Rail_Launch" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="Rail_Profiles" xml:space="preserve">
+    <value>方案</value>
+  </data>
+  <data name="Rail_Appearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="Rail_Friends" xml:space="preserve">
+    <value>好友</value>
+  </data>
+  <data name="Rail_Accounts" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="Rail_Tools" xml:space="preserve">
+    <value>工具箱</value>
+  </data>
+  <data name="Rail_Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Home_Greeting" xml:space="preserve">
+    <value>欢迎回来</value>
+  </data>
+  <data name="Home_ReadySubtitle" xml:space="preserve">
+    <value>当前方案 {0} · 已就绪</value>
+  </data>
+  <data name="Home_CurrentProfileFormat" xml:space="preserve">
+    <value>当前方案：{0}</value>
+  </data>
+  <data name="Home_ChangeProfile" xml:space="preserve">
+    <value>更改方案</value>
+  </data>
+  <data name="Home_FpsLimit" xml:space="preserve">
+    <value>帧率上限</value>
+  </data>
+  <data name="Home_Quality" xml:space="preserve">
+    <value>画面质量</value>
+  </data>
+  <data name="Home_QualityDefault" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="Home_ConfigTitle" xml:space="preserve">
+    <value>参数配置</value>
+  </data>
+  <data name="Home_ConfigWritten" xml:space="preserve">
+    <value>已写入</value>
+  </data>
+  <data name="Home_ApplyTiming" xml:space="preserve">
+    <value>生效时机</value>
+  </data>
+  <data name="Home_ApplyTimingValue" xml:space="preserve">
+    <value>重新进入服务器后</value>
+  </data>
+  <data name="Home_ViewFlags" xml:space="preserve">
+    <value>查看参数</value>
+  </data>
+  <data name="Home_NetworkDiag" xml:space="preserve">
+    <value>网络诊断</value>
+  </data>
 </root>

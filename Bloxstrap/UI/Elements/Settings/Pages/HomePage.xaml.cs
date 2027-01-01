@@ -1,63 +1,18 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Shapes;
 
 using Bloxstrap.Models;
-using Bloxstrap.UI.ViewModels.Settings;
 
 namespace Bloxstrap.UI.Elements.Settings.Pages
 {
     /// <summary>
-    /// 启动器新首页：主操作「立即启动 Roblox」、当前性能方案、主题与玻璃材质速切、四个常用快捷入口
+    /// 启动器首页（控制台）：问候 + 当前方案卡（含启动按钮）+ 参数配置卡 + 底部提示条
     /// </summary>
     public partial class HomePage
     {
-        public class HomeBackdropItem
-        {
-            public BackdropMode Mode { get; set; }
-            public string Label { get; set; } = "";
-            public override string ToString() => Label;
-        }
-
-        public class HomeAppearanceContext
-        {
-            public List<string> BackdropModes => new()
-            {
-                Strings.Backdrop_LiquidGlass,
-                Strings.Backdrop_Mica,
-                Strings.Backdrop_Acrylic,
-                Strings.Backdrop_Solid
-            };
-
-            public string SelectedBackdrop
-            {
-                get => App.Settings.Prop.BackdropMode switch
-                {
-                    BackdropMode.Mica => Strings.Backdrop_Mica,
-                    BackdropMode.Acrylic => Strings.Backdrop_Acrylic,
-                    BackdropMode.Solid => Strings.Backdrop_Solid,
-                    _ => Strings.Backdrop_LiquidGlass
-                };
-                set
-                {
-                    App.Settings.Prop.BackdropMode = value switch
-                    {
-                        var v when v == Strings.Backdrop_Mica => BackdropMode.Mica,
-                        var v when v == Strings.Backdrop_Acrylic => BackdropMode.Acrylic,
-                        var v when v == Strings.Backdrop_Solid => BackdropMode.Solid,
-                        _ => BackdropMode.LiquidGlass
-                    };
-                    App.Settings.Save();
-                    Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
-                }
-            }
-        }
-
         public HomePage()
         {
             InitializeComponent();
-            DataContext = new HomeAppearanceContext();
             Loaded += (_, _) => RefreshHomeState();
         }
 
@@ -79,45 +34,46 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 }
             }
 
-            var allowlist = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
-            int allowed = current.Keys.Count(key => global::Bloxstrap.Utility.RobloxFastFlagAllowlist.IsAllowed(key, allowlist));
-            FlagSummary.Text = allowlist is null || allowlist.Count == 0
-                ? $"{Strings.Perf_Allowlist}: {Strings.Perf_Unknown}"
-                : $"{Strings.Perf_Allowed}: {allowed}    {Strings.Perf_Blocked}: {current.Count - allowed}";
+            // 2. 关键指标：帧率上限与画质档位，取当前实际写入的 flag，没有就显示默认
+            string fps = current.TryGetValue("DFIntTaskSchedulerTargetFps", out object? fpsObj) && fpsObj?.ToString() is { Length: > 0 } fpsText
+                ? fpsText + " FPS"
+                : Strings.Perf_Tags_FPS_Default;
+            string quality = current.TryGetValue("DFIntTextureQualityOverride", out object? texObj) && texObj?.ToString() is { Length: > 0 } texText
+                ? texText
+                : Strings.Home_QualityDefault;
 
+            GreetingText.Text = Strings.Home_Greeting;
+            HomeSubtitle.Text = String.Format(Strings.Home_ReadySubtitle, matchedName);
+
+            ActiveProfileLabel.Text = String.Format(Strings.Home_CurrentProfileFormat, matchedName);
             ActiveProfileName.Text = matchedName;
             ActiveProfileDesc.Text = matchedDesc;
 
-            // 2. 主题色板：展示最常用的 6 套彩色主题色圆，点击即换整套主题（配色 + 强调色）
-            HomeThemeSwatches.Children.Clear();
-            string[] styles = { "Forest", "DeepBlue", "Violet", "Amber", "Glacier", "Rose" };
-            string[] accents = { "#22C55E", "#3B82F6", "#A855F7", "#F97316", "#22D3EE", "#F43F5E" };
+            FpsValue.Text = fps;
+            QualityValue.Text = quality;
+            LaunchSub.Text = matchedName + " · " + fps;
 
-            for (int i = 0; i < styles.Length; i++)
-            {
-                string style = styles[i];
-                string accent = accents[i];
+            ConfigDesc.Text = matchedName + " · " + fps;
+            ConfigIconText.Text = fps.Replace(" FPS", "");
 
-                var ring = new Border
-                {
-                    Width = 28,
-                    Height = 28,
-                    CornerRadius = new CornerRadius(14),
-                    Margin = new Thickness(0, 0, 8, 0),
-                    Background = (Brush)new BrushConverter().ConvertFromString(accent)!,
-                    BorderThickness = App.Settings.Prop.ThemeStyle == style ? new Thickness(2.5) : new Thickness(0),
-                    BorderBrush = new SolidColorBrush(Colors.White),
-                    Cursor = System.Windows.Input.Cursors.Hand,
-                    Tag = (StyleName: style, Accent: accent),
-                    ToolTip = style
-                };
-                ring.MouseLeftButtonUp += ThemeSwatch_Click;
-                HomeThemeSwatches.Children.Add(ring);
-            }
+            // 3. 官方白名单状态
+            var allowlist = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
+            int allowed = current.Keys.Count(key => global::Bloxstrap.Utility.RobloxFastFlagAllowlist.IsAllowed(key, allowlist));
+            int blocked = current.Count - allowed;
+            bool allowlistKnown = allowlist is not null && allowlist.Count > 0;
 
-            // 刷新下拉选中态而不触发 setter 无限循环
-            HomeBackdropCombo.ItemsSource = new[] { Strings.Backdrop_LiquidGlass, Strings.Backdrop_Mica, Strings.Backdrop_Acrylic, Strings.Backdrop_Solid };
-            HomeBackdropCombo.Text = ((HomeAppearanceContext)DataContext).SelectedBackdrop;
+            string allowText = !allowlistKnown ? Strings.Perf_Unknown
+                : blocked == 0 ? Strings.Perf_Allowed
+                : Strings.Perf_Blocked + " (" + blocked + ")";
+
+            AllowlistPill.Text = allowText;
+            AllowlistValue.Text = allowText;
+            FlagSummary.Text = !allowlistKnown
+                ? $"{Strings.Perf_Allowlist}: {Strings.Perf_Unknown}"
+                : $"{Strings.Perf_Allowed}: {allowed}    {Strings.Perf_Blocked}: {blocked}";
+
+            ConfigBadge.Text = App.FastFlags.Changed ? Strings.Menu_UnsavedIndicator : Strings.Home_ConfigWritten;
+            ChannelPill.Text = fps;
         }
 
         private static bool IsSubsetMatch(Dictionary<string, string> preset, Dictionary<string, object> current)
@@ -129,23 +85,6 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     return false;
             }
             return true;
-        }
-
-        private void ThemeSwatch_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (sender is not Border { Tag: ValueTuple<string, string> info })
-                return;
-
-            App.Settings.Prop.Theme = Enums.Theme.Dark;
-            App.Settings.Prop.ThemeStyle = info.Item1;
-            App.Settings.Prop.AccentColor = info.Item2;
-            App.Settings.Save();
-            Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
-
-            if (Window.GetWindow(this) is MainWindow mw)
-                mw.MarkAllSaved();
-
-            RefreshHomeState();
         }
 
         private void LaunchRoblox_Click(object sender, RoutedEventArgs e)
@@ -174,11 +113,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private void OpenPerformance_Click(object sender, RoutedEventArgs e)
             => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("performance");
 
-        private void OpenCustomProfiles_Click(object sender, RoutedEventArgs e)
-            => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("ffprofiles");
-
-        private void OpenWorkshopLink_Click(object sender, RoutedEventArgs e)
-            => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("workshop");
+        private void OpenNetworkTest_Click(object sender, RoutedEventArgs e)
+            => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("nettest");
 
         private void NavigateSidePage_Click(object sender, RoutedEventArgs e)
         {

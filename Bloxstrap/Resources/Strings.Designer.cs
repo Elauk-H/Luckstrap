@@ -8386,5 +8386,165 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Menu.Network.LocalConflict_FleasionClean", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Launch.
+        /// </summary>
+        public static string Rail_Launch {
+            get {
+                return ResourceManager.GetString("Rail_Launch", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Profiles.
+        /// </summary>
+        public static string Rail_Profiles {
+            get {
+                return ResourceManager.GetString("Rail_Profiles", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Appearance.
+        /// </summary>
+        public static string Rail_Appearance {
+            get {
+                return ResourceManager.GetString("Rail_Appearance", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Friends.
+        /// </summary>
+        public static string Rail_Friends {
+            get {
+                return ResourceManager.GetString("Rail_Friends", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Accounts.
+        /// </summary>
+        public static string Rail_Accounts {
+            get {
+                return ResourceManager.GetString("Rail_Accounts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Toolbox.
+        /// </summary>
+        public static string Rail_Tools {
+            get {
+                return ResourceManager.GetString("Rail_Tools", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string Rail_Settings {
+            get {
+                return ResourceManager.GetString("Rail_Settings", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Welcome back.
+        /// </summary>
+        public static string Home_Greeting {
+            get {
+                return ResourceManager.GetString("Home_Greeting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current profile: {0} · ready to launch.
+        /// </summary>
+        public static string Home_ReadySubtitle {
+            get {
+                return ResourceManager.GetString("Home_ReadySubtitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current profile: {0}.
+        /// </summary>
+        public static string Home_CurrentProfileFormat {
+            get {
+                return ResourceManager.GetString("Home_CurrentProfileFormat", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Change profile.
+        /// </summary>
+        public static string Home_ChangeProfile {
+            get {
+                return ResourceManager.GetString("Home_ChangeProfile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Frame rate cap.
+        /// </summary>
+        public static string Home_FpsLimit {
+            get {
+                return ResourceManager.GetString("Home_FpsLimit", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Visual quality.
+        /// </summary>
+        public static string Home_Quality {
+            get {
+                return ResourceManager.GetString("Home_Quality", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Default.
+        /// </summary>
+        public static string Home_QualityDefault {
+            get {
+                return ResourceManager.GetString("Home_QualityDefault", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Configuration.
+        /// </summary>
+        public static string Home_ConfigTitle {
+            get {
+                return ResourceManager.GetString("Home_ConfigTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Written.
+        /// </summary>
+        public static string Home_ConfigWritten {
+            get {
+                return ResourceManager.GetString("Home_ConfigWritten", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Takes effect.
+        /// </summary>
+        public static string Home_ApplyTiming {
+            get {
+                return ResourceManager.GetString("Home_ApplyTiming", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to After rejoining a server.
+        /// </summary>
+        public static string Home_ApplyTimingValue {
+            get {
+                return ResourceManager.GetString("Home_ApplyTimingValue", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to View flags.
+        /// </summary>
+        public static string Home_ViewFlags {
+            get {
+                return ResourceManager.GetString("Home_ViewFlags", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Network diagnostics.
+        /// </summary>
+        public static string Home_NetworkDiag {
+            get {
+                return ResourceManager.GetString("Home_NetworkDiag", resourceCulture);
+            }
+        }
     }
 }

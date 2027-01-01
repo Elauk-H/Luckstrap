@@ -3183,4 +3183,64 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Overlay_Volume" xml:space="preserve">
     <value>Roblox volume</value>
   </data>
+  <data name="Rail_Launch" xml:space="preserve">
+    <value>Launch</value>
+  </data>
+  <data name="Rail_Profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Rail_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Rail_Friends" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="Rail_Accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="Rail_Tools" xml:space="preserve">
+    <value>Toolbox</value>
+  </data>
+  <data name="Rail_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Home_Greeting" xml:space="preserve">
+    <value>Welcome back</value>
+  </data>
+  <data name="Home_ReadySubtitle" xml:space="preserve">
+    <value>Current profile: {0} · ready to launch</value>
+  </data>
+  <data name="Home_CurrentProfileFormat" xml:space="preserve">
+    <value>Current profile: {0}</value>
+  </data>
+  <data name="Home_ChangeProfile" xml:space="preserve">
+    <value>Change profile</value>
+  </data>
+  <data name="Home_FpsLimit" xml:space="preserve">
+    <value>Frame rate cap</value>
+  </data>
+  <data name="Home_Quality" xml:space="preserve">
+    <value>Visual quality</value>
+  </data>
+  <data name="Home_QualityDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Home_ConfigTitle" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="Home_ConfigWritten" xml:space="preserve">
+    <value>Written</value>
+  </data>
+  <data name="Home_ApplyTiming" xml:space="preserve">
+    <value>Takes effect</value>
+  </data>
+  <data name="Home_ApplyTimingValue" xml:space="preserve">
+    <value>After rejoining a server</value>
+  </data>
+  <data name="Home_ViewFlags" xml:space="preserve">
+    <value>View flags</value>
+  </data>
+  <data name="Home_NetworkDiag" xml:space="preserve">
+    <value>Network diagnostics</value>
+  </data>
 </root>
