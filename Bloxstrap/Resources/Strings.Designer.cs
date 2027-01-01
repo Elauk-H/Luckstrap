@@ -8906,5 +8906,69 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Overlay_HotkeyHint", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Glacier.
+        /// </summary>
+        public static string Theme_Glacier {
+            get {
+                return ResourceManager.GetString("Theme_Glacier", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Rose Noir.
+        /// </summary>
+        public static string Theme_RoseNoir {
+            get {
+                return ResourceManager.GetString("Theme_RoseNoir", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Sakura.
+        /// </summary>
+        public static string Theme_Sakura {
+            get {
+                return ResourceManager.GetString("Theme_Sakura", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Aurora.
+        /// </summary>
+        public static string Theme_Aurora {
+            get {
+                return ResourceManager.GetString("Theme_Aurora", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Mint.
+        /// </summary>
+        public static string Theme_Mint {
+            get {
+                return ResourceManager.GetString("Theme_Mint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Sunset.
+        /// </summary>
+        public static string Theme_Sunset {
+            get {
+                return ResourceManager.GetString("Theme_Sunset", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to OLED Black.
+        /// </summary>
+        public static string Theme_OledBlack {
+            get {
+                return ResourceManager.GetString("Theme_OledBlack", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Deep Ocean.
+        /// </summary>
+        public static string Theme_DeepOcean {
+            get {
+                return ResourceManager.GetString("Theme_DeepOcean", resourceCulture);
+            }
+        }
     }
 }

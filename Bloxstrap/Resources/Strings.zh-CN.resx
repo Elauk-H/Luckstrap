@@ -3388,4 +3388,28 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Overlay_HotkeyHint" xml:space="preserve">
     <value>Ctrl+Shift+L 显示 / 隐藏悬浮窗</value>
   </data>
+  <data name="Theme_Glacier" xml:space="preserve">
+    <value>冰川青</value>
+  </data>
+  <data name="Theme_RoseNoir" xml:space="preserve">
+    <value>玫瑰酒红</value>
+  </data>
+  <data name="Theme_Sakura" xml:space="preserve">
+    <value>樱花粉</value>
+  </data>
+  <data name="Theme_Aurora" xml:space="preserve">
+    <value>极光紫</value>
+  </data>
+  <data name="Theme_Mint" xml:space="preserve">
+    <value>薄荷青</value>
+  </data>
+  <data name="Theme_Sunset" xml:space="preserve">
+    <value>落日珊瑚</value>
+  </data>
+  <data name="Theme_OledBlack" xml:space="preserve">
+    <value>墨黑 OLED</value>
+  </data>
+  <data name="Theme_DeepOcean" xml:space="preserve">
+    <value>深洋蓝</value>
+  </data>
 </root>

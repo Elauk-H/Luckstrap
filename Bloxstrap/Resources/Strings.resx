@@ -3378,4 +3378,28 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Overlay_HotkeyHint" xml:space="preserve">
     <value>Ctrl+Shift+L to show / hide overlay</value>
   </data>
+  <data name="Theme_Glacier" xml:space="preserve">
+    <value>Glacier</value>
+  </data>
+  <data name="Theme_RoseNoir" xml:space="preserve">
+    <value>Rose Noir</value>
+  </data>
+  <data name="Theme_Sakura" xml:space="preserve">
+    <value>Sakura</value>
+  </data>
+  <data name="Theme_Aurora" xml:space="preserve">
+    <value>Aurora</value>
+  </data>
+  <data name="Theme_Mint" xml:space="preserve">
+    <value>Mint</value>
+  </data>
+  <data name="Theme_Sunset" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="Theme_OledBlack" xml:space="preserve">
+    <value>OLED Black</value>
+  </data>
+  <data name="Theme_DeepOcean" xml:space="preserve">
+    <value>Deep Ocean</value>
+  </data>
 </root>

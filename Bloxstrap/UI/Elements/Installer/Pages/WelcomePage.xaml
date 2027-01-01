@@ -21,11 +21,19 @@
         <TextBlock x:Name="WelcomeVersionText" Margin="0,5,0,0" FontSize="12.5"
                    Foreground="{StaticResource LsText2}" />
 
-        <!-- 语言切换已移到窗口右上角胶囊；保留原控件供代码后置初始化 -->
-        <StackPanel Visibility="Collapsed">
-            <ComboBox x:Name="LanguagePicker" MinWidth="215" DisplayMemberPath="Value" SelectedValuePath="Key" />
-            <ui:Button Content="{x:Static resources:Strings.Common_OK}" Click="ApplyLanguage_Click" />
-        </StackPanel>
+        <!-- 语言选择行：与右上角胶囊并存，保留可自动化访问的 LanguagePicker -->
+        <Border Style="{StaticResource LsCard}" Margin="0,14,0,0" Padding="14,9" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <ui:SymbolIcon Symbol="Globe24" FontSize="16" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                <TextBlock Text="{x:Static resources:Strings.Dialog_LanguageSelector_Header}" FontSize="12.5"
+                           Margin="8,0,12,0" VerticalAlignment="Center" Foreground="{StaticResource LsText2}" />
+                <ComboBox x:Name="LanguagePicker" MinWidth="200" VerticalAlignment="Center"
+                          DisplayMemberPath="Value" SelectedValuePath="Key" />
+                <Button Style="{StaticResource LsGhostButton}" Margin="8,0,0,0" Padding="10,5" FontSize="12"
+                        Content="{x:Static resources:Strings.Common_OK}" Click="ApplyLanguage_Click" />
+            </StackPanel>
+        </Border>
 
         <Border Style="{StaticResource LsCard}" Margin="0,20,0,0" Padding="20,16" MaxWidth="860" HorizontalAlignment="Left">
             <StackPanel>
