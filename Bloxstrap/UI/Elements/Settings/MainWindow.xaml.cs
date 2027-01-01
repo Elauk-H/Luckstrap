@@ -203,20 +203,32 @@ namespace Bloxstrap.UI.Elements.Settings
                 ? System.Windows.WindowState.Normal
                 : System.Windows.WindowState.Maximized;
 
-        private void FriendsToggle_Changed(object sender, RoutedEventArgs e) => UpdateFriendsRail();
+        private bool _friendsRailOpen;
+
+        private void FriendsHeader_Click(object sender, RoutedEventArgs e)
+        {
+            _friendsRailOpen = !_friendsRailOpen;
+            UpdateFriendsRail();
+        }
+
+        private void CollapseFriendsRail_Click(object sender, RoutedEventArgs e)
+        {
+            _friendsRailOpen = false;
+            UpdateFriendsRail();
+        }
 
         private void UpdateFriendsRail()
         {
-            if (FriendsFrame is null)
+            if (FriendsFrame is null || FriendsRail is null)
                 return;
 
-            bool visible = RootFrame.Content is HomePage && App.Settings.Prop.ShowFriends;
+            bool visible = _friendsRailOpen;
             FriendsRail.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-            bool expanded = visible && FriendsToggle.IsChecked == true;
-            FriendsFrame.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-            if (expanded && FriendsFrame.Content is null)
-                FriendsFrame.Content = new FriendsPage();
-            else if (!expanded && FriendsFrame.Content is not null)
+            FriendsFrame.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+
+            if (visible && FriendsFrame.Content is null)
+                FriendsFrame.Content = new FriendsPage(compact: true);
+            else if (!visible && FriendsFrame.Content is not null)
                 FriendsFrame.Content = null;
         }
 
@@ -813,6 +825,7 @@ namespace Bloxstrap.UI.Elements.Settings
         public void RefreshFriendNav()
         {
             bool show = App.Settings.Prop.ShowFriends;
+            _friendsRailOpen = show;
             // 记下开关本身的意图，搜索过滤完之后按这个还原
             _defaultNavVisibility[FriendsNavItem] = show ? Visibility.Visible : Visibility.Collapsed;
             UpdateFriendsRail();

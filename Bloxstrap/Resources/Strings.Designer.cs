@@ -8682,5 +8682,85 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Tools_Open", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Search friends.
+        /// </summary>
+        public static string Friends_Search {
+            get {
+                return ResourceManager.GetString("Friends_Search", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Friends list.
+        /// </summary>
+        public static string Friends_SidebarTitle {
+            get {
+                return ResourceManager.GetString("Friends_SidebarTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Quick-join is also available in the right friends bar.
+        /// </summary>
+        public static string Friends_SidebarHint {
+            get {
+                return ResourceManager.GetString("Friends_SidebarHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Collapse.
+        /// </summary>
+        public static string Friends_Collapse {
+            get {
+                return ResourceManager.GetString("Friends_Collapse", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to + Add account.
+        /// </summary>
+        public static string Accounts_AddAccount {
+            get {
+                return ResourceManager.GetString("Accounts_AddAccount", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Switch to this account.
+        /// </summary>
+        public static string Accounts_SwitchHere {
+            get {
+                return ResourceManager.GetString("Accounts_SwitchHere", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string Accounts_Remove {
+            get {
+                return ResourceManager.GetString("Accounts_Remove", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Switching accounts only changes the login used the next time Luckstrap launches Roblox; it does not run multiple game instances at once..
+        /// </summary>
+        public static string Accounts_SwitchNote {
+            get {
+                return ResourceManager.GetString("Accounts_SwitchNote", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Selected account details.
+        /// </summary>
+        public static string Accounts_EditSelected {
+            get {
+                return ResourceManager.GetString("Accounts_EditSelected", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Overwrite login.
+        /// </summary>
+        public static string Accounts_OverwriteShort {
+            get {
+                return ResourceManager.GetString("Accounts_OverwriteShort", resourceCulture);
+            }
+        }
     }
 }

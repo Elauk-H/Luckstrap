@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -44,6 +44,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
     {
         public string Title { get; set; } = "";
         public List<FriendItem> Members { get; set; } = new();
+        public int Columns { get; set; } = 2;
     }
 
     /// <summary>
@@ -100,9 +101,38 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private int _shownCount = -1;
         private int _shownInGame = -1;
 
-        public FriendsPage()
+        public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
+            nameof(IsCompact), typeof(bool), typeof(FriendsPage), new PropertyMetadata(false));
+
+        public bool IsCompact
         {
+            get => (bool)GetValue(IsCompactProperty);
+            set => SetValue(IsCompactProperty, value);
+        }
+
+        private string _searchText = "";
+
+        public FriendsPage() : this(false)
+        {
+        }
+
+        public FriendsPage(bool compact)
+        {
+            IsCompact = compact;
             InitializeComponent();
+
+            if (compact)
+            {
+                RootStack.Margin = new Thickness(4, 2, 6, 10);
+                PageHeaderPanel.Visibility = Visibility.Collapsed;
+                ToolbarCard.Padding = new Thickness(6);
+                ToolbarCard.Margin = new Thickness(0, 0, 0, 8);
+                RefreshLabel.Visibility = Visibility.Collapsed;
+                SortBox.Visibility = Visibility.Collapsed;
+                CountText.Visibility = Visibility.Collapsed;
+                CompactSearchBox.Visibility = Visibility.Visible;
+                CompactSearchBox.Width = 150;
+            }
 
             _timer.Tick += async (_, _) => await ReloadAsync(true);
 
@@ -315,16 +345,29 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             var items = _friends.Select(MakeItem).ToList();
             _rendered = items;
 
+            var view = String.IsNullOrWhiteSpace(_searchText)
+                ? items
+                : items.Where(x => x.Title.Contains(_searchText, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (view.Count == 0)
+            {
+                SectionList.ItemsSource = null;
+                ClearCount();
+                SetState(Strings.Friends_Empty, SymbolRegular.People24, false);
+                return;
+            }
+
             List<FriendSection> sections;
 
             if (_sort == SortMode.Status)
             {
-                sections = items
+                sections = view
                     .GroupBy(x => x.Rank)
                     .OrderBy(g => g.Key)
                     .Select(g => new FriendSection
                     {
-                        Title = $"{SectionTitle(g.Key)} · {g.Count()}",
+                        Title = $"{SectionTitle(g.Key)}  {g.Count()}",
+                        Columns = g.Key == 1 ? 3 : 2,
                         Members = g.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).ToList()
                     })
                     .ToList();
@@ -332,14 +375,15 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             else
             {
                 IEnumerable<FriendItem> ordered = _sort == SortMode.NameAsc
-                    ? items.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase)
-                    : items.OrderByDescending(x => x.Title, StringComparer.CurrentCultureIgnoreCase);
+                    ? view.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase)
+                    : view.OrderByDescending(x => x.Title, StringComparer.CurrentCultureIgnoreCase);
 
                 sections = new List<FriendSection>
                 {
                     new()
                     {
-                        Title = $"{Strings.Friends_Title} · {items.Count}",
+                        Title = $"{Strings.Friends_Title} · {view.Count}",
+                        Columns = 2,
                         Members = ordered.ToList()
                     }
                 };
@@ -348,9 +392,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             SectionList.ItemsSource = sections;
             StatePanel.Visibility = Visibility.Collapsed;
 
-            int inGame = items.Count(x => x.Rank == 0);
+            int inGame = view.Count(x => x.Rank == 0);
 
-            AnimateCount(items.Count, inGame);
+            AnimateCount(view.Count, inGame);
         }
 
         /// <summary>清空计数，同时停掉还没滚完的动画。</summary>
@@ -564,6 +608,14 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             SetPollInterval(true);
             await ReloadAsync(false);
+        }
+
+        private void OnFriendSearchChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            _searchText = (sender as System.Windows.Controls.TextBox)?.Text?.Trim() ?? "";
+
+            if (SectionList is not null)
+                Render();
         }
 
         private void OnSortChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

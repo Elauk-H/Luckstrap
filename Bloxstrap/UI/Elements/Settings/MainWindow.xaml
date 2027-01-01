@@ -61,6 +61,14 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                <Button x:Name="FriendsHeaderButton" Style="{StaticResource LsGhostButton}" Height="32" Padding="10,4" Margin="0,0,8,0"
+                        Click="FriendsHeader_Click" AutomationProperties.Name="{x:Static resources:Strings.Rail_Friends}"
+                        ToolTip="{x:Static resources:Strings.Rail_Friends}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="People24" FontSize="15" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static resources:Strings.Rail_Friends}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <ui:TextBox x:Name="SearchBox" Width="190" Height="32" FontSize="12.5" Margin="0,0,8,0" VerticalAlignment="Center"
                             PlaceholderText="{x:Static resources:Strings.Menu_Search_Placeholder}"
                             Icon="Search24"
@@ -199,17 +207,25 @@
 
                     <Frame x:Name="RootFrame" Grid.Column="0" Background="Transparent" />
 
-                    <Border x:Name="FriendsRail" Grid.Column="1" Width="320" Visibility="Collapsed"
+                    <Border x:Name="FriendsRail" Grid.Column="1" Width="236" Visibility="Collapsed"
                             BorderBrush="{StaticResource LsDivider}" BorderThickness="1,0,0,0" Background="#380A1014">
-                        <DockPanel>
-                            <ToggleButton x:Name="FriendsToggle" DockPanel.Dock="Top" HorizontalAlignment="Right" Margin="0,8,10,0"
-                                          Style="{StaticResource LsGhostToggle}"
-                                          AutomationProperties.Name="{x:Static resources:Strings.Friends_Title}" ToolTip="{x:Static resources:Strings.Friends_Title}"
-                                          Checked="FriendsToggle_Changed" Unchecked="FriendsToggle_Changed">
-                                <ui:SymbolIcon Symbol="People24" FontSize="16" />
-                            </ToggleButton>
-                            <Frame x:Name="FriendsFrame" NavigationUIVisibility="Hidden" Visibility="Collapsed" Background="Transparent" />
-                        </DockPanel>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="14,10,10,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Friends_SidebarTitle}"
+                                           FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Style="{StaticResource LsGhostButton}" Padding="8,3" FontSize="11.5"
+                                        Click="CollapseFriendsRail_Click" Content="{x:Static resources:Strings.Friends_Collapse}" />
+                            </Grid>
+                            <Frame Grid.Row="1" x:Name="FriendsFrame" NavigationUIVisibility="Hidden" Background="Transparent" />
+                        </Grid>
                     </Border>
                 </Grid>
 

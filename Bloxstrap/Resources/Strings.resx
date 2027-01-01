@@ -3294,4 +3294,34 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Tools_Open" xml:space="preserve">
     <value>Open</value>
   </data>
+  <data name="Friends_Search" xml:space="preserve">
+    <value>Search friends</value>
+  </data>
+  <data name="Friends_SidebarTitle" xml:space="preserve">
+    <value>Friends list</value>
+  </data>
+  <data name="Friends_SidebarHint" xml:space="preserve">
+    <value>Quick-join is also available in the right friends bar</value>
+  </data>
+  <data name="Friends_Collapse" xml:space="preserve">
+    <value>Collapse</value>
+  </data>
+  <data name="Accounts_AddAccount" xml:space="preserve">
+    <value>+ Add account</value>
+  </data>
+  <data name="Accounts_SwitchHere" xml:space="preserve">
+    <value>Switch to this account</value>
+  </data>
+  <data name="Accounts_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Accounts_SwitchNote" xml:space="preserve">
+    <value>Switching accounts only changes the login used the next time Luckstrap launches Roblox; it does not run multiple game instances at once.</value>
+  </data>
+  <data name="Accounts_EditSelected" xml:space="preserve">
+    <value>Selected account details</value>
+  </data>
+  <data name="Accounts_OverwriteShort" xml:space="preserve">
+    <value>Overwrite login</value>
+  </data>
 </root>

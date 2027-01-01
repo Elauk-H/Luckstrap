@@ -3304,4 +3304,34 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Tools_Open" xml:space="preserve">
     <value>查看</value>
   </data>
+  <data name="Friends_Search" xml:space="preserve">
+    <value>搜索好友昵称</value>
+  </data>
+  <data name="Friends_SidebarTitle" xml:space="preserve">
+    <value>好友列表</value>
+  </data>
+  <data name="Friends_SidebarHint" xml:space="preserve">
+    <value>右侧好友栏也可快速加入</value>
+  </data>
+  <data name="Friends_Collapse" xml:space="preserve">
+    <value>收起</value>
+  </data>
+  <data name="Accounts_AddAccount" xml:space="preserve">
+    <value>+ 添加账号</value>
+  </data>
+  <data name="Accounts_SwitchHere" xml:space="preserve">
+    <value>切换到此账号</value>
+  </data>
+  <data name="Accounts_Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Accounts_SwitchNote" xml:space="preserve">
+    <value>切换账号只替换 Luckstrap 下一次启动游戏所用的登录状态，不会同时运行多个游戏实例。</value>
+  </data>
+  <data name="Accounts_EditSelected" xml:space="preserve">
+    <value>选中账号资料</value>
+  </data>
+  <data name="Accounts_OverwriteShort" xml:space="preserve">
+    <value>覆盖登录态</value>
+  </data>
 </root>
