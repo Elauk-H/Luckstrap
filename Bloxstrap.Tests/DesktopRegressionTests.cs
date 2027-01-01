@@ -8,6 +8,29 @@ namespace Bloxstrap.Tests;
 
 public class DesktopRegressionTests
 {
+    [Theory]
+    [InlineData(1920, 1040, 0, 0, 1320, 820)]
+    [InlineData(1366, 728, 0, 0, 1320, 696)]
+    [InlineData(1024, 728, 0, 0, 992, 696)]
+    [InlineData(1536, 824, 1140, 736, 1320, 792)]
+    [InlineData(1920, 1040, 1200, 742, 1200, 742)]
+    [InlineData(1280, 680, 1700, 900, 1248, 648)]
+    public void ShellFitsWorkingAreaAndKeepsManualSize(double sw, double sh, double oldW, double oldH, double width, double height)
+    {
+        var size = UI.Elements.Settings.MainWindow.FitWindow(new System.Windows.Size(sw, sh),
+            new System.Windows.Size(1320, 820), oldW, oldH);
+        Assert.Equal(width, size.Width);
+        Assert.Equal(height, size.Height);
+    }
+
+    [Fact]
+    public void ManualOldDefaultIsNotMigratedTwice()
+    {
+        var size = UI.Elements.Settings.MainWindow.FitWindow(new System.Windows.Size(1920, 1040),
+            new System.Windows.Size(1320, 820), 1140, 736, true);
+        Assert.Equal(new System.Windows.Size(1140, 736), size);
+    }
+
     [Fact]
     public async Task PendingImageDoesNotDelayCompletedAvatar()
     {
@@ -26,6 +49,22 @@ public class DesktopRegressionTests
         }
         finally { pending.TrySetResult(null); }
         await task;
+    }
+
+    [Fact]
+    public async Task CancelledRefreshDoesNotPublishLateAvatarToANewList()
+    {
+        using var cancel = new CancellationTokenSource();
+        var late = new TaskCompletionSource<ImageSource?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var image = new DrawingImage();
+        image.Freeze();
+        var row = new FriendItem { UserId = 1 };
+        var work = FriendsPage.DeliverAvatarsAsync(new long[] { 1 }, (_, _) => late.Task,
+            (_, value) => row.Avatar = value, cancel.Token);
+        cancel.Cancel();
+        late.SetResult(image);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => work);
+        Assert.Null(row.Avatar);
     }
 
     [Fact]

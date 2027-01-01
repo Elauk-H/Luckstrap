@@ -121,6 +121,7 @@ namespace Bloxstrap.UI.Elements.Base
                 dark ? Color.FromArgb(alpha,57,63,70) : Color.FromArgb(alpha,203,214,224));
             Set("LsInsetBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)85,14,20,26) : Color.FromArgb(solid ? (byte)255 : (byte)110,200,211,221));
             Set("LsRailBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)65,19,25,31) : Color.FromArgb(solid ? (byte)255 : (byte)100,205,215,225));
+            Set("LsDrawerBg", dark ? Color.FromRgb(25,32,39) : Color.FromRgb(230,236,241));
             res["LsPreviewTint"] = WindowBackdropHelper.TintColor(App.Settings.Prop.BackdropMode, dark ? Color.FromRgb(23,27,33) : Color.FromRgb(216,224,231), accent);
         }
 

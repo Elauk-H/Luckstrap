@@ -12,10 +12,10 @@
              d:DataContext="{d:DesignInstance dmodels:MainWindowViewModel, IsDesignTimeCreatable=True}"
              Title="Luckstrap" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
              FontFamily="{StaticResource AppFontFamily}"
-             MinWidth="1000"
-             Width="1140"
-             Height="736"
-             MinHeight="680"
+             MinWidth="960"
+             Width="1320"
+             Height="820"
+             MinHeight="640"
              Background="{ui:ThemeResource ApplicationBackgroundBrush}"
              ExtendsContentIntoTitleBar="True"
              WindowBackdropType="Disable"
@@ -94,12 +94,12 @@
             <Border Grid.Column="0" BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,0,1,0" Background="Transparent">
                 <Grid Margin="0,8,0,12">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" HorizontalAlignment="Center">
+                    <ScrollViewer x:Name="RailScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel HorizontalAlignment="Center">
                         <RadioButton x:Name="RailLaunch" Style="{StaticResource LsRailItem}" GroupName="Rail" Tag="home"
                                      Checked="Rail_Checked" ToolTip="{x:Static resources:Strings.Nav_Home}"
                                      AutomationProperties.Name="{x:Static resources:Strings.Rail_Launch}">
@@ -149,8 +149,9 @@
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
+                    </ScrollViewer>
 
-                    <StackPanel Grid.Row="2" HorizontalAlignment="Center">
+                    <StackPanel Grid.Row="1" HorizontalAlignment="Center">
                         <RadioButton x:Name="RailSettings" Style="{StaticResource LsRailItem}" GroupName="Rail" Tag="allsettings"
                                      Checked="Rail_Checked" ToolTip="{x:Static resources:Strings.Nav_AllSettings}"
                                      AutomationProperties.Name="{x:Static resources:Strings.Rail_Settings}">
@@ -205,7 +206,9 @@
 
                     <Frame x:Name="RootFrame" Grid.Column="0" Background="Transparent" />
 
-                    <Border x:Name="FriendsRail" Grid.Column="1" Width="236" Visibility="Collapsed"
+                    <Border x:Name="FriendsScrim" Grid.Column="0" Background="#55000000" Visibility="Collapsed"
+                            MouseLeftButtonDown="CollapseFriendsRail_Click" />
+                    <Border x:Name="FriendsRail" Grid.Column="1" Width="260" Visibility="Collapsed" HorizontalAlignment="Right"
                             BorderBrush="{DynamicResource LsDivider}" BorderThickness="1,0,0,0" Background="{DynamicResource LsRailBg}">
                         <Grid>
                             <Grid.RowDefinitions>

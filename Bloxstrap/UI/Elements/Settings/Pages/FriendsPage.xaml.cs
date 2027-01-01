@@ -132,7 +132,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 SortBox.Visibility = Visibility.Collapsed;
                 CountText.Visibility = Visibility.Collapsed;
                 CompactSearchBox.Visibility = Visibility.Visible;
-                CompactSearchBox.Width = 136;
+                CompactSearchBox.Width = 168;
                 ToolbarCard.BorderThickness = new Thickness(0);
                 ToolbarCard.Background = Brushes.Transparent;
                 ToolbarCard.Padding = new Thickness(3,5,3,2);
@@ -289,9 +289,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 SetPollInterval(true);
                 if (!silent && (presenceFallback || !_presenceLoaded))
                     Info(Strings.Friends_Title, Strings.Friends_PresenceFailed, InfoBarSeverity.Warning);
-                // Only the list and presence use this budget. The first visible rows should never wait for every CDN request.
                 budget.CancelAfter(Timeout.InfiniteTimeSpan);
-                StartAvatars(lifetime);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -332,6 +330,10 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             finally
             {
                 _loading = false;
+                // Even if presence timed out, the friend IDs are usable. Keep the separate
+                // avatar budget alive, but never start new work for a discarded page.
+                if (listReady && IsLoaded && !lifetime.IsCancellationRequested && !_reloadPending)
+                    StartAvatars(lifetime);
 
                 // 这一轮期间有人要刷新，补一次。页面已经切走（token 已取消）就不补了
                 if (_reloadPending && IsLoaded)

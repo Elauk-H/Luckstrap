@@ -59,6 +59,18 @@ namespace Bloxstrap.UI.Elements.Settings
                 ShowAlreadyRunningSnackbar();
 
             LoadState();
+            SizeChanged += (_, _) =>
+            {
+                RailScroll.Tag = ActualHeight < 674 ? "compact-rail" : null;
+                if (!IsLoaded) return;
+                bool narrow = ActualWidth < DrawerThreshold;
+                if (_narrow != narrow)
+                {
+                    _narrow = narrow;
+                    _drawerOpen = false;
+                    UpdateFriendsRail();
+                }
+            };
 
             // 收集导航项和默认可见性，搜索过滤完之后要能还原回去
             foreach (var item in RootNavigation.Items.Concat(RootNavigation.Footer).OfType<Wpf.Ui.Controls.NavigationItem>())
@@ -118,6 +130,7 @@ namespace Bloxstrap.UI.Elements.Settings
         private void SyncNavigation(Type pageType)
         {
             RootFrame.Background = Brushes.Transparent;
+            _drawerOpen = false;
             UpdateFriendsRail();
             UpdateRailState(pageType);
 
@@ -217,18 +230,23 @@ namespace Bloxstrap.UI.Elements.Settings
             SidebarTitle.Text = count.HasValue ? Strings.Friends_SidebarTitle + "  ·  " + FriendsHeaderLabel.Text : Strings.Friends_SidebarTitle;
         }
 
-        private bool _friendsRailOpen;
+        private const double DrawerThreshold = 1160;
+        private bool _narrow, _drawerOpen, _friendsRailOpen;
 
         private void FriendsHeader_Click(object sender, RoutedEventArgs e)
         {
-            _friendsRailOpen = !_friendsRailOpen;
+            if (_narrow) _drawerOpen = !_drawerOpen;
+            else _friendsRailOpen = !_friendsRailOpen;
             UpdateFriendsRail();
         }
 
         private void CollapseFriendsRail_Click(object sender, RoutedEventArgs e)
         {
-            _friendsRailOpen = false;
+            if (_narrow) _drawerOpen = false;
+            else _friendsRailOpen = false;
             UpdateFriendsRail();
+            FriendsHeaderButton.Focus();
+            e.Handled = true;
         }
 
         private void UpdateFriendsRail()
@@ -236,7 +254,11 @@ namespace Bloxstrap.UI.Elements.Settings
             if (FriendsFrame is null || FriendsRail is null)
                 return;
 
-            bool visible = _friendsRailOpen;
+            bool visible = _narrow ? _drawerOpen : _friendsRailOpen;
+            Grid.SetColumn(FriendsRail, _narrow ? 0 : 1);
+            FriendsRail.SetResourceReference(Border.BackgroundProperty, _narrow ? "LsDrawerBg" : "LsRailBg");
+            FriendsScrim.Visibility = _narrow && visible ? Visibility.Visible : Visibility.Collapsed;
+            RootFrame.IsEnabled = !_drawerOpen;
             FriendsRail.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
             FriendsFrame.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 
@@ -812,6 +834,11 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (_drawerOpen && e.Key == Key.Escape)
+            {
+                CollapseFriendsRail_Click(this, e);
+                return;
+            }
             if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F)
             {
                 SearchBox.Focus();
@@ -839,6 +866,8 @@ namespace Bloxstrap.UI.Elements.Settings
         public void RefreshFriendNav()
         {
             bool show = App.Settings.Prop.ShowFriends;
+            _narrow = ActualWidth < DrawerThreshold;
+            _drawerOpen = false;
             _friendsRailOpen = show;
             // 记下开关本身的意图，搜索过滤完之后按这个还原
             _defaultNavVisibility[FriendsNavItem] = show ? Visibility.Visible : Visibility.Collapsed;
@@ -1055,13 +1084,38 @@ namespace Bloxstrap.UI.Elements.Settings
             }
         }
 
+        internal static Size FitWindow(Size work, Size preferred, double savedWidth, double savedHeight, bool migrated = false)
+        {
+            bool oldDefault = !migrated && savedWidth == 1140 && savedHeight == 736;
+            double Fit(double available, double target, double saved, double minimum)
+            {
+                double limit = Math.Max(1, available - 32);
+                double value = !oldDefault && double.IsFinite(saved) && saved > 0 ? saved : target;
+                return Math.Min(limit, Math.Max(minimum, value));
+            }
+            return new Size(Fit(work.Width, preferred.Width, savedWidth, 960), Fit(work.Height, preferred.Height, savedHeight, 640));
+        }
+
         public void LoadState()
         {
-            if (_state.Width > 0)
-                this.Width = _state.Width;
-
-            if (_state.Height > 0)
-                this.Height = _state.Height;
+            var work = SystemParameters.WorkArea;
+            bool secondary = !work.Contains(new Point(_state.Left, _state.Top)) &&
+                (_state.Left != 0 || _state.Top != 0) &&
+                new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
+                    SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight).Contains(new Point(_state.Left, _state.Top));
+            if (secondary)
+            {
+                var dpi = VisualTreeHelper.GetDpi(this);
+                var screen = System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point(
+                    (int)(_state.Left * dpi.DpiScaleX), (int)(_state.Top * dpi.DpiScaleY))).WorkingArea;
+                work = new Rect(screen.X / dpi.DpiScaleX, screen.Y / dpi.DpiScaleY,
+                    screen.Width / dpi.DpiScaleX, screen.Height / dpi.DpiScaleY);
+            }
+            var size = FitWindow(work.Size, new Size(Width, Height), _state.Width, _state.Height, _state.AdaptiveLayout);
+            MinWidth = Math.Min(MinWidth, size.Width);
+            MinHeight = Math.Min(MinHeight, size.Height);
+            Width = size.Width;
+            Height = size.Height;
 
             // 副屏在主屏左边或上边时坐标是负的，所以不能再要求 Left/Top > 0，
             // 改成检查上次的位置是不是还落在当前虚拟桌面范围内
@@ -1077,8 +1131,8 @@ namespace Bloxstrap.UI.Elements.Settings
             if (hasSavedPosition && onScreen)
             {
                 this.WindowStartupLocation = WindowStartupLocation.Manual;
-                this.Left = _state.Left;
-                this.Top = _state.Top;
+                Left = Math.Clamp(_state.Left, work.Left, Math.Max(work.Left, work.Right - Width));
+                Top = Math.Clamp(_state.Top, work.Top, Math.Max(work.Top, work.Bottom - Height));
             }
         }
 
@@ -1156,11 +1210,15 @@ namespace Bloxstrap.UI.Elements.Settings
 
             _dirtyTimer.Stop();
 
-            _state.Width = this.Width;
-            _state.Height = this.Height;
-
-            _state.Top = this.Top;
-            _state.Left = this.Left;
+            var bounds = RestoreBounds;
+            if (!bounds.IsEmpty)
+            {
+                _state.Width = bounds.Width;
+                _state.Height = bounds.Height;
+                _state.Top = bounds.Top;
+                _state.Left = bounds.Left;
+                _state.AdaptiveLayout = true;
+            }
 
             App.State.Save();
         }

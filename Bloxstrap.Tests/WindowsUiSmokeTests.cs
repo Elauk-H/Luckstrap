@@ -62,7 +62,12 @@ namespace Bloxstrap.Tests
                 else File.Copy(LauncherPath, Path.Combine(directory, "Luckstrap.exe"));
                 File.WriteAllText(Path.Combine(directory, "Settings.json"),
                     PackageDir is null ? """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""" :
-                        """{"Locale":"zh-CN","CheckForUpdates":false,"ShowFriends":false,"Theme":"Dark","ThemeStyle":"Dark","AccentColor":"#2DD4BF","BackdropMode":"LiquidGlass"}""");
+                        System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            Locale = "zh-CN", CheckForUpdates = false, ShowFriends = false,
+                            Theme = Enums.Theme.Dark, ThemeStyle = "Dark", AccentColor = "#2DD4BF",
+                            BackdropMode = Enums.BackdropMode.LiquidGlass
+                        }));
                 File.WriteAllText(Path.Combine(directory, "State.json"), "{}");
                 File.WriteAllText(Path.Combine(directory, "RobloxState.json"), "{}");
 
@@ -79,7 +84,14 @@ namespace Bloxstrap.Tests
                 {
                     WaitFor(process, "home launch button", window => FindById(window, "LaunchRobloxButton"));
                     if (PackageDir is not null)
-                        VerifyDesktopRoutes(process);
+                    {
+                        try { VerifyDesktopRoutes(process); }
+                        catch (TimeoutException)
+                        {
+                            CaptureWindow(process, "timeout");
+                            throw;
+                        }
+                    }
                     AutomationElement? PreviewControl(string id)
                     {
                         var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
@@ -166,9 +178,17 @@ namespace Bloxstrap.Tests
 
             Visible("HomeBackdropCombo");
             CaptureWindow(process, "01-home");
+            var fullWidth = Visible("LaunchRobloxButton").Current.BoundingRectangle.Width;
             Click(Visible("FriendsHeaderButton"));
             Visible("CompactSearchBox");
             CaptureWindow(process, "02-sidebar");
+            var bounds = AutomationElement.FromHandle(process.MainWindowHandle).Current.BoundingRectangle;
+            // The drawer disables the page below it. Measure without requiring it to be enabled.
+            var underlying = FindById(AutomationElement.FromHandle(process.MainWindowHandle), "LaunchRobloxButton");
+            Assert.NotNull(underlying);
+            var withFriends = underlying.Current.BoundingRectangle.Width;
+            if (bounds.Width < 1160) Assert.Equal(fullWidth, withFriends, 1);
+            else Assert.True(withFriends < fullWidth);
             Click(Visible("FriendsHeaderButton"));
             WaitFor(process, "sidebar collapsed", w => FindById(w, "CompactSearchBox") is { Current.IsOffscreen: false } ? null : FindById(w, "QuickCustomProfiles"));
             Click(Visible("QuickCustomProfiles"));
