@@ -18,7 +18,7 @@
             <TextBlock x:Name="GreetingText" FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Nav_Home}" />
             <ui:Button Grid.Column="1" Content="{x:Static resources:Strings.Home_GameLibrary}" Icon="FolderOpen24" Click="OpenLibrary_Click" />
         </Grid>
-        <ui:Button Content="{x:Static resources:Strings.Home_LaunchRoblox}" HorizontalAlignment="Stretch"
+        <ui:Button x:Name="LaunchRobloxButton" Content="{x:Static resources:Strings.Home_LaunchRoblox}" HorizontalAlignment="Stretch"
                    Margin="0,18,0,0" Height="74" Appearance="Primary" Icon="Play24" FontSize="22"
                    FontWeight="SemiBold" Click="LaunchRoblox_Click" />
         <TextBlock x:Name="FlagSummary" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />

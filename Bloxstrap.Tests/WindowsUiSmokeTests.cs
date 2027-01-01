@@ -62,7 +62,7 @@ namespace Bloxstrap.Tests
                 using var process = StartLauncher();
                 try
                 {
-                    WaitFor(process, "home launch button", window => FindByName(window, Resources.Strings.Home_LaunchRoblox));
+                    WaitFor(process, "home launch button", window => FindById(window, "LaunchRobloxButton"));
                     var performance = WaitFor(process, "performance navigation",
                         window => FindByName(window, Resources.Strings.Nav_Performance));
                     Assert.IsType<InvokePattern>(performance.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
@@ -77,6 +77,15 @@ namespace Bloxstrap.Tests
                 {
                     StopLauncher(process);
                 }
+            }
+            catch (TimeoutException ex)
+            {
+                string logDirectory = Path.Combine(directory, "Logs");
+                var log = Directory.Exists(logDirectory)
+                    ? Directory.EnumerateFiles(logDirectory, "*.log").FirstOrDefault()
+                    : null;
+                string tail = log is null ? "No launcher log was created." : String.Join(Environment.NewLine, File.ReadLines(log).TakeLast(28));
+                throw new TimeoutException(ex.Message + Environment.NewLine + tail, ex);
             }
             finally
             {
