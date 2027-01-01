@@ -3243,4 +3243,31 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Home_NetworkDiag" xml:space="preserve">
     <value>Network diagnostics</value>
   </data>
+  <data name="Perf_DetailsTitle" xml:space="preserve">
+    <value>Profile parameters</value>
+  </data>
+  <data name="Perf_ParamCountFormat" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Perf_AllowlistHint" xml:space="preserve">
+    <value>Allowlist status is for reference; client updates may affect some flags.</value>
+  </data>
+  <data name="Perf_EditFlags" xml:space="preserve">
+    <value>Custom parameters</value>
+  </data>
+  <data name="Workshop_RestoreDefault" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="Mat_Desc_Liquid" xml:space="preserve">
+    <value>Refracted highlights, very clear</value>
+  </data>
+  <data name="Mat_Desc_Mica" xml:space="preserve">
+    <value>Soft system Mica backdrop</value>
+  </data>
+  <data name="Mat_Desc_Acrylic" xml:space="preserve">
+    <value>Frosted blur, richer tint</value>
+  </data>
+  <data name="Mat_Desc_Solid" xml:space="preserve">
+    <value>Fully opaque, crisp text</value>
+  </data>
 </root>

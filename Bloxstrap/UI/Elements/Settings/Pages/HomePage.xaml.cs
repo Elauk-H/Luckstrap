@@ -42,8 +42,29 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 ? texText
                 : Strings.Home_QualityDefault;
 
-            GreetingText.Text = Strings.Home_Greeting;
-            HomeSubtitle.Text = String.Format(Strings.Home_ReadySubtitle, matchedName);
+            string greeting = Strings.Home_Greeting;
+            string? accountHandle = null;
+            try
+            {
+                string? blob = global::Bloxstrap.Utility.RobloxCookies.ReadBlob();
+                var account = global::Bloxstrap.Integrations.CurrentAccount.ReadSaved(blob)
+                    ?? global::Bloxstrap.Integrations.CurrentAccount.ReadLocal();
+                if (account is not null && account.Title.Length > 0)
+                {
+                    bool zh = System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+                    greeting += (zh ? "，" : ", ") + account.Title;
+                }
+                if (account is not null && account.Name.Length > 0)
+                    accountHandle = "@" + account.Name;
+            }
+            catch
+            {
+                // 读不到本地登录态就保持默认问候语
+            }
+
+            GreetingText.Text = greeting;
+            string readyText = String.Format(Strings.Home_ReadySubtitle, matchedName);
+            HomeSubtitle.Text = accountHandle is null ? readyText : accountHandle + " · " + readyText;
 
             ActiveProfileLabel.Text = String.Format(Strings.Home_CurrentProfileFormat, matchedName);
             ActiveProfileName.Text = matchedName;

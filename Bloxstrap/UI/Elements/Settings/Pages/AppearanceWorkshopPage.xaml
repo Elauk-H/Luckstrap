@@ -5,128 +5,239 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
       mc:Ignorable="d"
       d:DesignHeight="700" d:DesignWidth="1000"
       Title="AppearanceWorkshopPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,18">
-        <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_Title}" />
-        <TextBlock Margin="0,6,0,0" FontSize="14" TextWrapping="Wrap"
-                   Text="{x:Static resources:Strings.Workshop_Subtitle}"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <StackPanel Margin="24,12,24,20">
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock FontSize="23" FontWeight="SemiBold" Text="{x:Static resources:Strings.Rail_Appearance}" />
+                <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{x:Static resources:Strings.Workshop_Subtitle}"
+                           Foreground="{StaticResource LsText2}" />
+            </StackPanel>
+            <Button Grid.Column="1" Style="{StaticResource LsGhostButton}" Padding="12,6" FontSize="12" VerticalAlignment="Center"
+                    Click="ResetAppearance_Click" Content="{x:Static resources:Strings.Workshop_RestoreDefault}" />
+        </Grid>
 
-        <!-- 配色主题：色板卡片网格 -->
-        <TextBlock Margin="0,22,0,10" FontSize="15" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_ThemeColors}" />
-        <ItemsControl x:Name="ThemeGrid">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Columns="4" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border x:Name="ThemeTile" Margin="0,0,10,10" CornerRadius="8" Padding="10" Cursor="Hand"
-                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1.5">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="1.08*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左列：预览窗 + 光标音效 -->
+            <StackPanel Grid.Column="0">
+                <Border CornerRadius="14" Padding="14" MinHeight="180"
+                        BorderBrush="#24FFFFFF" BorderThickness="1">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FF1C2C44" Offset="0" />
+                            <GradientStop Color="#FF2C7F80" Offset="0.5" />
+                            <GradientStop Color="#FF3B2442" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border VerticalAlignment="Center" CornerRadius="12" Padding="14,12"
+                            Background="#8C0F171C" BorderBrush="#47FFFFFF" BorderThickness="1">
                         <StackPanel>
-                            <Border Height="64" CornerRadius="6" Background="{Binding PreviewBackground}" ClipToBounds="True">
-                                <Grid>
-                                    <Border Width="24" HorizontalAlignment="Left" CornerRadius="6,0,0,6" Background="{Binding PreviewSurface}" />
-                                    <Border Height="6" Width="36" CornerRadius="3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,10,0"
-                                            Background="{Binding PreviewText}" Opacity="0.65" />
-                                    <Border Height="18" Width="48" CornerRadius="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10"
-                                            Background="{Binding PreviewAccent}" />
-                                </Grid>
-                            </Border>
-                            <TextBlock Text="{Binding Name}" FontSize="12.5" Margin="2,8,0,0" TextTrimming="CharacterEllipsis" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Luckstrap" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" x:Name="PvVersionText" Text="1.1 Beta" FontSize="10.5" Foreground="{StaticResource LsText2}" />
+                            </Grid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_LaunchRoblox}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" CornerRadius="6" Padding="10,4" Background="{DynamicResource SystemAccentColorPrimaryBrush}">
+                                    <TextBlock Text="{x:Static resources:Strings.Common_Launch}" FontSize="11" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="PvThemeInfo" Margin="0,10,0,0" FontSize="11.5" Foreground="{StaticResource LsText2}" />
                         </StackPanel>
                     </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                </Border>
 
-        <!-- 玻璃材质 -->
-        <TextBlock Margin="0,14,0,4" FontSize="15" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_Material}" />
-        <TextBlock Margin="0,0,0,10" FontSize="12" Text="{x:Static resources:Strings.Backdrop_MaterialHint}"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-            <RadioButton x:Name="RbLiquidGlass" GroupName="BackdropMat" Margin="0,0,24,0" Click="Backdrop_Click">
-                <TextBlock Text="{x:Static resources:Strings.Backdrop_LiquidGlass}" FontSize="14" />
-            </RadioButton>
-            <RadioButton x:Name="RbMica" GroupName="BackdropMat" Margin="0,0,24,0" Click="Backdrop_Click">
-                <TextBlock Text="{x:Static resources:Strings.Backdrop_Mica}" FontSize="14" />
-            </RadioButton>
-            <RadioButton x:Name="RbAcrylic" GroupName="BackdropMat" Margin="0,0,24,0" Click="Backdrop_Click">
-                <TextBlock Text="{x:Static resources:Strings.Backdrop_Acrylic}" FontSize="14" />
-            </RadioButton>
-            <RadioButton x:Name="RbSolid" GroupName="BackdropMat" Click="Backdrop_Click">
-                <TextBlock Text="{x:Static resources:Strings.Backdrop_Solid}" FontSize="14" />
-            </RadioButton>
-        </StackPanel>
+                <Border Style="{StaticResource LsCard}" CornerRadius="12" Padding="14,12" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock FontSize="12.5" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_SoundAndCursor}" Margin="0,0,0,8" />
 
-        <!-- 模组：光标 / 音效 / 字体 -->
-        <TextBlock Margin="0,20,0,10" FontSize="15" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_SoundAndCursor}" />
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12.5" Text="{x:Static resources:Strings.Menu_Mods_Presets_MouseCursor_Title}" />
+                            <ComboBox Grid.Column="1" x:Name="CursorCombo" Width="170" Padding="10,4" SelectionChanged="CursorCombo_SelectionChanged">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
 
-        <ui:Card Padding="0,8">
-            <StackPanel>
-                <Grid Margin="14,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Menu_Mods_Presets_MouseCursor_Title}" />
-                    <ComboBox Grid.Column="1" x:Name="CursorCombo" Width="200" Padding="10,5" SelectionChanged="CursorCombo_SelectionChanged">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Converter={StaticResource EnumNameConverter}}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12.5" Text="{x:Static resources:Strings.Menu_Mods_Presets_OldDeathSound_Title}" />
+                            <ui:ToggleSwitch Grid.Column="1" x:Name="OldDeathToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
+                        </Grid>
 
-                <Grid Margin="14,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Menu_Mods_Presets_OldDeathSound_Title}" />
-                    <ui:ToggleSwitch Grid.Column="1" x:Name="OldDeathToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
-                </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12.5" Text="{x:Static resources:Strings.Menu_Mods_Presets_OldCharacterSounds_Title}" />
+                            <ui:ToggleSwitch Grid.Column="1" x:Name="OldWalkToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
+                        </Grid>
 
-                <Grid Margin="14,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Menu_Mods_Presets_OldCharacterSounds_Title}" />
-                    <ui:ToggleSwitch Grid.Column="1" x:Name="OldWalkToggle" Checked="ModSwitch_Toggled" Unchecked="ModSwitch_Toggled" />
-                </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12.5" Text="{x:Static resources:Strings.Workshop_Font}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <ui:Button Icon="FolderOpen24" Content="{x:Static resources:Strings.Menu_Mods_Misc_CustomFont_Choose}"
+                                           Click="ChooseFont_Click" Padding="10,4" FontSize="12" />
+                                <ui:Button Icon="ArrowCounterclockwise24" Margin="6,0,0,0"
+                                           Content="{x:Static resources:Strings.Common_Reset}"
+                                           Click="ResetFont_Click" Padding="10,4" FontSize="12" />
+                            </StackPanel>
+                        </Grid>
 
-                <Grid Margin="14,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" Text="{x:Static resources:Strings.Workshop_Font}" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <ui:Button Icon="FolderOpen24" Content="{x:Static resources:Strings.Menu_Mods_Misc_CustomFont_Choose}"
-                                   Click="ChooseFont_Click" Padding="12,6" />
-                        <ui:Button Icon="ArrowCounterclockwise24" Margin="8,0,0,0"
-                                   Content="{x:Static resources:Strings.Common_Reset}"
-                                   Click="ResetFont_Click" Padding="12,6" />
+                        <ui:InfoBar x:Name="WorkshopStatusBar" IsOpen="False" IsClosable="True" Margin="0,6,0,0" />
+
+                        <Button x:Name="ApplyModsBtn" HorizontalAlignment="Right" Margin="0,8,0,0"
+                                Style="{StaticResource LsPrimaryButton}" Padding="14,6" FontSize="12"
+                                Content="{x:Static resources:Strings.Workshop_ApplyNow}" Click="ApplyMods_Click" />
                     </StackPanel>
-                </Grid>
+                </Border>
             </StackPanel>
-        </ui:Card>
 
-        <Grid Margin="0,16,0,0">
-            <ui:InfoBar x:Name="WorkshopStatusBar" IsOpen="False" IsClosable="True" Margin="0,0,12,0" />
-            <ui:Button x:Name="ApplyModsBtn" HorizontalAlignment="Right"
-                       Content="{x:Static resources:Strings.Workshop_ApplyNow}"
-                       Icon="Checkmark24" Appearance="Primary" Padding="18,8"
-                       Click="ApplyMods_Click" />
+            <!-- 右列：材质四宫格 + 配色主题格 -->
+            <StackPanel Grid.Column="2">
+                <UniformGrid Columns="2">
+                    <RadioButton x:Name="RbLiquidGlass" Style="{StaticResource LsMatRadio}" GroupName="BackdropMat" Margin="0,0,8,9" Click="Backdrop_Click">
+                        <StackPanel>
+                            <Border Height="42" CornerRadius="7" Margin="0,0,0,8" BorderBrush="#29FFFFFF" BorderThickness="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FF397F8C" Offset="0" />
+                                        <GradientStop Color="#FF7A659E" Offset="0.52" />
+                                        <GradientStop Color="#FFC78662" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Border Margin="9,9,58,9" VerticalAlignment="Top" Height="24" CornerRadius="5" Background="#33FFFFFF" BorderBrush="#A6FFFFFF" BorderThickness="1" />
+                                    <Border Width="16" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,8,0" CornerRadius="4" Background="#52FFFFFF" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="{x:Static resources:Strings.Backdrop_LiquidGlass}" FontSize="12.5" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Liquid}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="RbMica" Style="{StaticResource LsMatRadio}" GroupName="BackdropMat" Margin="0,0,0,9" Click="Backdrop_Click">
+                        <StackPanel>
+                            <Border Height="42" CornerRadius="7" Margin="0,0,0,8" BorderBrush="#24FFFFFF" BorderThickness="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FF4A5C68" Offset="0" />
+                                        <GradientStop Color="#FF665D73" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Border Margin="9,9,58,9" VerticalAlignment="Top" Height="24" CornerRadius="5" Background="#E62C323A" BorderBrush="#1FFFFFFF" BorderThickness="1" />
+                                    <Border Width="16" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,8,0" CornerRadius="4" Background="#E02C323A" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="{x:Static resources:Strings.Backdrop_Mica}" FontSize="12.5" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Mica}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="RbAcrylic" Style="{StaticResource LsMatRadio}" GroupName="BackdropMat" Margin="0,0,8,0" Click="Backdrop_Click">
+                        <StackPanel>
+                            <Border Height="42" CornerRadius="7" Margin="0,0,0,8" BorderBrush="#29FFFFFF" BorderThickness="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FF2D7772" Offset="0" />
+                                        <GradientStop Color="#FF594F82" Offset="0.6" />
+                                        <GradientStop Color="#FFA65F52" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Border Margin="9,9,58,9" VerticalAlignment="Top" Height="24" CornerRadius="5" Background="#9E141E24" BorderBrush="#3DFFFFFF" BorderThickness="1" />
+                                    <Border Width="16" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,8,0" CornerRadius="4" Background="#99141E24" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="{x:Static resources:Strings.Backdrop_Acrylic}" FontSize="12.5" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Acrylic}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="RbSolid" Style="{StaticResource LsMatRadio}" GroupName="BackdropMat" Click="Backdrop_Click">
+                        <StackPanel>
+                            <Border Height="42" CornerRadius="7" Margin="0,0,0,8" Background="#FF2C3138" BorderBrush="#FF3C434C" BorderThickness="1">
+                                <Grid>
+                                    <Border Margin="9,9,58,9" VerticalAlignment="Top" Height="24" CornerRadius="5" Background="#FF1C2127" BorderBrush="#FF333A43" BorderThickness="1" />
+                                    <Border Width="16" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,8,0" CornerRadius="4" Background="#FF1C2127" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="{x:Static resources:Strings.Backdrop_Solid}" FontSize="12.5" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Static resources:Strings.Mat_Desc_Solid}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{StaticResource LsText2}" />
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+
+                <Border Style="{StaticResource LsCard}" CornerRadius="12" Padding="12,12" Margin="0,3,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontSize="12.5" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_ThemeColors}" />
+                            <TextBlock x:Name="ThemeNameLabel" FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                        </StackPanel>
+
+                        <ItemsControl x:Name="ThemeGrid" Margin="0,6,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="ThemeTile" Margin="3" CornerRadius="8" Padding="6,6,6,5" Cursor="Hand"
+                                            Background="#09FFFFFF" BorderBrush="#12FFFFFF" BorderThickness="1">
+                                        <StackPanel>
+                                            <Border Height="14" CornerRadius="4" Background="{Binding PreviewAccent}" />
+                                            <TextBlock Text="{Binding Name}" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource LsText2}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Grid>
     </StackPanel>
 </ui:UiPage>

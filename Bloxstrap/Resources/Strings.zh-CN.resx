@@ -3253,4 +3253,31 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Home_NetworkDiag" xml:space="preserve">
     <value>网络诊断</value>
   </data>
+  <data name="Perf_DetailsTitle" xml:space="preserve">
+    <value>方案参数明细</value>
+  </data>
+  <data name="Perf_ParamCountFormat" xml:space="preserve">
+    <value>共 {0} 项</value>
+  </data>
+  <data name="Perf_AllowlistHint" xml:space="preserve">
+    <value>白名单状态仅供参考，客户端版本更新可能影响个别参数</value>
+  </data>
+  <data name="Perf_EditFlags" xml:space="preserve">
+    <value>自定义参数编辑</value>
+  </data>
+  <data name="Workshop_RestoreDefault" xml:space="preserve">
+    <value>还原默认外观</value>
+  </data>
+  <data name="Mat_Desc_Liquid" xml:space="preserve">
+    <value>边缘折射高光，通透度高</value>
+  </data>
+  <data name="Mat_Desc_Mica" xml:space="preserve">
+    <value>系统 Mica 柔和背板</value>
+  </data>
+  <data name="Mat_Desc_Acrylic" xml:space="preserve">
+    <value>磨砂模糊，主题染色浓</value>
+  </data>
+  <data name="Mat_Desc_Solid" xml:space="preserve">
+    <value>完全不透明，稳定清晰</value>
+  </data>
 </root>

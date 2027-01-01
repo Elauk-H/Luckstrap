@@ -27,7 +27,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 var radio = new RadioButton
                 {
                     Content = profile.Name, GroupName = "PerformancePresets",
-                    Margin = new Thickness(0, 0, 16, 8), Padding = new Thickness(4, 0, 0, 0)
+                    Style = (Style)Application.Current.FindResource("LsProfPill"),
+                    Tag = profile,
+                    Margin = new Thickness(0, 0, 8, 6), Padding = new Thickness(12, 6)
                 };
                 radio.Checked += (_, _) => SelectProfile(profile);
                 ProfileCards.Items.Add(radio);
@@ -39,7 +41,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             _selectedProfile = profile;
             ApplyResultBar.IsOpen = false;
+            SelProfName.Text = profile.Name;
             ProfileNote.Text = FastFlagProfileDefaults.GetProfileNote(profile.Name);
+            ParamCountText.Text = String.Format(Strings.Perf_ParamCountFormat, profile.Flags.Count);
             var list = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
             FlagDetails.ItemsSource = profile.Flags.Select(flag => new
             {

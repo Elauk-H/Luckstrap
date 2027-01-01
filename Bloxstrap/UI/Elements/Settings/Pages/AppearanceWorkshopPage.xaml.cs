@@ -1,4 +1,5 @@
 using CursorType = Bloxstrap.Enums.CursorType;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -85,7 +86,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private void RefreshSelections()
         {
             var accent = (Brush)FindResource("SystemAccentColorPrimaryBrush");
-            var normal = (Brush)FindResource("ControlStrokeColorDefaultBrush");
+            var normal = (Brush)FindResource("LsCardBorder");
 
             foreach (var (preset, tile) in _tiles)
             {
@@ -101,6 +102,25 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 case BackdropMode.Solid: RbSolid.IsChecked = true; break;
                 default: RbLiquidGlass.IsChecked = true; break;
             }
+
+            var matched = _appearanceViewModel.Themes.FirstOrDefault(p => p.Matches(App.Settings.Prop.Theme, App.Settings.Prop.AccentColor, App.Settings.Prop.ThemeStyle));
+            if (ThemeNameLabel is not null)
+                ThemeNameLabel.Text = matched?.Name ?? Strings.Perf_CustomCurrent;
+            if (PvThemeInfo is not null)
+                PvThemeInfo.Text = String.Format(Strings.Home_CurrentProfileFormat, matched?.Name ?? Strings.Perf_CustomCurrent);
+            if (PvVersionText is not null)
+                PvVersionText.Text = App.DisplayVersion;
+        }
+
+        private void ResetAppearance_Click(object sender, RoutedEventArgs e)
+        {
+            App.Settings.Prop.Theme = Theme.Dark;
+            App.Settings.Prop.ThemeStyle = "Dark";
+            App.Settings.Prop.AccentColor = "";
+            App.Settings.Save();
+            Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
+            (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+            RefreshSelections();
         }
 
         // ThemeTile 的鼠标点击在 XAML 用 Command 绑定，这里改为给整页处理 PreviewMouseLeftButtonUp 更稳：

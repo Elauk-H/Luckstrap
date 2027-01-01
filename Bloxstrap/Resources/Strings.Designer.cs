@@ -8546,5 +8546,77 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Home_NetworkDiag", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Profile parameters.
+        /// </summary>
+        public static string Perf_DetailsTitle {
+            get {
+                return ResourceManager.GetString("Perf_DetailsTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} items.
+        /// </summary>
+        public static string Perf_ParamCountFormat {
+            get {
+                return ResourceManager.GetString("Perf_ParamCountFormat", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Allowlist status is for reference; client updates may affect some flags..
+        /// </summary>
+        public static string Perf_AllowlistHint {
+            get {
+                return ResourceManager.GetString("Perf_AllowlistHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Custom parameters.
+        /// </summary>
+        public static string Perf_EditFlags {
+            get {
+                return ResourceManager.GetString("Perf_EditFlags", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Restore defaults.
+        /// </summary>
+        public static string Workshop_RestoreDefault {
+            get {
+                return ResourceManager.GetString("Workshop_RestoreDefault", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Refracted highlights, very clear.
+        /// </summary>
+        public static string Mat_Desc_Liquid {
+            get {
+                return ResourceManager.GetString("Mat_Desc_Liquid", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Soft system Mica backdrop.
+        /// </summary>
+        public static string Mat_Desc_Mica {
+            get {
+                return ResourceManager.GetString("Mat_Desc_Mica", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Frosted blur, richer tint.
+        /// </summary>
+        public static string Mat_Desc_Acrylic {
+            get {
+                return ResourceManager.GetString("Mat_Desc_Acrylic", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Fully opaque, crisp text.
+        /// </summary>
+        public static string Mat_Desc_Solid {
+            get {
+                return ResourceManager.GetString("Mat_Desc_Solid", resourceCulture);
+            }
+        }
     }
 }

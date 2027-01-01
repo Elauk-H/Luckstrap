@@ -285,6 +285,69 @@
         </Setter>
     </Style>
 
+    <!-- 方案页顶部的横向单选胶囊 -->
+    <Style x:Key="LsProfPill" TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground" Value="{StaticResource LsText2}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid>
+                        <Border x:Name="Tint" CornerRadius="9" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Opacity="0" />
+                        <Border x:Name="Bd" CornerRadius="9" Background="#0FFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource LsHoverBg}" />
+                            <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Tint" Property="Opacity" Value="0.13" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 外观页的四材质卡片（RadioButton 承载，内部放缩略图 + 名称 + 说明） -->
+    <Style x:Key="LsMatRadio" TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground" Value="{StaticResource LsText1}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid>
+                        <Border x:Name="Tint" CornerRadius="11" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Opacity="0" />
+                        <Border x:Name="Bd" CornerRadius="11" Background="{StaticResource LsCardBg}" BorderBrush="{StaticResource LsCardBorder}"
+                                BorderThickness="1" Padding="10,10,10,11">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource LsCardBorderStrong}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Tint" Property="Opacity" Value="0.09" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- 好友栏折叠开关 -->
     <Style x:Key="LsGhostToggle" TargetType="{x:Type ToggleButton}">
         <Setter Property="Foreground" Value="{StaticResource LsText2}" />
