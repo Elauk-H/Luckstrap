@@ -29,7 +29,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     Content = profile.Name, GroupName = "PerformancePresets",
                     Style = (Style)Application.Current.FindResource("LsProfPill"),
                     Tag = profile,
-                    Margin = new Thickness(0, 0, 8, 6), Padding = new Thickness(12, 6)
+                    Margin = new Thickness(0, 0, 8, 6), Padding = new Thickness(12, 6, 12, 6)
                 };
                 radio.Checked += (_, _) => SelectProfile(profile);
                 ProfileCards.Items.Add(radio);
