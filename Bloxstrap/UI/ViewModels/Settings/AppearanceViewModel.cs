@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -76,14 +76,14 @@ namespace Bloxstrap.UI.ViewModels.Settings
             Preset(Strings.Theme_Violet, Theme.Dark, "#A855F7", "Violet", null, "#33294A", "#A855F7", "#EDE6F7", "#16121F"),
             Preset(Strings.Theme_Amber, Theme.Dark, "#F97316", "Amber", null, "#3D3128", "#F97316", "#F5EAE0", "#1A1512"),
             Preset(Strings.Theme_Paper, Theme.Light, "#0078D4", "Paper", null, "#E5E3E1", "#0078D4", "#1A1A1A", "#F3F2F1"),
-            Preset("Glacier", Theme.Dark, "#22D3EE", "Glacier", null, "#18333D", "#22D3EE", "#E4F5FA", "#0D1B20"),
-            Preset("Rose Noir", Theme.Dark, "#F43F5E", "Rose", null, "#331F2B", "#F43F5E", "#F8E8EF", "#1D1117"),
-            Preset("Sakura", Theme.Light, "#EC4899", "Sakura", null, "#FFFFFF", "#EC4899", "#331A24", "#FDF2F6"),
-            Preset("Aurora", Theme.Dark, "#818CF8", "Aurora", null, "#22274A", "#818CF8", "#ECEEFF", "#111326"),
-            Preset("Mint", Theme.Dark, "#2DD4BF", "Mint", null, "#1C3633", "#2DD4BF", "#E3F7F3", "#0E1D1C"),
-            Preset("Sunset", Theme.Dark, "#FB7185", "Sunset", null, "#38262B", "#FB7185", "#FBECEE", "#1E1518"),
-            Preset("OLED Black", Theme.Dark, "#22C55E", "OLED", null, "#101010", "#22C55E", "#F2F2F2", "#000000"),
-            Preset("Deep Ocean", Theme.Dark, "#38BDF8", "Ocean", null, "#17314D", "#38BDF8", "#E8F2FF", "#0A1929")
+            Preset(Strings.Theme_Glacier, Theme.Dark, "#22D3EE", "Glacier", null, "#18333D", "#22D3EE", "#E4F5FA", "#0D1B20"),
+            Preset(Strings.Theme_RoseNoir, Theme.Dark, "#F43F5E", "Rose", null, "#331F2B", "#F43F5E", "#F8E8EF", "#1D1117"),
+            Preset(Strings.Theme_Sakura, Theme.Light, "#EC4899", "Sakura", null, "#FFFFFF", "#EC4899", "#331A24", "#FDF2F6"),
+            Preset(Strings.Theme_Aurora, Theme.Dark, "#818CF8", "Aurora", null, "#22274A", "#818CF8", "#ECEEFF", "#111326"),
+            Preset(Strings.Theme_Mint, Theme.Dark, "#2DD4BF", "Mint", null, "#1C3633", "#2DD4BF", "#E3F7F3", "#0E1D1C"),
+            Preset(Strings.Theme_Sunset, Theme.Dark, "#FB7185", "Sunset", null, "#38262B", "#FB7185", "#FBECEE", "#1E1518"),
+            Preset(Strings.Theme_OledBlack, Theme.Dark, "#22C55E", "OLED", null, "#101010", "#22C55E", "#F2F2F2", "#000000"),
+            Preset(Strings.Theme_DeepOcean, Theme.Dark, "#38BDF8", "Ocean", null, "#17314D", "#38BDF8", "#E8F2FF", "#0A1929")
         };
 
         private static Brush FrozenColor(string hex)

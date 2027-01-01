@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using Bloxstrap.Resources;
 
 namespace Bloxstrap.Utility
@@ -7,7 +7,7 @@ namespace Bloxstrap.Utility
     {
         private static GenericTriState _loadStatus = GenericTriState.Unknown;
 
-        public static void Create(string exePath, string exeArgs, string lnkPath)
+        public static void Create(string exePath, string exeArgs, string lnkPath, bool propagateErrors = false)
         {
             const string LOG_IDENT = "Shortcut::Create";
 
@@ -25,6 +25,9 @@ namespace Bloxstrap.Utility
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to create a shortcut for {lnkPath}!");
                 App.Logger.WriteException(LOG_IDENT, ex);
+
+                if (propagateErrors)
+                    throw;
 
                 if (_loadStatus == GenericTriState.Failed)
                     return;

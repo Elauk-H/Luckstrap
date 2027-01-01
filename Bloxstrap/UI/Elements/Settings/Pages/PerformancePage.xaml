@@ -10,62 +10,135 @@
       Title="PerformancePage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,18">
-        <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Perf_Title}" />
-        <TextBlock Margin="0,6,0,0" FontSize="14" TextWrapping="Wrap"
-                   Text="{x:Static resources:Strings.Perf_Subtitle}"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-
-        <TextBlock Margin="0,12,0,0" FontSize="12" TextWrapping="Wrap"
-                   Text="{x:Static resources:Strings.Perf_Notice}"
-                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-
-        <!-- 6 张内置方案卡片：左侧内容 + 右侧原生 RadioButton 单选圆点 -->
-        <ItemsControl x:Name="ProfileCards" Margin="0,16,0,0">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Columns="2" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-        </ItemsControl>
-
-        <!-- 底部操作条 -->
-        <Grid Margin="0,8,0,0">
+    <StackPanel Margin="24,12,24,20">
+        <Grid Margin="0,0,0,14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <ui:Button x:Name="AdvancedBtn"
-                           Appearance="Transparent" Icon="Options24" Padding="0" HorizontalAlignment="Left"
-                           Click="ToggleAdvanced_Click">
-                    <TextBlock Text="{x:Static resources:Strings.Perf_Customize}" FontSize="13.5"
-                               Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
-                </ui:Button>
-                <ui:InfoBar x:Name="ApplyResultBar" Margin="0,6,0,0" IsOpen="False" IsClosable="True" />
+            <StackPanel Grid.Column="0">
+                <TextBlock FontSize="23" FontWeight="SemiBold" Text="{x:Static resources:Strings.Rail_Profiles}" />
+                <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{x:Static resources:Strings.Perf_Subtitle}"
+                           Foreground="{DynamicResource LsText2}" />
             </StackPanel>
-            <ui:Button Grid.Column="1" x:Name="ApplyProfileBtn"
-                       Content="{x:Static resources:Strings.Home_ApplyProfile}"
-                       Appearance="Primary" Icon="Checkmark24" Padding="20,9" FontWeight="SemiBold"
-                       Click="ApplyProfile_Click" />
         </Grid>
 
+        <!-- 方案选择：顶部横向胶囊单选条 -->
+        <Border Style="{StaticResource LsCard}" Padding="14,14" Margin="0,0,0,12">
+            <StackPanel>
+                <ItemsControl x:Name="ProfileCards">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <Border Margin="0,12,0,12" BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,1,0,0" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="SelProfName" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ProfileNote" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource LsText2}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="AdvancedBtn" Style="{StaticResource LsGhostButton}" Padding="12,6" FontSize="12"
+                                Margin="0,0,8,0" Click="ToggleAdvanced_Click"
+                                Content="{x:Static resources:Strings.Perf_EditFlags}" />
+                        <Button x:Name="ApplyProfileBtn" Style="{StaticResource LsPrimaryButton}" Padding="14,6" FontSize="12"
+                                Click="ApplyProfile_Click"
+                                Content="{x:Static resources:Strings.Perf_Apply}" />
+                    </StackPanel>
+                </Grid>
+
+                <ui:InfoBar x:Name="ApplyResultBar" Margin="0,10,0,0" IsOpen="False" IsClosable="True" />
+            </StackPanel>
+        </Border>
+
+        <!-- 方案参数明细 -->
+        <Border Style="{StaticResource LsCard}" Padding="0">
+            <StackPanel>
+                <Border Padding="16,12" BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock FontSize="13" FontWeight="SemiBold" Text="{x:Static resources:Strings.Perf_DetailsTitle}" />
+                            <TextBlock x:Name="ParamCountText" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource LsText2}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" FontSize="11.5" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource LsText3}" Text="{x:Static resources:Strings.Perf_AllowlistHint}" />
+                    </Grid>
+                </Border>
+
+                <DataGrid x:Name="FlagDetails" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                          CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="None"
+                          MaxHeight="380" Margin="0,0,4,8"
+                          Background="Transparent" BorderThickness="0" MinRowHeight="36"
+                          RowBackground="#2A000000" AlternatingRowBackground="#2A000000"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                          HorizontalGridLinesBrush="Transparent" VerticalGridLinesBrush="Transparent">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="{x:Type DataGridColumnHeader}">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText3}" />
+                            <Setter Property="FontSize" Value="11.5" />
+                            <Setter Property="FontWeight" Value="Normal" />
+                            <Setter Property="Padding" Value="10,8" />
+                            <Setter Property="Height" Value="38" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.RowStyle>
+                        <Style TargetType="{x:Type DataGridRow}">
+                            <Setter Property="Margin" Value="0,1,0,1" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.CellStyle>
+                        <Style TargetType="{x:Type DataGridCell}">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Padding" Value="10,0" />
+                            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                        </Style>
+                    </DataGrid.CellStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Flag}" Binding="{Binding Key}" Width="1.45*" MinWidth="200" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Value}" Binding="{Binding Value}" Width="0.6*" MinWidth="60" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Purpose}" Binding="{Binding Purpose}" Width="1.25*" MinWidth="100" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.Perf_Allowlist}" Binding="{Binding Status}" Width="0.8*" MinWidth="110" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+
         <!-- 高级细调入口：折叠在下方，不挡新手 -->
-        <Border x:Name="AdvancedPanel" Margin="0,10,0,0" Visibility="Collapsed"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+        <Border x:Name="AdvancedPanel" Margin="0,12,0,0" Visibility="Collapsed"
+                Style="{StaticResource LsCard}" CornerRadius="14" Padding="16">
             <StackPanel>
                 <TextBlock FontSize="13" FontWeight="SemiBold" Text="{x:Static resources:Strings.Menu_FastFlags_Title}" />
                 <TextBlock Margin="0,4,0,12" FontSize="12" TextWrapping="Wrap"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="如需单独调整帧率数字、渲染器（Vulkan / Direct3D）或个别开关，进入详细预设页设置。" />
+                           Foreground="{DynamicResource LsText2}"
+                           Text="{x:Static resources:Strings.Perf_Notice}" />
                 <StackPanel Orientation="Horizontal">
-                    <ui:Button Icon="Flag24" Content="{x:Static resources:Strings.Menu_FastFlags_Title}"
-                               Padding="12,7" Click="OpenFastFlags_Click" />
-                    <ui:Button Margin="8,0,0,0" Icon="Layer24" Content="{x:Static resources:Strings.Nav_Profiles}"
-                               Padding="12,7" Click="OpenProfiles_Click" />
-                    <ui:Button Margin="8,0,0,0" Icon="DocumentText24" Content="{x:Static resources:Strings.Menu_FastFlagEditor_Title}"
-                               Padding="12,7" Click="OpenEditor_Click" />
+                    <Button Style="{StaticResource LsGhostButton}" Padding="12,7" Click="OpenFastFlags_Click"
+                            Content="{x:Static resources:Strings.Menu_FastFlags_Title}" />
+                    <Button Margin="8,0,0,0" Style="{StaticResource LsGhostButton}" Padding="12,7" Click="OpenProfiles_Click"
+                            Content="{x:Static resources:Strings.Nav_Profiles}" />
+                    <Button Margin="8,0,0,0" Style="{StaticResource LsGhostButton}" Padding="12,7" Click="OpenEditor_Click"
+                            Content="{x:Static resources:Strings.Menu_FastFlagEditor_Title}" />
                 </StackPanel>
             </StackPanel>
         </Border>

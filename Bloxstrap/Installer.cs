@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using Microsoft.Win32;
 
 namespace Bloxstrap
@@ -29,13 +29,14 @@ namespace Bloxstrap
 
         public string InstallLocationError { get; set; } = "";
 
-        public void DoInstall()
+        public void DoInstall(IProgress<int>? progress = null)
         {
             const string LOG_IDENT = "Installer::DoInstall";
 
             App.Logger.WriteLine(LOG_IDENT, "Beginning installation");
 
             // should've been created earlier from the write test anyway
+            progress?.Report(1);
             Directory.CreateDirectory(InstallLocation);
 
             Paths.Initialize(InstallLocation);
@@ -46,7 +47,7 @@ namespace Bloxstrap
 
                 try
                 {
-                    if (App.Variant == "lite-folder")
+                    if (App.IsFolderBuild)
                         CopyPayloadFolder(Paths.Process);
                     else
                         File.Copy(Paths.Process, Paths.Application, true);
@@ -56,44 +57,50 @@ namespace Bloxstrap
                     App.Logger.WriteLine(LOG_IDENT, "Could not overwrite executable");
                     App.Logger.WriteException(LOG_IDENT, ex);
 
+                    if (progress is not null)
+                        throw new IOException(Strings.Installer_Install_CannotOverwrite, ex);
+
                     Frontend.ShowMessageBox(Strings.Installer_Install_CannotOverwrite, MessageBoxImage.Error);
                     App.Terminate(ErrorCode.ERROR_INSTALL_FAILURE);
                 }
             }
 
+            progress?.Report(2);
             using (var uninstallKey = Registry.CurrentUser.CreateSubKey(App.UninstallKey))
             {
-                uninstallKey.SetValueSafe("DisplayIcon", $"{Paths.Application},0");
-                uninstallKey.SetValueSafe("DisplayName", App.ProjectName);
+                uninstallKey.SetInstallValue(progress is not null, "DisplayIcon", $"{Paths.Application},0");
+                uninstallKey.SetInstallValue(progress is not null, "DisplayName", App.ProjectName);
 
-                uninstallKey.SetValueSafe("DisplayVersion", App.Version);
+                uninstallKey.SetInstallValue(progress is not null, "DisplayVersion", App.Version);
 
                 if (uninstallKey.GetValue("InstallDate") is null)
-                    uninstallKey.SetValueSafe("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+                    uninstallKey.SetInstallValue(progress is not null, "InstallDate", DateTime.Now.ToString("yyyyMMdd"));
 
-                uninstallKey.SetValueSafe("InstallLocation", Paths.Base);
-                uninstallKey.SetValueSafe("NoRepair", 1);
-                uninstallKey.SetValueSafe("Publisher", App.ProjectOwner);
-                uninstallKey.SetValueSafe("ModifyPath", $"\"{Paths.Application}\" -settings");
-                uninstallKey.SetValueSafe("QuietUninstallString", $"\"{Paths.Application}\" -uninstall -quiet");
-                uninstallKey.SetValueSafe("UninstallString", $"\"{Paths.Application}\" -uninstall");
-                uninstallKey.SetValueSafe("HelpLink", App.ProjectHelpLink);
-                uninstallKey.SetValueSafe("URLInfoAbout", App.ProjectSupportLink);
-                uninstallKey.SetValueSafe("URLUpdateInfo", App.ProjectDownloadLink);
+                uninstallKey.SetInstallValue(progress is not null, "InstallLocation", Paths.Base);
+                uninstallKey.SetInstallValue(progress is not null, "NoRepair", 1);
+                uninstallKey.SetInstallValue(progress is not null, "Publisher", App.ProjectOwner);
+                uninstallKey.SetInstallValue(progress is not null, "ModifyPath", $"\"{Paths.Application}\" -settings");
+                uninstallKey.SetInstallValue(progress is not null, "QuietUninstallString", $"\"{Paths.Application}\" -uninstall -quiet");
+                uninstallKey.SetInstallValue(progress is not null, "UninstallString", $"\"{Paths.Application}\" -uninstall");
+                uninstallKey.SetInstallValue(progress is not null, "HelpLink", App.ProjectHelpLink);
+                uninstallKey.SetInstallValue(progress is not null, "URLInfoAbout", App.ProjectSupportLink);
+                uninstallKey.SetInstallValue(progress is not null, "URLUpdateInfo", App.ProjectDownloadLink);
             }
 
             // only register player, for the scenario where the user installs bloxstrap, closes it,
             // and then launches from the website expecting it to work
             // studio can be implicitly registered when it's first launched manually
-            WindowsRegistry.RegisterPlayer();
+            WindowsRegistry.RegisterPlayerForInstall(progress is not null);
 
+            progress?.Report(3);
             if (CreateDesktopShortcuts)
-                Shortcut.Create(Paths.Application, "", DesktopShortcut);
+                Shortcut.Create(Paths.Application, "", DesktopShortcut, progress is not null);
 
             if (CreateStartMenuShortcuts)
-                Shortcut.Create(Paths.Application, "", StartMenuShortcut);
+                Shortcut.Create(Paths.Application, "", StartMenuShortcut, progress is not null);
 
             // existing configuration persisting from an earlier install
+            progress?.Report(4);
             App.Settings.Load(false);
             App.State.Load(false);
             App.FastFlags.Load(false);
@@ -101,7 +108,7 @@ namespace Bloxstrap
             App.Settings.Prop.EnableAnalytics = EnableAnalytics;
 
             if (App.IsStudioVisible)
-                WindowsRegistry.RegisterStudio();
+                WindowsRegistry.RegisterStudio(progress is not null);
 
             App.Settings.Save();
 
@@ -390,6 +397,10 @@ namespace Bloxstrap
             if (!File.Exists(Paths.Application) || Paths.Process == Paths.Application)
                 return;
 
+            // Never treat the SDK host as a Luckstrap upgrade payload.
+            if (!String.Equals(Path.GetFileName(Paths.Process), "Luckstrap.exe", StringComparison.OrdinalIgnoreCase) && App.IsFolderBuild)
+                return;
+
             // 2.0.0 downloads updates to <BaseFolder>/Updates so lol
             bool isAutoUpgrade = App.LaunchSettings.UpgradeFlag.Active
                 || Paths.Process.StartsWith(Path.Combine(Paths.Base, "Updates"))
@@ -399,7 +410,9 @@ namespace Bloxstrap
             var existingVer = FileVersionInfo.GetVersionInfo(Paths.Application).ProductVersion;
             var currentVer = FileVersionInfo.GetVersionInfo(Paths.Process).ProductVersion;
 
-            if (MD5Hash.FromFile(Paths.Process) == MD5Hash.FromFile(Paths.Application))
+            // A folder release may have an identical native apphost but a different managed entry assembly.
+            if (MD5Hash.FromFile(Paths.Process) == MD5Hash.FromFile(Paths.Application) &&
+                (!App.IsFolderBuild || Filesystem.PayloadMatches(Path.GetDirectoryName(Paths.Process)!, Paths.Base)))
                 return;
 
             if (currentVer is not null && existingVer is not null && Utilities.CompareVersions(currentVer, existingVer) == VersionComparison.LessThan)
@@ -446,7 +459,10 @@ namespace Bloxstrap
                 {
                     try
                     {
-                        File.Copy(Paths.Process, Paths.Application, true);
+                        if (App.IsFolderBuild)
+                            CopyPayloadFolder(Paths.Process);
+                        else
+                            File.Copy(Paths.Process, Paths.Application, true);
                         break;
                     }
                     catch (Exception ex)

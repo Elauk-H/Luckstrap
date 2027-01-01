@@ -5,22 +5,94 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      mc:Ignorable="d"
-      d:DesignHeight="700" d:DesignWidth="1000"
-      Title="AllSettingsPage"
-      Scrollable="True">
+      mc:Ignorable="d" d:DesignHeight="600" d:DesignWidth="850"
+      Title="AllSettingsPage" Scrollable="False">
+    <ui:UiPage.Resources>
+        <!-- 分类和进阶入口都是整行按钮，只有选中项显示强调条。 -->
+        <Style x:Key="SettingLink" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Surface" CornerRadius="7" Background="{TemplateBinding Background}"
+                                    BorderThickness="1" BorderBrush="Transparent" />
+                            <Border x:Name="Selection" Width="3" Height="22" HorizontalAlignment="Left"
+                                    Background="{DynamicResource SystemAccentColorPrimaryBrush}" CornerRadius="2" Visibility="Collapsed" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="selected">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource LsHoverBg}" />
+                                <Setter TargetName="Selection" Property="Visibility" Value="Visible" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource LsHoverBg}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource LsPressedBg}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ui:UiPage.Resources>
 
-    <StackPanel Margin="0,0,14,18">
-        <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.AllSettings_Title}" />
-        <TextBlock Margin="0,6,0,0" FontSize="14" TextWrapping="Wrap"
-                   Text="{x:Static resources:Strings.AllSettings_Subtitle}"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <Grid Margin="22,10,22,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="0.55*" MaxWidth="280" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,16,0">
+                <TextBlock Text="{x:Static resources:Strings.Rail_Settings}" FontSize="23" FontWeight="SemiBold"
+                           Foreground="{DynamicResource LsText1}" />
+                <TextBlock Margin="0,4,0,0" FontSize="13" TextWrapping="Wrap" Text="{x:Static resources:Strings.Set_Subtitle}"
+                           Foreground="{DynamicResource LsText2}" />
+            </StackPanel>
+            <ui:TextBox x:Name="FilterBox" Grid.Column="1" MinHeight="36" VerticalAlignment="Center" Icon="Search24"
+                        AutomationProperties.AutomationId="FilterBox" AutomationProperties.Name="{x:Static resources:Strings.Set_SearchPlaceholder}"
+                        TextChanged="FilterBox_TextChanged" PreviewKeyDown="FilterBox_PreviewKeyDown" />
+        </Grid>
 
-        <!-- 搜索条直接嵌入全部设置顶部 -->
-        <ui:TextBox x:Name="FilterBox" Margin="0,18,0,0" Icon="Search24"
-                    PlaceholderText="{x:Static resources:Strings.Menu_Search_Placeholder}"
-                    TextChanged="FilterBox_TextChanged" />
-
-        <StackPanel x:Name="CardsContainer" Margin="0,14,0,0" />
-    </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.32*" MinWidth="140" MaxWidth="208" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel x:Name="CategoryList" AutomationProperties.AutomationId="CategoryList" />
+            </ScrollViewer>
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="PanelTitle" Margin="0,8,0,10" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource LsText1}" AutomationProperties.LiveSetting="Polite" />
+                <ScrollViewer x:Name="RowsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,6,12">
+                        <StackPanel x:Name="RowsPanel" AutomationProperties.AutomationId="RowsPanel" />
+                        <TextBlock x:Name="NoMatchText" Visibility="Collapsed" Margin="0,14,0,0" FontSize="13"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource LsText2}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
 </ui:UiPage>

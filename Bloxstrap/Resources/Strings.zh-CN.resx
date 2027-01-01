@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -1834,7 +1834,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>快速启动</value>
   </data>
   <data name="Hub_Games_Shortcuts" xml:space="preserve">
-    <value>键盘快捷键</value>
+    <value>启动器快捷方式</value>
   </data>
   <data name="Integrations_WebDiscord_Title" xml:space="preserve">
     <value>网页版 Discord 状态（实验性）</value>
@@ -3092,7 +3092,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>自定义配置</value>
   </data>
   <data name="Perf_CustomCurrentDesc" xml:space="preserve">
-    <value>当前 FastFlags 与单一内置方案不完全一致，可点击下方卡片切换为预设方案。</value>
+    <value>当前参数与内置方案不完全一致。</value>
   </data>
   <data name="Perf_TexLevel_Value" xml:space="preserve">
     <value>贴图档位：</value>
@@ -3106,4 +3106,474 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Perf_ApplyDone" xml:space="preserve">
     <value>方案已应用。若 Roblox 正在运行，重进后生效。</value>
   </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>服务器悬浮球</value>
+  </data>
+  <data name="Overlay_SettingDescription" xml:space="preserve">
+    <value>下次启动 Roblox 时显示。Ctrl+Shift+L 显示或隐藏，独占全屏可能遮挡悬浮球。</value>
+  </data>
+  <data name="Overlay_Source" xml:space="preserve">
+    <value>数据来源：对 Roblox 客户端日志中的服务器地址进行 ICMP 往返测量。</value>
+  </data>
+  <data name="Overlay_Connected" xml:space="preserve">
+    <value>已连接服务器</value>
+  </data>
+  <data name="Overlay_NotConnected" xml:space="preserve">
+    <value>未进入服务器</value>
+  </data>
+  <data name="Overlay_Latency" xml:space="preserve">
+    <value>服务器延迟：{0}</value>
+  </data>
+  <data name="Overlay_Region" xml:space="preserve">
+    <value>服务器地区：{0}</value>
+  </data>
+  <data name="Overlay_Unavailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="Perf_Flag" xml:space="preserve">
+    <value>FastFlag</value>
+  </data>
+  <data name="Perf_Value" xml:space="preserve">
+    <value>写入值</value>
+  </data>
+  <data name="Perf_Purpose" xml:space="preserve">
+    <value>作用</value>
+  </data>
+  <data name="Perf_Allowed" xml:space="preserve">
+    <value>在白名单内</value>
+  </data>
+  <data name="Perf_Blocked" xml:space="preserve">
+    <value>不在白名单（可能失效）</value>
+  </data>
+  <data name="Perf_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Perf_Allowlist" xml:space="preserve">
+    <value>官方白名单</value>
+  </data>
+  <data name="Perf_Terrain" xml:space="preserve">
+    <value>地形纹理分片</value>
+  </data>
+  <data name="Perf_FpsDisplay" xml:space="preserve">
+    <value>显示帧率</value>
+  </data>
+  <data name="Perf_Shadow" xml:space="preserve">
+    <value>阴影强度</value>
+  </data>
+  <data name="Perf_TextureSwitch" xml:space="preserve">
+    <value>启用纹理质量覆盖</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Luckstrap 更新</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>立即更新</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>本次跳过</value>
+  </data>
+  <data name="Update_Notes" xml:space="preserve">
+    <value>更新说明</value>
+  </data>
+  <data name="Update_NoNotes" xml:space="preserve">
+    <value>暂无更新说明。</value>
+  </data>
+  <data name="Update_Checksum" xml:space="preserve">
+    <value>启动更新包前将核对发布的 SHA-256 校验值。</value>
+  </data>
+  <data name="Update_NoChecksum" xml:space="preserve">
+    <value>未获取校验值，只能检查文件大小。</value>
+  </data>
+  <data name="Update_NoRollback" xml:space="preserve">
+    <value>本次更新不会创建回滚备份。</value>
+  </data>
+  <data name="Overlay_RejoinConfirm" xml:space="preserve">
+    <value>重新加入当前服务器？Roblox 可能会打开新的游戏窗口。</value>
+  </data>
+  <data name="Overlay_Volume" xml:space="preserve">
+    <value>游戏音量</value>
+  </data>
+  <data name="Rail_Launch" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="Rail_Profiles" xml:space="preserve">
+    <value>方案</value>
+  </data>
+  <data name="Rail_Appearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="Rail_Friends" xml:space="preserve">
+    <value>好友</value>
+  </data>
+  <data name="Rail_Accounts" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="Rail_Tools" xml:space="preserve">
+    <value>工具箱</value>
+  </data>
+  <data name="Rail_Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Home_Greeting" xml:space="preserve">
+    <value>欢迎回来</value>
+  </data>
+  <data name="Home_ReadySubtitle" xml:space="preserve">
+    <value>当前方案 {0} · 已就绪</value>
+  </data>
+  <data name="Home_CurrentProfileFormat" xml:space="preserve">
+    <value>当前方案：{0}</value>
+  </data>
+  <data name="Home_ChangeProfile" xml:space="preserve">
+    <value>更改方案</value>
+  </data>
+  <data name="Home_FpsLimit" xml:space="preserve">
+    <value>帧率上限</value>
+  </data>
+  <data name="Home_Quality" xml:space="preserve">
+    <value>画面质量</value>
+  </data>
+  <data name="Home_QualityDefault" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="Home_ConfigTitle" xml:space="preserve">
+    <value>参数配置</value>
+  </data>
+  <data name="Home_ConfigWritten" xml:space="preserve">
+    <value>已写入</value>
+  </data>
+  <data name="Home_ApplyTiming" xml:space="preserve">
+    <value>生效时机</value>
+  </data>
+  <data name="Home_ApplyTimingValue" xml:space="preserve">
+    <value>重新进入服务器后</value>
+  </data>
+  <data name="Home_ViewFlags" xml:space="preserve">
+    <value>查看参数</value>
+  </data>
+  <data name="Home_NetworkDiag" xml:space="preserve">
+    <value>网络诊断</value>
+  </data>
+  <data name="Perf_DetailsTitle" xml:space="preserve">
+    <value>方案参数明细</value>
+  </data>
+  <data name="Perf_ParamCountFormat" xml:space="preserve">
+    <value>共 {0} 项</value>
+  </data>
+  <data name="Perf_AllowlistHint" xml:space="preserve">
+    <value>白名单状态仅供参考，客户端版本更新可能影响个别参数</value>
+  </data>
+  <data name="Perf_EditFlags" xml:space="preserve">
+    <value>自定义参数编辑</value>
+  </data>
+  <data name="Workshop_RestoreDefault" xml:space="preserve">
+    <value>还原默认外观</value>
+  </data>
+  <data name="Mat_Desc_Liquid" xml:space="preserve">
+    <value>边缘折射高光，通透度高</value>
+  </data>
+  <data name="Mat_Desc_Mica" xml:space="preserve">
+    <value>系统 Mica 柔和背板</value>
+  </data>
+  <data name="Mat_Desc_Acrylic" xml:space="preserve">
+    <value>磨砂模糊，主题染色浓</value>
+  </data>
+  <data name="Mat_Desc_Solid" xml:space="preserve">
+    <value>完全不透明，稳定清晰</value>
+  </data>
+  <data name="Tools_Subtitle" xml:space="preserve">
+    <value>网络诊断、配置迁移与修复集中处理。</value>
+  </data>
+  <data name="Tools_NetDesc" xml:space="preserve">
+    <value>检查 hosts 冲突、代理残留和 Roblox 域名连通性</value>
+  </data>
+  <data name="Tools_MigTitle" xml:space="preserve">
+    <value>从 Bloxstrap / Corestrap 搬家</value>
+  </data>
+  <data name="Tools_MigDesc" xml:space="preserve">
+    <value>导入 FFlag、模组与设置，原启动器文件不动</value>
+  </data>
+  <data name="Tools_VerDesc" xml:space="preserve">
+    <value>查看并清理已下载的 Roblox 客户端版本包</value>
+  </data>
+  <data name="Tools_LogDesc" xml:space="preserve">
+    <value>查看并打开启动器与客户端日志目录</value>
+  </data>
+  <data name="Tools_RunDiag" xml:space="preserve">
+    <value>立即诊断</value>
+  </data>
+  <data name="Tools_Open" xml:space="preserve">
+    <value>查看</value>
+  </data>
+  <data name="Friends_Search" xml:space="preserve">
+    <value>搜索好友昵称</value>
+  </data>
+  <data name="Friends_SidebarTitle" xml:space="preserve">
+    <value>好友列表</value>
+  </data>
+  <data name="Friends_SidebarHint" xml:space="preserve">
+    <value>右侧好友栏也可快速加入</value>
+  </data>
+  <data name="Friends_Collapse" xml:space="preserve">
+    <value>收起</value>
+  </data>
+  <data name="Accounts_AddAccount" xml:space="preserve">
+    <value>+ 添加账号</value>
+  </data>
+  <data name="Accounts_SwitchHere" xml:space="preserve">
+    <value>切换到此账号</value>
+  </data>
+  <data name="Accounts_Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Accounts_SwitchNote" xml:space="preserve">
+    <value>切换账号只替换 Luckstrap 下一次启动游戏所用的登录状态，不会同时运行多个游戏实例。</value>
+  </data>
+  <data name="Accounts_EditSelected" xml:space="preserve">
+    <value>选中账号资料</value>
+  </data>
+  <data name="Accounts_OverwriteShort" xml:space="preserve">
+    <value>覆盖登录态</value>
+  </data>
+  <data name="Installer_Welcome_Note1" xml:space="preserve">
+    <value>轻量版体积更小；完整版自带运行时，无需额外安装 .NET。</value>
+  </data>
+  <data name="Installer_Welcome_Note2" xml:space="preserve">
+    <value>检测到本机已安装 Luckstrap 时，将覆盖升级并保留现有设置与账号。</value>
+  </data>
+  <data name="Installer_PathLabel" xml:space="preserve">
+    <value>安装目录</value>
+  </data>
+  <data name="Installer_InstallDone" xml:space="preserve">
+    <value>安装完成</value>
+  </data>
+  <data name="Installer_FooterNote" xml:space="preserve">
+    <value>Luckstrap 开源免费 · MIT License · 非 Roblox 官方产品</value>
+  </data>
+  <data name="Installer_Feat1Title" xml:space="preserve">
+    <value>一键搬家</value>
+  </data>
+  <data name="Installer_Feat1Desc" xml:space="preserve">
+    <value>从 Bloxstrap 导入配置与模组文件</value>
+  </data>
+  <data name="Installer_Feat2Title" xml:space="preserve">
+    <value>自由主题</value>
+  </data>
+  <data name="Installer_Feat2Desc" xml:space="preserve">
+    <value>液态玻璃、毛玻璃与多组配色随心换</value>
+  </data>
+  <data name="Installer_Feat3Title" xml:space="preserve">
+    <value>国内直连</value>
+  </data>
+  <data name="Installer_Feat3Desc" xml:space="preserve">
+    <value>国内镜像下载与更新，装前校验 SHA-256</value>
+  </data>
+  <data name="Installer_StepLocation" xml:space="preserve">
+    <value>位置与选项</value>
+  </data>
+  <data name="Installer_ProgressNote" xml:space="preserve">
+    <value>正在备份现有配置并复制程序文件，请勿关闭窗口。</value>
+  </data>
+  <data name="Update_AvailableTitle" xml:space="preserve">
+    <value>发现新版本 {0}</value>
+  </data>
+  <data name="Update_CurrentLabel" xml:space="preserve">
+    <value>当前版本</value>
+  </data>
+  <data name="Update_NewLabel" xml:space="preserve">
+    <value>新版本</value>
+  </data>
+  <data name="Overlay_MainWindow" xml:space="preserve">
+    <value>主界面</value>
+  </data>
+  <data name="Overlay_HotkeyHint" xml:space="preserve">
+    <value>Ctrl+Shift+L 显示 / 隐藏悬浮窗</value>
+  </data>
+  <data name="Theme_Glacier" xml:space="preserve">
+    <value>冰川青</value>
+  </data>
+  <data name="Theme_RoseNoir" xml:space="preserve">
+    <value>玫瑰酒红</value>
+  </data>
+  <data name="Theme_Sakura" xml:space="preserve">
+    <value>樱花粉</value>
+  </data>
+  <data name="Theme_Aurora" xml:space="preserve">
+    <value>极光紫</value>
+  </data>
+  <data name="Theme_Mint" xml:space="preserve">
+    <value>薄荷青</value>
+  </data>
+  <data name="Theme_Sunset" xml:space="preserve">
+    <value>落日珊瑚</value>
+  </data>
+  <data name="Theme_OledBlack" xml:space="preserve">
+    <value>墨黑 OLED</value>
+  </data>
+  <data name="Theme_DeepOcean" xml:space="preserve">
+    <value>深洋蓝</value>
+  </data>
+  <data name="Overlay_Demo" xml:space="preserve">
+    <value>预览模式 · 示例数据</value>
+  </data>
+  <data name="Overlay_DemoNote" xml:space="preserve">
+    <value>仅演示面板，不连接服务器，不改变游戏音量。</value>
+  </data>
+  <data name="Overlay_Collapse" xml:space="preserve">
+    <value>收起为悬浮球</value>
+  </data>
+  <data name="Friends_AccessHint" xml:space="preserve">
+    <value>好友服务拒绝访问（403），请检查服务可用性和登录状态。</value>
+  </data>
+  <data name="Friends_TimeoutHint" xml:space="preserve">
+    <value>好友请求超时，请重试。</value>
+  </data>
+  <data name="Home_ClickToLaunch" xml:space="preserve">
+    <value>点击启动</value>
+  </data>
+  <data name="Home_PreviewOverlay" xml:space="preserve">
+    <value>预览悬浮窗</value>
+  </data>
+  <data name="Home_RecentEmpty" xml:space="preserve">
+    <value>还没有最近玩过记录，启动一次游戏后会显示在这里。</value>
+  </data>
+  <data name="Home_RecentTitle" xml:space="preserve">
+    <value>最近玩过 · 一键启动</value>
+  </data>
+  <data name="Home_ViewAllGames" xml:space="preserve">
+    <value>全部游戏</value>
+  </data>
+  <data name="Set_ActivityTracking" xml:space="preserve">
+    <value>启用游戏活动跟踪</value>
+  </data>
+  <data name="Set_ActivityTrackingDesc" xml:space="preserve">
+    <value>读取 Roblox 客户端日志以追踪当前所在游戏与时长</value>
+  </data>
+  <data name="Set_AutoUpdate" xml:space="preserve">
+    <value>启动后检查更新</value>
+  </data>
+  <data name="Set_AutoUpdateDesc" xml:space="preserve">
+    <value>每次启动 Roblox 时自动检查并安装 Luckstrap 更新</value>
+  </data>
+  <data name="Set_BgUpdate" xml:space="preserve">
+    <value>后台静默更新</value>
+  </data>
+  <data name="Set_BgUpdateDesc" xml:space="preserve">
+    <value>在后台下载并应用 Luckstrap 更新</value>
+  </data>
+  <data name="Set_BrowserIntercept" xml:space="preserve">
+    <value>接管浏览器网页启动</value>
+  </data>
+  <data name="Set_BrowserInterceptDesc" xml:space="preserve">
+    <value>让在 roblox.com 网页点击的开始按钮经过 Luckstrap 启动</value>
+  </data>
+  <data name="Set_CatAbout" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Set_CatAppearance" xml:space="preserve">
+    <value>外观与引导</value>
+  </data>
+  <data name="Set_CatGame" xml:space="preserve">
+    <value>游戏与参数</value>
+  </data>
+  <data name="Set_CatGeneral" xml:space="preserve">
+    <value>通用</value>
+  </data>
+  <data name="Set_CatIntegration" xml:space="preserve">
+    <value>功能与集成</value>
+  </data>
+  <data name="Set_CatUpdate" xml:space="preserve">
+    <value>更新与下载</value>
+  </data>
+  <data name="Set_ConfirmLaunch" xml:space="preserve">
+    <value>启动游戏前弹出确认提示</value>
+  </data>
+  <data name="Set_ConfirmLaunchDesc" xml:space="preserve">
+    <value>当已有游戏实例运行时，再次启动前询问确认</value>
+  </data>
+  <data name="Set_DiscordRpc" xml:space="preserve">
+    <value>Discord 动态状态显示</value>
+  </data>
+  <data name="Set_DiscordRpcDesc" xml:space="preserve">
+    <value>在 Discord 个人资料上显示正在玩的游戏与服务器信息</value>
+  </data>
+  <data name="Set_ForceLang" xml:space="preserve">
+    <value>强制 Roblox 使用界面语言</value>
+  </data>
+  <data name="Set_ForceLangDesc" xml:space="preserve">
+    <value>启动游戏时将 Roblox 客户端语言同步为 Luckstrap 当前语言</value>
+  </data>
+  <data name="Set_Language" xml:space="preserve">
+    <value>界面语言</value>
+  </data>
+  <data name="Set_LanguageDesc" xml:space="preserve">
+    <value>保存并重启启动器后生效。</value>
+  </data>
+  <data name="Set_PreviewBtn" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="Set_SaveCrash" xml:space="preserve">
+    <value>在本地保存崩溃报告</value>
+  </data>
+  <data name="Set_SaveCrashDesc" xml:space="preserve">
+    <value>发生异常崩溃时在 Logs 目录生成诊断报告方便排查</value>
+  </data>
+  <data name="Set_SearchPlaceholder" xml:space="preserve">
+    <value>搜索设置</value>
+  </data>
+  <data name="Set_ShowFriends" xml:space="preserve">
+    <value>启动时展开好友栏</value>
+  </data>
+  <data name="Set_ShowFriendsDesc" xml:space="preserve">
+    <value>也可以点击标题栏的好友按钮随时展开或收起。</value>
+  </data>
+  <data name="Set_ShowServerDetails" xml:space="preserve">
+    <value>查询服务器地区详情</value>
+  </data>
+  <data name="Set_ShowServerDetailsDesc" xml:space="preserve">
+    <value>进入服务器时查询并显示服务器所在地区</value>
+  </data>
+  <data name="Set_StudioUpdate" xml:space="preserve">
+    <value>同步更新 Roblox Studio</value>
+  </data>
+  <data name="Set_StudioUpdateDesc" xml:space="preserve">
+    <value>同时检查并更新 Roblox Studio 客户端</value>
+  </data>
+  <data name="Set_Subtitle" xml:space="preserve">
+    <value>选择分类或搜索设置，修改后点击保存。</value>
+  </data>
+  <data name="Set_ThemeMode" xml:space="preserve">
+    <value>窗口材质</value>
+  </data>
+  <data name="Set_ThemeModeDesc" xml:space="preserve">
+    <value>液态玻璃、云母、亚克力或纯色。</value>
+  </data>
+  <data name="Set_UseFlagManager" xml:space="preserve">
+    <value>启用 FastFlag 参数管理</value>
+  </data>
+  <data name="Set_UseFlagManagerDesc" xml:space="preserve">
+    <value>允许 Luckstrap 向游戏写入 ClientAppSettings.json 参数</value>
+  </data>
+  <data name="Set_VersionRow" xml:space="preserve">
+    <value>当前版本</value>
+  </data>
+  <data name="Shell_StartupError" xml:space="preserve"><value>Luckstrap 启动失败（{0}）。日志位置：{1}。</value></data>
+  <data name="Shell_QualityLevel" xml:space="preserve"><value>第 {0} 档</value></data>
+  <data name="Shell_ProtocolOff" xml:space="preserve"><value>网页启动未接管</value></data>
+  <data name="Shell_ProtocolOK" xml:space="preserve"><value>协议已关联</value></data>
+  <data name="Shell_ProtocolCheck" xml:space="preserve"><value>协议待检查</value></data>
+  <data name="Shell_ParamTotal" xml:space="preserve"><value>共 {0} 项参数</value></data>
+  <data name="Shell_ManagerOff" xml:space="preserve"><value>管理已关闭</value></data>
+  <data name="Shell_ConfigPresent" xml:space="preserve"><value>配置文件已就绪</value></data>
+  <data name="Shell_NoConfig" xml:space="preserve"><value>尚未写入</value></data>
+  <data name="Shell_Checking" xml:space="preserve"><value>正在核对…</value></data>
+  <data name="Shell_NotVerified" xml:space="preserve"><value>暂未核实</value></data>
+  <data name="Shell_NotListed" xml:space="preserve"><value>{0} 项不在名单内</value></data>
+  <data name="Shell_Cached" xml:space="preserve"><value>（缓存）</value></data>
+  <data name="Shell_Online" xml:space="preserve"><value>{0} 人在线</value></data>
+  <data name="Shell_Minimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="Shell_Maximize" xml:space="preserve"><value>最大化或还原</value></data>
+  <data name="Shell_GameTools" xml:space="preserve"><value>游戏与服务器</value></data>
+  <data name="Shell_Tint" xml:space="preserve"><value>背景染色浓度</value></data>
+  <data name="Shell_Card" xml:space="preserve"><value>卡片不透明度</value></data>
+  <data name="Shell_CustomAccent" xml:space="preserve"><value>自定义强调色</value></data>
 </root>

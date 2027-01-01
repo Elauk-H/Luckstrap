@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 
 using Microsoft.Win32;
+using static Bloxstrap.FastFlagProfileDefaults;
 
 // 不能用 using Wpf.Ui.Controls，那边也有个 MessageBox，会跟 System.Windows.MessageBox 撞名
 using InfoBarSeverity = Wpf.Ui.Controls.InfoBarSeverity;
@@ -57,6 +58,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             string? keep = selectPath ?? _selected?.FilePath;
 
+            // 保存或确认丢弃后重建列表，清空和重新选中都不是用户切换。
+            _selected = null;
             _items.Clear();
 
             try
@@ -92,13 +95,51 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 return;
             }
 
-            ProfileList.SelectedItem = _items.FirstOrDefault(i => i.FilePath == keep) ?? _items[0];
+            ProfileList.SelectedItem = _items.FirstOrDefault(i => string.Equals(i.FilePath, keep, StringComparison.OrdinalIgnoreCase)) ?? _items[0];
         }
 
         private void OnProfileSelected(object sender, SelectionChangedEventArgs e)
         {
-            if (ProfileList.SelectedItem is ProfileListItem item)
-                ShowProfile(item);
+            // 取消后恢复选中项也会触发 SelectionChanged，不能重新加载并覆盖草稿。
+            if (ReferenceEquals(ProfileList.SelectedItem, _selected))
+                return;
+
+            if (ProfileList.SelectedItem is not ProfileListItem item || !CanLeaveProfile())
+            {
+                ProfileList.SelectedItem = _selected;
+                return;
+            }
+
+            ShowProfile(item);
+        }
+
+        internal bool CanLeaveProfile()
+        {
+            if (_selected is null)
+                return true;
+
+            if (!CommitGridEdits())
+                return false;
+
+            if (!HasDraftChanges(_selected.Profile, NameBox.Text, NoteBox.Text, _rows))
+                return true;
+
+            string message = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                ? $"方案“{_selected.Name}”有未保存的更改。要丢弃这些更改吗？"
+                : $"Discard unsaved changes to the profile “{_selected.Name}”?";
+            return MessageBox.Show(Window.GetWindow(this), message, Strings.Nav_Profiles,
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+        }
+
+        internal static bool HasDraftChanges(FastFlagProfile saved, string name, string note, IReadOnlyCollection<FastFlagRow> rows)
+        {
+            if (name != saved.Name || note != saved.Note || rows.Count != saved.Flags.Count)
+                return true;
+
+            // 未填完或重名的行也属于改动，不能依赖通过保存校验的草稿。
+            var remaining = new Dictionary<string, string>(saved.Flags, StringComparer.Ordinal);
+            return rows.Any(row => string.IsNullOrEmpty(row.Name) ||
+                !remaining.Remove(row.Name, out string? value) || row.Value != value);
         }
 
         private void ShowProfile(ProfileListItem item)
@@ -132,6 +173,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     Name = NextName(Strings.Dlg_038),
                     SavedAt = DateTime.Now
                 };
+
+                if (!CanLeaveProfile())
+                    return;
 
                 string path = MakeFilePath(profile.Name);
                 WriteProfile(profile, path);
@@ -167,6 +211,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     Flags = flags
                 };
 
+                if (!CanLeaveProfile())
+                    return;
+
                 string path = MakeFilePath(profile.Name);
                 WriteProfile(profile, path);
                 Reload(path);
@@ -181,66 +228,29 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnSaveProfile(object sender, RoutedEventArgs e)
         {
-            if (_selected is null)
-            {
-                Warn(Strings.Dlg_045, Strings.Dlg_046);
-                return;
-            }
+            var profile = ReadDraft();
+            if (profile is not null && SaveDraft(profile))
+                Info(Strings.Dlg_049, String.Format(Strings.DlgF_SavedDetail, profile.Name, profile.Flags.Count), InfoBarSeverity.Success);
+        }
 
-            string name = NameBox.Text.Trim();
-
-            if (name.Length == 0)
-            {
-                Warn(Strings.Dlg_028, Strings.Dlg_047);
-                return;
-            }
-
-            string oldPath = _selected.FilePath;
-
-            // 重名会让列表里出现两个一模一样的条目，直接拦掉
-            var clash = _items.FirstOrDefault(i =>
-                !string.Equals(i.FilePath, oldPath, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase));
-
-            if (clash is not null)
-            {
-                Warn(Strings.Dlg_048, String.Format(Strings.DlgF_NameTaken, clash.Name));
-                return;
-            }
-
-            var profile = _selected.Profile;
-
-            profile.Name = name;
-            profile.Note = NoteBox.Text.Trim();
-            profile.SavedAt = DateTime.Now;
-            profile.Flags = ReadRows();
-
+        private bool SaveDraft(FastFlagProfile profile)
+        {
+            string oldPath = _selected!.FilePath;
             try
             {
-                string newPath = MakeFilePath(name, oldPath);
-                WriteProfile(profile, newPath);
-
-                // 改名后删除旧文件
-                if (!string.Equals(newPath, oldPath, StringComparison.OrdinalIgnoreCase))
-                {
-                    try
-                    {
-                        File.Delete(oldPath);
-                    }
-                    catch (Exception ex)
-                    {
-                        // 删不掉不影响新的那份，只是会多留一个旧文件
-                        App.Logger.WriteLine("FastFlagProfiles::Save", $"删旧文件失败 {oldPath}: {ex.Message}");
-                    }
-                }
+                string newPath = MakeFilePath(profile.Name, oldPath);
+                bool renamed = !string.Equals(newPath, oldPath, StringComparison.OrdinalIgnoreCase);
+                WriteProfile(profile, newPath, overwrite: !renamed);
+                if (renamed)
+                    File.Delete(oldPath);
 
                 Reload(newPath);
-
-                Info(Strings.Dlg_049, String.Format(Strings.DlgF_SavedDetail, name, profile.Flags.Count), InfoBarSeverity.Success);
+                return true;
             }
             catch (Exception ex)
             {
                 Fail("FastFlagProfiles::Save", ex);
+                return false;
             }
         }
 
@@ -329,6 +339,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 profile.Name = NextName(profile.Name);
                 profile.SavedAt = DateTime.Now;
 
+                if (!CanLeaveProfile())
+                    return;
+
                 string path = MakeFilePath(profile.Name);
                 WriteProfile(profile, path);
                 Reload(path);
@@ -343,14 +356,11 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnExport(object sender, RoutedEventArgs e)
         {
-            if (_selected is null)
-            {
-                Warn(Strings.Dlg_045, Strings.Dlg_046);
+            var profile = ReadDraft();
+            if (profile is null)
                 return;
-            }
 
-            var flags = ReadRows();
-
+            var flags = profile.Flags;
             if (flags.Count == 0)
             {
                 Warn(Strings.Dlg_059, Strings.Dlg_060);
@@ -383,39 +393,32 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnApply(object sender, RoutedEventArgs e)
         {
-            if (_selected is null)
-            {
-                Warn(Strings.Dlg_045, Strings.Dlg_046);
+            var profile = ReadDraft();
+            if (profile is null)
                 return;
-            }
 
-            // 表格里未保存的改动也算
-            var flags = ReadRows();
-            string name = NameBox.Text.Trim();
-
-            if (flags.Count == 0)
+            if (profile.Flags.Count == 0)
             {
                 Warn(Strings.Dlg_059, Strings.Dlg_064);
                 return;
             }
 
+            var next = FastFlagProfileDefaults.BuildFlags(profile, App.FastFlags.Prop, replaceAll: true);
             var confirm = MessageBox.Show(
-                String.Format(Strings.DlgF_ApplyConfirm, name, App.FastFlags.Prop.Count, flags.Count, Strings.Dlg_065),
+                String.Format(Strings.DlgF_ApplyConfirm, profile.Name, App.FastFlags.Prop.Count, next.Count, Strings.Dlg_065),
                 Strings.Dlg_066,
                 MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
 
-            if (confirm != MessageBoxResult.Yes)
+            if (confirm != MessageBoxResult.Yes || !SaveDraft(profile))
                 return;
 
             try
             {
-                ApplyFlags(flags);
-
-                // 应用后写回方案文件
-                PersistAfterApply(flags);
-
-                Info(Strings.Dlg_067, String.Format(Strings.DlgF_Applied, name, flags.Count), InfoBarSeverity.Success);
+                FastFlagProfileDefaults.SaveFlags(App.FastFlags, next);
+                (Window.GetWindow(this) as MainWindow)?.MarkFlagsSaved();
+                Info(Strings.Dlg_067, String.Format(Strings.DlgF_Applied, profile.Name, next.Count), InfoBarSeverity.Success);
             }
             catch (Exception ex)
             {
@@ -423,63 +426,60 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             }
         }
 
-        /// <summary>
-        /// 应用之后把表格里的 flag 写回方案文件。
-        /// 只写 flag 和保存时间，名字和备注归「保存修改」管。
-        /// </summary>
-        private void PersistAfterApply(Dictionary<string, string> flags)
+        // ── 读写文件 ──────────────────────────────────────────────────
+
+        private bool CommitGridEdits()
+        {
+            if (FlagGrid.CommitEdit(DataGridEditingUnit.Cell, true) && FlagGrid.CommitEdit(DataGridEditingUnit.Row, true))
+                return true;
+
+            Warn(Strings.Dlg_036, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                ? "请先完成当前单元格的编辑。" : "Finish editing the current cell first.");
+            return false;
+        }
+
+        private FastFlagProfile? ReadDraft()
         {
             if (_selected is null)
-                return;
+            {
+                Warn(Strings.Dlg_045, Strings.Dlg_046);
+                return null;
+            }
+
+            if (!CommitGridEdits())
+                return null;
 
             try
             {
-                var profile = _selected.Profile;
-
-                profile.SavedAt = DateTime.Now;
-                profile.Flags = flags;
-
-                WriteProfile(profile, _selected.FilePath);
-                Reload(_selected.FilePath);
+                return CreateDraft(NameBox.Text, NoteBox.Text, _items.Where(i => i != _selected).Select(i => i.Name), _rows);
             }
-            catch (Exception ex)
+            catch (InvalidDataException ex)
             {
-                App.Logger.WriteLine("FastFlagProfiles::PersistAfterApply", ex.Message);
+                Warn(Strings.Dlg_036, ex.Message);
+                return null;
             }
         }
 
-        private static void ApplyFlags(Dictionary<string, string> flags)
+        internal static FastFlagProfile CreateDraft(string name, string note, IEnumerable<string> otherNames, IEnumerable<FastFlagRow> rows)
         {
-            var next = new Dictionary<string, object>(StringComparer.Ordinal);
+            name = name.Trim();
+            if (name.Length == 0)
+                throw new InvalidDataException(Strings.Dlg_047);
+            if (otherNames.Any(other => string.Equals(other.Trim(), name, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException(string.Format(Strings.DlgF_NameTaken, name));
 
-            foreach (var pair in flags)
-                next[pair.Key] = pair.Value;
-
-            // 整套覆盖后补回这两项
-            next[FastFlagManager.PresetFlags["Network.Log"]] = "7";
-            next[FastFlagManager.PresetFlags["Rendering.ManualFullscreen"]] = "False";
-
-            App.FastFlags.Prop = next;
-            App.FastFlags.Save();
+            var profile = new FastFlagProfile { Name = name, Note = note.Trim() };
+            foreach (var row in rows)
+                AddFlag(profile.Flags, row.Name, (row.Value ?? "").Trim());
+            return profile;
         }
 
-        // ── 读写文件 ──────────────────────────────────────────────────
-
-        private Dictionary<string, string> ReadRows()
+        private static void AddFlag(Dictionary<string, string> flags, string name, string value)
         {
-            var flags = new Dictionary<string, string>(StringComparer.Ordinal);
-
-            foreach (var row in _rows)
-            {
-                string key = (row.Name ?? "").Trim();
-
-                if (key.Length == 0)
-                    continue;
-
-                flags[key] = (row.Value ?? "").Trim();
-            }
-
-            return flags;
+            if (string.IsNullOrWhiteSpace(name))
+                throw new InvalidDataException($"{Strings.FFProfiles_FlagName}: {Strings.Dlg_028}");
+            if (!flags.TryAdd(name.Trim(), value))
+                throw new InvalidDataException($"{name.Trim()}: {Strings.Menu_FastFlagEditor_AlreadyExists}");
         }
 
         private static FastFlagProfile? ReadProfile(string path)
@@ -499,7 +499,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         /// 两种格式都认：我们自己的 { Name / Note / Flags }，和裸的 ClientAppSettings.json。
         /// 判断依据是有没有 Flags 这个对象属性——直接 Deserialize 的话裸配置会被解析成空方案，静默失败。
         /// </summary>
-        private static FastFlagProfile? ParseProfile(string json, string fallbackName)
+        internal static FastFlagProfile? ParseProfile(string json, string fallbackName)
         {
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
@@ -509,8 +509,11 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
             var profile = new FastFlagProfile { Name = fallbackName };
 
-            if (root.TryGetProperty("Flags", out var flagsElement) && flagsElement.ValueKind == JsonValueKind.Object)
+            if (root.TryGetProperty("Flags", out var flagsElement))
             {
+                if (flagsElement.ValueKind != JsonValueKind.Object)
+                    throw new InvalidDataException(Strings.Dlg_057);
+
                 if (root.TryGetProperty("Name", out var nameElement) && nameElement.ValueKind == JsonValueKind.String)
                     profile.Name = nameElement.GetString() ?? fallbackName;
 
@@ -528,8 +531,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 ReadFlags(root, profile.Flags);
             }
 
-            if (string.IsNullOrWhiteSpace(profile.Name))
-                profile.Name = fallbackName;
+            profile.Name = string.IsNullOrWhiteSpace(profile.Name) ? fallbackName.Trim() : profile.Name.Trim();
+            if (profile.Name.Length == 0)
+                throw new InvalidDataException(Strings.Dlg_047);
 
             return profile;
         }
@@ -549,14 +553,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 };
 
                 if (value is not null)
-                    into[prop.Name] = value;
+                    AddFlag(into, prop.Name, value);
             }
-        }
-
-        private static void WriteProfile(FastFlagProfile profile, string path)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, JsonSerializer.Serialize(profile, WriteOptions));
         }
 
         private string MakeFilePath(string name, string? exceptPath = null)
@@ -603,53 +601,15 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void SeedBuiltinPresets()
         {
-            // 目录已经存在就说明跑过了（或者用户自己清空了），不再塞新的，
-            // 但要把原封没动过的旧版内置预设换成现在这份，并且补上这版新增的
-            bool fresh = !Directory.Exists(Paths.Profiles);
-
             try
             {
-                Directory.CreateDirectory(Paths.Profiles);
-
-                if (fresh)
-                {
-                    foreach (var profile in BuiltinPresets())
-                        WriteProfile(profile, MakeFilePath(profile.Name));
-                }
-                else
-                {
+                if (Directory.Exists(Paths.Profiles))
                     UpgradeBuiltinPresets();
-                    AddMissingBuiltinPresets();
-                }
+                SeedProfiles(Paths.Profiles);
             }
             catch (Exception ex)
             {
-                App.Logger.WriteLine("FastFlagProfiles::Seed", ex.ToString());
-            }
-        }
-
-        /// <summary>
-        /// 新版加了内置预设，老用户目录里没有。只按名字补，不覆盖任何已存在的文件
-        /// </summary>
-        private void AddMissingBuiltinPresets()
-        {
-            var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (string file in Directory.GetFiles(Paths.Profiles, "*.json"))
-            {
-                FastFlagProfile? profile = ReadProfile(file);
-
-                if (profile is not null)
-                    existing.Add(profile.Name);
-            }
-
-            foreach (FastFlagProfile profile in BuiltinPresets())
-            {
-                if (existing.Contains(profile.Name))
-                    continue;
-
-                WriteProfile(profile, MakeFilePath(profile.Name));
-                App.Logger.WriteLine("FastFlagProfiles::Seed", $"Added builtin preset {profile.Name}");
+                Fail("FastFlagProfiles::Seed", ex);
             }
         }
 
@@ -660,7 +620,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         /// </summary>
         private static void UpgradeBuiltinPresets()
         {
-            var current = BuiltinPresets().ToDictionary(profile => profile.Name, profile => profile);
+            var current = GetBuiltinProfiles().ToDictionary(profile => profile.Name, profile => profile);
 
             foreach (string file in Directory.GetFiles(Paths.Profiles, "*.json"))
             {
@@ -672,7 +632,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     || !SameFlags(existing.Flags, legacy))
                     continue;
 
-                WriteProfile(updated, file);
+                updated.Note = existing.Note;
+                WriteProfile(updated, file, overwrite: true);
                 App.Logger.WriteLine("FastFlagProfiles::Upgrade", $"Updated builtin preset {existing.Name}");
             }
         }
@@ -719,101 +680,13 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             }
         };
 
-        private static List<FastFlagProfile> BuiltinPresets() => new()
-        {
-            new FastFlagProfile
-            {
-                Name = Strings.Dlg_068,
-                Note = Strings.Dlg_070,
-                SavedAt = DateTime.Now,
-                Flags = new Dictionary<string, string>
-                {
-                    ["FIntRenderShadowIntensity"] = "0",
-                    ["FFlagDisablePostFx"] = "True",
-                    ["DFFlagTextureQualityOverrideEnabled"] = "True",
-                    ["DFIntTextureQualityOverride"] = "1",
-                    ["FIntTerrainArraySliceSize"] = "16"
-                }
-            },
-
-            new FastFlagProfile
-            {
-                Name = Strings.Dlg_071,
-                Note = Strings.Dlg_072,
-                SavedAt = DateTime.Now,
-                Flags = new Dictionary<string, string>
-                {
-                    ["DFIntTaskSchedulerTargetFps"] = "120"
-                }
-            },
-
-            new FastFlagProfile
-            {
-                Name = Strings.Dlg_073,
-                Note = Strings.Dlg_074,
-                SavedAt = DateTime.Now,
-                Flags = new Dictionary<string, string>
-                {
-                    ["DFIntTaskSchedulerTargetFps"] = "240",
-                    ["FIntRenderShadowIntensity"] = "1",
-                    ["DFFlagTextureQualityOverrideEnabled"] = "True",
-                    ["DFIntTextureQualityOverride"] = "3",
-                    ["FIntTerrainArraySliceSize"] = "512",
-                    ["FIntDebugForceMSAASamples"] = "4"
-                }
-            },
-
-            new FastFlagProfile
-            {
-                Name = Strings.Dlg_069,
-                Note = Strings.Dlg_075,
-                SavedAt = DateTime.Now,
-                Flags = new Dictionary<string, string>
-                {
-                    ["DFIntTaskSchedulerTargetFps"] = "240",
-                    ["FIntRenderShadowIntensity"] = "0",
-                    ["FFlagDisablePostFx"] = "True",
-                    ["DFFlagTextureQualityOverrideEnabled"] = "True",
-                    ["DFIntTextureQualityOverride"] = "1",
-                    ["FIntTerrainArraySliceSize"] = "16",
-                    ["FFlagDebugDisplayFPS"] = "True"
-                }
-            },
-
-            new FastFlagProfile
-            {
-                Name = Strings.FFProfiles_Preset_PowerSaver_Name,
-                Note = Strings.FFProfiles_Preset_PowerSaver_Note,
-                SavedAt = DateTime.Now,
-                Flags = new Dictionary<string, string>
-                {
-                    ["DFIntTaskSchedulerTargetFps"] = "60",
-                    ["FIntRenderShadowIntensity"] = "0",
-                    ["FFlagDisablePostFx"] = "True",
-                    ["DFFlagTextureQualityOverrideEnabled"] = "True",
-                    ["DFIntTextureQualityOverride"] = "0",
-                    ["FIntTerrainArraySliceSize"] = "4"
-                }
-            },
-
-            new FastFlagProfile
-            {
-                Name = Strings.FFProfiles_Preset_CleanVisuals_Name,
-                Note = Strings.FFProfiles_Preset_CleanVisuals_Note,
-                SavedAt = DateTime.Now,
-                Flags = new Dictionary<string, string>
-                {
-                    ["FFlagDisablePostFx"] = "True",
-                    ["FIntRenderShadowIntensity"] = "1",
-                    ["DFFlagTextureQualityOverrideEnabled"] = "True",
-                    ["DFIntTextureQualityOverride"] = "3"
-                }
-            }
-        };
-
         // ── 提示 ──────────────────────────────────────────────────────
 
-        private void OnRefresh(object sender, RoutedEventArgs e) => Reload();
+        private void OnRefresh(object sender, RoutedEventArgs e)
+        {
+            if (CanLeaveProfile())
+                Reload();
+        }
 
         private void Info(string title, string message, InfoBarSeverity severity)
         {

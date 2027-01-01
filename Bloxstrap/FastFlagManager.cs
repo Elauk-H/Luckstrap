@@ -233,17 +233,29 @@ namespace Bloxstrap
             return mapping.First().Key;
         }
 
+        internal bool ReloadExternalFlags()
+        {
+            if (Changed || !File.Exists(FileLocation)) return false;
+            var baseline = MD5Hash.FromFile(FileLocation);
+            if (baseline == LastFileHash) return false;
+            var next = OverlayPreferences.Read(FileLocation);
+            if (MD5Hash.FromFile(FileLocation) != baseline) return false;
+            Prop = next;
+            OriginalProp = new(next);
+            LastFileHash = baseline;
+            return true;
+        }
+
         public override void Save()
         {
             // convert all flag values to strings before saving
 
             foreach (var pair in Prop)
-                Prop[pair.Key] = pair.Value.ToString()!;
+                Prop[pair.Key] = pair.Value?.ToString() ?? String.Empty;
 
             base.Save();
-
-            // clone the dictionary
-            OriginalProp = new(Prop);
+            if (LastSaveSucceeded)
+                OriginalProp = new(Prop);
         }
 
         public override void Load(bool alertFailure = true)

@@ -1,0 +1,384 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Automation;
+using Microsoft.Win32;
+using Xunit;
+
+namespace Bloxstrap.Tests
+{
+    public sealed class HostedWindowsUiFactAttribute : FactAttribute
+    {
+        public HostedWindowsUiFactAttribute()
+        {
+            if (!OperatingSystem.IsWindows() ||
+                Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+                Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted" ||
+                !(Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request" ||
+                  (Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "push" &&
+                   Environment.GetEnvironmentVariable("GITHUB_REF") == "refs/heads/main")))
+            {
+                Skip = "Requires a fresh GitHub-hosted Windows PR or main push runner.";
+            }
+        }
+    }
+
+    public class WindowsUiSmokeTests
+    {
+        [HostedWindowsUiFact]
+        public void InstallerWelcome_CanAdvanceToLocation()
+        {
+            AssertCleanRunner();
+            using var process = StartLauncher();
+            try
+            {
+                WaitFor(process, "welcome page language picker", window => FindById(window, "LanguagePicker"));
+                // The installer ignores navigation clicks during its initial debounce interval.
+                Thread.Sleep(600);
+                var next = WaitFor(process, "enabled Next button", window => FindById(window, "NextButton"));
+                Assert.IsType<InvokePattern>(next.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                WaitFor(process, "installation location page", window =>
+                {
+                    var button = FindById(window, "NextButton");
+                    return button?.Current.Name == Resources.Strings.Common_Navigation_Install ? button : null;
+                });
+            }
+            finally
+            {
+                StopLauncher(process);
+            }
+        }
+
+        [HostedWindowsUiFact]
+        public void SettingsMenu_OpensHomeAndDisplaysPerformanceParameters()
+        {
+            AssertCleanRunner();
+            string directory = Directory.CreateTempSubdirectory("luckstrap-ui-").FullName;
+            try
+            {
+                if (PackageDir is { } source)
+                {
+                    Utility.Filesystem.CopyPayloadFolder(source, directory);
+                    foreach (string file in new[] { "coreclr.dll", "hostfxr.dll", "Luckstrap.dll", "System.Security.Cryptography.ProtectedData.dll", @"zh-CN\Luckstrap.resources.dll" })
+                        Assert.True(File.Exists(Path.Combine(directory, file)), file);
+                }
+                else File.Copy(LauncherPath, Path.Combine(directory, "Luckstrap.exe"));
+                File.WriteAllText(Path.Combine(directory, "Settings.json"),
+                    PackageDir is null ? """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""" :
+                        System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            Locale = "zh-CN", CheckForUpdates = false, ShowFriends = false,
+                            Theme = Enums.Theme.Dark, ThemeStyle = "Dark", AccentColor = "#2DD4BF",
+                            BackdropMode = Enums.BackdropMode.LiquidGlass
+                        }));
+                File.WriteAllText(Path.Combine(directory, "State.json"), "{}");
+                File.WriteAllText(Path.Combine(directory, "RobloxState.json"), "{}");
+
+                // An installed launcher has a FastFlag file. Without it, startup opens a modal warning.
+                string clientSettings = Path.Combine(directory, "Modifications", "ClientSettings");
+                Directory.CreateDirectory(clientSettings);
+                File.WriteAllText(Path.Combine(clientSettings, "ClientAppSettings.json"), "{}");
+
+                using (var key = Registry.CurrentUser.CreateSubKey(App.UninstallKey))
+                    key.SetValue("InstallLocation", directory);
+
+                using var process = StartLauncher(PackageDir is null ? null : Path.Combine(directory, "Luckstrap.exe"));
+                try
+                {
+                    WaitFor(process, "home launch button", window => FindById(window, "LaunchRobloxButton"));
+                    if (PackageDir is not null)
+                    {
+                        try { VerifyDesktopRoutes(process); }
+                        catch (TimeoutException)
+                        {
+                            CaptureWindow(process, "timeout");
+                            throw;
+                        }
+                    }
+                    AutomationElement? PreviewControl(string id)
+                    {
+                        var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
+                            new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
+                        foreach (AutomationElement top in windows)
+                        {
+                            var target = FindById(top, id);
+                            if (target is not null && !target.Current.IsOffscreen) return target;
+                        }
+                        return null;
+                    }
+                    void Invoke(AutomationElement button) => Assert.IsType<InvokePattern>(button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                    foreach (var id in new[] { "QuickLibrary", "QuickServers", "QuickCustomProfiles" })
+                        WaitFor(process, id, w => FindById(w, id));
+                    var preview = WaitFor(process, "preview button", w => FindById(w, "PreviewOverlayButton"));
+                    if (PackageDir is not null) Assert.Equal("预览悬浮窗", preview.Current.Name);
+                    Invoke(preview);
+                    var collapse = WaitFor(process, "preview panel", _ => PreviewControl("CollapseButton"));
+                    var rejoin = PreviewControl("RejoinButton");
+                    Assert.NotNull(rejoin);
+                    Assert.False(rejoin.Current.IsEnabled);
+                    string settingsFile = Path.Combine(clientSettings, "ClientAppSettings.json");
+                    var beforePreview = File.ReadAllBytes(settingsFile);
+                    foreach (var id in new[] { "FpsText", "RegionText", "LatencyText", "OverlayProfile", "MuteButton" })
+                        WaitFor(process, id, _ => PreviewControl(id));
+                    var cap = WaitFor(process, "144 FPS", _ => PreviewControl("Cap144"));
+                    Assert.IsType<SelectionItemPattern>(cap.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+                    WaitFor(process, "144 FPS preview", _ => PreviewControl("CapValue") is { Current.Name: "144 FPS" } label ? label : null);
+                    var apply = PreviewControl("OverlayApply");
+                    Assert.NotNull(apply);
+                    Assert.False(apply.Current.IsEnabled);
+                    Invoke(WaitFor(process, "preview mute", _ => PreviewControl("MuteButton")));
+                    if (PackageDir is not null) CaptureWindow(process, "10-overlay", true);
+                    Assert.Equal(beforePreview, File.ReadAllBytes(settingsFile));
+                    Invoke(collapse);
+                    Invoke(WaitFor(process, "latency ball", _ => PreviewControl("LatencyBall")));
+                    Invoke(WaitFor(process, "preview close", _ => PreviewControl("DismissOverlay")));
+                    WaitFor(process, "preview dismissed", w => PreviewControl("DismissOverlay") is null && PreviewControl("LatencyBall") is null ? FindById(w, "QuickPerfButton") : null);
+                    var performance = WaitFor(process, "performance shortcut",
+                        window => FindById(window, "QuickPerfButton"));
+                    Assert.IsType<InvokePattern>(performance.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                    WaitFor(process, "performance flag table", window =>
+                    {
+                        var table = FindById(window, "FlagDetails");
+                        return table?.TryGetCurrentPattern(GridPattern.Pattern, out object pattern) == true &&
+                            pattern is GridPattern grid && grid.Current.RowCount > 0 ? table : null;
+                    });
+                }
+                finally
+                {
+                    StopLauncher(process);
+                }
+            }
+            catch (TimeoutException ex)
+            {
+                string logDirectory = Path.Combine(directory, "Logs");
+                var log = Directory.Exists(logDirectory)
+                    ? Directory.EnumerateFiles(logDirectory, "*.log").FirstOrDefault()
+                    : null;
+                string tail = log is null ? "No launcher log was created." : String.Join(Environment.NewLine, File.ReadLines(log).TakeLast(28));
+                throw new TimeoutException(ex.Message + Environment.NewLine + tail, ex);
+            }
+            finally
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(App.UninstallKey, throwOnMissingSubKey: false);
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        // Drive the published Chinese app, not the WPF views in the test process.
+        private static void VerifyDesktopRoutes(Process process)
+        {
+            AutomationElement Visible(string id) => WaitFor(process, id, w => FindById(w, id));
+            void Click(AutomationElement button) => Assert.IsType<InvokePattern>(button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            void Rail(string id)
+            {
+                var item = Visible(id);
+                Assert.IsType<SelectionItemPattern>(item.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+            }
+            void Home()
+            {
+                Rail("RailLaunch");
+                Visible("LaunchRobloxButton");
+            }
+            void SelectedTab(string name)
+            {
+                WaitFor(process, "selected tab: " + name, w =>
+                {
+                    var tabs = FindById(w, "HubTabs");
+                    var tab = tabs?.FindFirst(TreeScope.Descendants, new AndCondition(
+                        new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem),
+                        new PropertyCondition(AutomationElement.NameProperty, name)));
+                    return tab?.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var p) == true &&
+                        p is SelectionItemPattern selection && selection.Current.IsSelected ? tab : null;
+                });
+            }
+
+            Visible("HomeBackdropCombo");
+            CaptureWindow(process, "01-home");
+            // A clean machine must reach the Studio installer without starting a download.
+            Click(Visible("LaunchStudioButton"));
+            SelectedTab("工作室");
+            Assert.Equal("安装工作室", WaitFor(process, "Studio installer action", w => FindByName(w, "安装工作室")).Current.Name);
+            CaptureWindow(process, "08-studio");
+            Home();
+            var fullWidth = Visible("LaunchRobloxButton").Current.BoundingRectangle.Width;
+            Click(Visible("FriendsHeaderButton"));
+            Visible("CompactSearchBox");
+            CaptureWindow(process, "02-sidebar");
+            var bounds = AutomationElement.FromHandle(process.MainWindowHandle).Current.BoundingRectangle;
+            // The drawer disables the page below it. Measure without requiring it to be enabled.
+            var underlying = FindById(AutomationElement.FromHandle(process.MainWindowHandle), "LaunchRobloxButton");
+            Assert.NotNull(underlying);
+            var withFriends = underlying.Current.BoundingRectangle.Width;
+            if (bounds.Width < 1160) Assert.Equal(fullWidth, withFriends, 1);
+            else Assert.True(withFriends < fullWidth);
+            Click(Visible("FriendsHeaderButton"));
+            WaitFor(process, "sidebar collapsed", w => FindById(w, "CompactSearchBox") is { Current.IsOffscreen: false } ? null : FindById(w, "QuickCustomProfiles"));
+            Click(Visible("QuickCustomProfiles"));
+            Visible("ProfileList");
+            CaptureWindow(process, "03-custom-profiles");
+            Home();
+            Click(Visible("QuickLibrary"));
+            SelectedTab("快速启动");
+            Visible("ResultBox");
+            CaptureWindow(process, "04-library");
+            Home();
+            Click(Visible("QuickServers"));
+            SelectedTab("区服选择");
+            Visible("RegionBox");
+            Home();
+            Click(WaitFor(process, "appearance shortcut", w => FindByName(w, "进入外观工坊")));
+            Visible("RbLiquidGlass");
+            CaptureWindow(process, "05-appearance");
+            Click(Visible("FriendsHeaderButton"));
+            Visible("CompactSearchBox");
+            Rail("RailFriends");
+            Visible("FriendSearchBox");
+            WaitFor(process, "no duplicate sidebar on Friends", w => FindById(w, "CompactSearchBox") is { Current.IsOffscreen: false } ? null : FindById(w, "FriendSearchBox"));
+            Rail("RailAccounts");
+            Visible("CurrentName");
+            Rail("RailSettings");
+            Visible("FilterBox");
+            CaptureWindow(process, "06-settings");
+            Click(Visible("SettingsCategory_appearance"));
+            Visible("SettingsShowFriends");
+            Click(Visible("SettingsCategory_integration"));
+            Visible("SettingsActivityTracking");
+            CaptureWindow(process, "09-integrations");
+            Click(Visible("SettingsCategory_general"));
+            var confirm = Visible("SettingsConfirmLaunch");
+            var toggle = Assert.IsType<TogglePattern>(confirm.GetCurrentPattern(TogglePattern.Pattern));
+            Assert.Equal(ToggleState.Off, toggle.Current.ToggleState);
+            toggle.Toggle();
+            Click(Visible("SaveButton"));
+            WaitFor(process, "save completion", w => FindById(w, "SaveButton") is { Current.IsEnabled: false } ? FindById(w, "FilterBox") : null);
+            var file = Path.Combine(Path.GetDirectoryName(process.MainModule!.FileName)!, "Settings.json");
+            using var saved = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+            Assert.True(saved.RootElement.GetProperty("ConfirmLaunches").GetBoolean());
+            foreach (var (name, target) in new[] {
+                ("快速启动", "ResultBox"), ("收藏游戏", "InputBox"), ("游戏快捷方式", "PickBox"),
+                ("启动器快捷方式", ""), ("工作室", "StateText"), ("区服选择", "RegionBox"), ("最近玩过", "EmptyText") })
+            {
+                Rail("RailTools");
+                var button = WaitFor(process, "tool: " + name, w => w.FindFirst(TreeScope.Descendants, new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+                    new PropertyCondition(AutomationElement.NameProperty, name))));
+                if (name == "快速启动") CaptureWindow(process, "07-tools");
+                Click(button);
+                SelectedTab(name);
+                if (target.Length > 0) Visible(target);
+                else WaitFor(process, "launcher shortcut settings", w => FindByName(w, "快捷方式"));
+            }
+            Home();
+        }
+
+        // Only the launched application's window on a clean hosted runner, never the desktop.
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
+
+        private static void CaptureWindow(Process process, string name, bool overlay = false)
+        {
+            if (Environment.GetEnvironmentVariable("LUCKSTRAP_UI_SHOTS") is not { Length: > 0 } folder) return;
+            Directory.CreateDirectory(folder);
+            Thread.Sleep(400); // Let the 220 ms page transition and layout complete.
+            process.Refresh();
+            var handle = process.MainWindowHandle;
+            if (overlay)
+            {
+                var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
+                    new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
+                var target = windows.Cast<AutomationElement>().Single(w => FindById(w, "CollapseButton") is not null);
+                handle = new IntPtr(target.Current.NativeWindowHandle);
+            }
+            var window = AutomationElement.FromHandle(handle);
+            Assert.Equal(process.Id, window.Current.ProcessId);
+            var bounds = window.Current.BoundingRectangle;
+            using var image = new System.Drawing.Bitmap((int)bounds.Width, (int)bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            using (var graphics = System.Drawing.Graphics.FromImage(image))
+            {
+                var dc = graphics.GetHdc();
+                try { Assert.True(PrintWindow(handle, dc, 2), "Could not capture " + name); }
+                finally { graphics.ReleaseHdc(dc); }
+            }
+            image.Save(Path.Combine(folder, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+            if (name == "01-home")
+            {
+                // The middle of the unoccupied title bar must stay dark over a white desktop.
+                var background = image.GetPixel(image.Width / 2, 24);
+                Assert.True(background.GetBrightness() < .32f, $"Dark glass washed out: {background}");
+            }
+        }
+
+        private static string? PackageDir => Environment.GetEnvironmentVariable("LUCKSTRAP_DESKTOP_DIR");
+        private static string LauncherPath => PackageDir is { } package ? Path.Combine(package, "Luckstrap.exe") : Path.Combine(
+            Environment.GetEnvironmentVariable("GITHUB_WORKSPACE")!, "Bloxstrap", "bin",
+            "Release", "net10.0-windows", "Luckstrap.exe");
+
+        private static void AssertCleanRunner()
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(App.UninstallKey);
+            Assert.Null(key);
+        }
+
+        private static Process StartLauncher(string? installed = null)
+        {
+            Assert.True(File.Exists(LauncherPath), $"CI launcher is missing: {LauncherPath}");
+            string launcher = installed ?? LauncherPath;
+            return Process.Start(new ProcessStartInfo(launcher, PackageDir is null ? "-menu" : String.Empty)
+            {
+                WorkingDirectory = Path.GetDirectoryName(launcher)!,
+                UseShellExecute = false
+            }) ?? throw new InvalidOperationException("Could not start the launcher.");
+        }
+
+        private static void StopLauncher(Process process)
+        {
+            if (!process.HasExited)
+                process.Kill();
+
+            Assert.True(process.WaitForExit(10_000), "The UI test launcher process did not exit.");
+        }
+
+        private static AutomationElement WaitFor(Process process, string description,
+            Func<AutomationElement, AutomationElement?> find)
+        {
+            var elapsed = Stopwatch.StartNew();
+            string windowTitle = "";
+            while (elapsed.Elapsed < TimeSpan.FromSeconds(45))
+            {
+                process.Refresh();
+                Assert.False(process.HasExited, $"Launcher exited before showing {description}.");
+                // MainWindowHandle can refer to an untitled helper after an owned overlay closes.
+                // Match the requested control in visible windows of this launcher process only.
+                var roots = AutomationElement.RootElement.FindAll(TreeScope.Children,
+                    new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
+                var titles = new List<string>();
+                foreach (AutomationElement window in roots)
+                {
+                    try
+                    {
+                        if (window.Current.IsOffscreen) continue;
+                        titles.Add($"{window.Current.Name} ({window.Current.ClassName})");
+                        var element = find(window);
+                        if (element is not null && element.Current.ProcessId == process.Id &&
+                            element.Current.IsEnabled && !element.Current.IsOffscreen)
+                            return element;
+                    }
+                    catch (ElementNotAvailableException)
+                    {
+                        // Navigation can replace WPF automation peers while polling.
+                    }
+                }
+                windowTitle = String.Join(", ", titles);
+
+                Thread.Sleep(150);
+            }
+
+            throw new TimeoutException($"Could not find {description}. Last window title: '{windowTitle}'.");
+        }
+
+        private static AutomationElement? FindById(AutomationElement root, string id) =>
+            root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+
+        private static AutomationElement? FindByName(AutomationElement root, string name) =>
+            root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
+    }
+}

@@ -376,6 +376,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 App.FastFlags.SetValue(key, null);
 
             App.FastFlags.Save();
+            (Window.GetWindow(this) as MainWindow)?.MarkFlagsSaved();
             ReloadList();
         }
 

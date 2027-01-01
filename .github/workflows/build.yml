@@ -31,8 +31,13 @@ jobs:
       - name: Run tests
         run: dotnet test Bloxstrap.Tests/Bloxstrap.Tests.csproj -c Release --logger "console;verbosity=normal"
 
+  desktop:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/desktop-preview.yml
+
   build:
-    needs: test
+    needs: [test, desktop]
     runs-on: windows-latest
     permissions:
       contents: write
@@ -247,6 +252,12 @@ jobs:
       #   Luckstrap-lite.exe              不压缩，框架依赖，需 .NET 10 桌面运行时
       #   ...-full-compressed.zip         压缩，自包含
       #   ...-lite-compressed.zip         压缩，框架依赖（多文件，由 zip 提供压缩）
+      - name: Retrieve the tested self-contained distribution
+        uses: actions/download-artifact@v5
+        with:
+          name: Luckstrap-Desktop-win-x64
+          path: .
+
       - name: Package
         shell: pwsh
         run: |
@@ -266,7 +277,7 @@ jobs:
 
           # 校验和清单。客户端自动更新下载完更新包会拿它对 SHA-256，镜像返回错误页也能当场发现
           $sumLines = @()
-          foreach ($f in @('Luckstrap-full.exe', 'Luckstrap-lite.exe', $fullZip, $liteZip)) {
+          foreach ($f in @('Luckstrap-full.exe', 'Luckstrap-lite.exe', $fullZip, $liteZip, 'Luckstrap-Desktop-win-x64.zip')) {
             $hash = (Get-FileHash -Algorithm SHA256 -Path $f).Hash.ToLowerInvariant()
             $sumLines += "$hash  $f"
           }
@@ -295,7 +306,7 @@ jobs:
       # 客户端检查更新打的是 releases/latest，所以仓库里必须真的有 release
       # 只在 csproj 版本号升级（tag 尚不存在）时发版；普通合并只跑编译和测试
       - name: Release
-        if: github.ref == 'refs/heads/main' && steps.ver.outputs.should_release == 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.ver.outputs.should_release == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -312,38 +323,22 @@ jobs:
             (Resolve-Path 'Luckstrap-lite.exe').Path
           )
           $zips = Get-ChildItem 'Luckstrap-v*-win-x64-*.zip' | ForEach-Object { $_.FullName }
-          $files = @($default) + $bare + $zips + @((Resolve-Path 'SHA256SUMS.txt').Path)
+          $desktop = (Resolve-Path 'Luckstrap-Desktop-win-x64.zip').Path
+          $files = @($default) + $bare + @($zips) + @($desktop, (Resolve-Path 'SHA256SUMS.txt').Path)
 
-          $null = gh release view $tag --repo $repo 2>&1
-          if ($LASTEXITCODE -eq 0) {
-            # 以前构建留下的旧名字产物不会被 --clobber 覆盖，会一直堆在 release 页上
-            $expected = @('Luckstrap.exe', 'Luckstrap-full.exe', 'Luckstrap-lite.exe', 'SHA256SUMS.txt') +
-                        ($zips | ForEach-Object { Split-Path $_ -Leaf })
-            $existing = gh release view $tag --repo $repo --json assets -q '.assets[].name' 2>$null
-
-            foreach ($a in $existing) {
-              if ($a -like 'Luckstrap*' -and $a -notin $expected) {
-                Write-Host "删除过期产物 $a"
-                gh release delete-asset $tag $a --repo $repo --yes
-              }
-            }
-
-            Write-Host "Release $tag 已存在，覆盖全部产物"
-            gh release upload $tag $files --clobber --repo $repo
-            gh release edit $tag --repo $repo --notes-file RELEASE_NOTES.md
-          } else {
-            Write-Host "创建 release $tag"
-            gh release create $tag $files `
-              --repo $repo `
-              --title "Luckstrap $tag" `
-              --notes-file RELEASE_NOTES.md `
-              --latest
-          }
+          # Pin the tag to the tested commit and never overwrite existing releases.
+          gh release create $tag $files `
+            --repo $repo `
+            --target $env:GITHUB_SHA `
+            --title "Luckstrap $tag" `
+            --notes-file RELEASE_NOTES.md `
+            --latest
+          if ($LASTEXITCODE -ne 0) { throw "Release creation failed for $tag" }
 
       # 发版成功后让国内官网服务器从 GitHub 拉取安装包并校验 SHA-256 到本站镜像目录。
       # 同步失败只警告，不让已经发好的 Release 显示失败；下次同步脚本再跑也会补上。
       - name: Sync release to site mirror
-        if: github.ref == 'refs/heads/main' && steps.ver.outputs.should_release == 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.ver.outputs.should_release == 'true'
         continue-on-error: true
         shell: bash
         env:

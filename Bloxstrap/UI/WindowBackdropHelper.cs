@@ -59,10 +59,13 @@ namespace Bloxstrap.UI
             if (hwnd == IntPtr.Zero)
                 return;
 
+            if (SystemParameters.HighContrast || window.Content is not Grid) mode = Enums.BackdropMode.Solid;
+            window.MouseMove -= TrackGlint;
+            if (mode == Enums.BackdropMode.LiquidGlass && SystemParameters.ClientAreaAnimation)
+                window.MouseMove += TrackGlint;
             try
             {
-                // 关掉系统自带 backdrop 的互斥配置，统一走我们的 SetWindowCompositionAttribute，
-                // 这样 Windows 10 和 Windows 11 上表现一致，也不受系统壁纸明暗干扰
+                // Clear both native policies before selecting a new material.
                 int dwmNone = DWMSBT_NONE;
                 DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref dwmNone, sizeof(int));
 
@@ -77,7 +80,12 @@ namespace Bloxstrap.UI
                 {
                     window.Background = Brushes.Transparent;
                     HwndSource.FromHwnd(hwnd)!.CompositionTarget!.BackgroundColor = Colors.Transparent;
-                    ApplyNativeBlur(hwnd, mode);
+                    if (!ApplyNativeBackdrop(hwnd, mode, baseColor))
+                    {
+                        mode = Enums.BackdropMode.Solid;
+                        window.Background = new SolidColorBrush(baseColor);
+                        HwndSource.FromHwnd(hwnd)!.CompositionTarget!.BackgroundColor = baseColor;
+                    }
                 }
 
                 AttachOrUpdateLayers(window, mode, baseColor, isDark);
@@ -87,6 +95,17 @@ namespace Bloxstrap.UI
                 App.Logger.WriteLine("WindowBackdropHelper::ApplyToWindow", ex.Message);
                 window.Background = new SolidColorBrush(baseColor);
             }
+        }
+
+        private static void TrackGlint(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            if (sender is not Window { Content: Grid root } || root.ActualWidth < 1 || root.ActualHeight < 1) return;
+            if (root.Children.OfType<Border>().FirstOrDefault(x => x.Name == GlintLayerName)?.BorderBrush is not LinearGradientBrush brush || brush.IsFrozen) return;
+            Point p = e.GetPosition(root);
+            double x = Math.Clamp(p.X / root.ActualWidth, 0, 1);
+            double y = Math.Clamp(p.Y / root.ActualHeight, 0, 1);
+            brush.StartPoint = new Point(x * .8, y * .8);
+            brush.EndPoint = new Point(1.1 - x * .25, 1.1 - y * .25);
         }
 
         private static void MakeFramesTransparent(DependencyObject node)
@@ -121,22 +140,28 @@ namespace Bloxstrap.UI
             }
         }
 
-        private static void ApplyNativeBlur(IntPtr hwnd, Enums.BackdropMode mode)
+        private static bool ApplyNativeBackdrop(IntPtr hwnd, Enums.BackdropMode mode, Color baseColor)
         {
+            if (mode == Enums.BackdropMode.Mica && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621))
+            {
+                int mica = DWMSBT_MAINWINDOW;
+                if (DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref mica, sizeof(int)) == 0)
+                    return true;
+            }
             // ABGR 格式：低 24 位是 BGR，高 8 位是 Alpha（亚克力混合强度）
             uint alpha = mode switch
             {
-                Enums.BackdropMode.LiquidGlass => 0xC8,
-                Enums.BackdropMode.Acrylic => 0xB8,
+                Enums.BackdropMode.LiquidGlass => 0x38,
+                Enums.BackdropMode.Acrylic => 0x85,
                 Enums.BackdropMode.Mica => 0x99,
                 _ => 0xC8
             };
-            uint bgr = 0x181818;
+            uint bgr = ((uint)baseColor.B << 16) | ((uint)baseColor.G << 8) | baseColor.R;
             uint argb = (alpha << 24) | bgr;
 
             var accent = new AccentPolicy
             {
-                AccentState = mode == Enums.BackdropMode.Mica ? ACCENT_ENABLE_BLURBEHIND : ACCENT_ENABLE_ACRYLICBLURBEHIND,
+                AccentState = mode == Enums.BackdropMode.Acrylic ? ACCENT_ENABLE_ACRYLICBLURBEHIND : ACCENT_ENABLE_BLURBEHIND,
                 AccentFlags = 2, // 让边框也参与着色
                 GradientColor = argb,
                 AnimationId = 0
@@ -148,7 +173,11 @@ namespace Bloxstrap.UI
             {
                 Marshal.StructureToPtr(accent, ptr, false);
                 var data = new WindowCompositionAttributeData { Attribute = WCA_ACCENT_POLICY, Data = ptr, SizeOfData = size };
-                SetWindowCompositionAttribute(hwnd, ref data);
+                if (SetWindowCompositionAttribute(hwnd, ref data)) return true;
+                if (mode != Enums.BackdropMode.Acrylic) return false;
+                accent.AccentState = ACCENT_ENABLE_BLURBEHIND;
+                Marshal.StructureToPtr(accent, ptr, false);
+                return SetWindowCompositionAttribute(hwnd, ref data);
             }
             finally
             {
@@ -156,15 +185,24 @@ namespace Bloxstrap.UI
             }
         }
 
-        private static void AttachOrUpdateLayers(Window window, Enums.BackdropMode mode, Color baseColor, bool isDark)
+        internal static Color TintColor(Enums.BackdropMode mode, Color basis, Color accent)
         {
-            MakeFramesTransparent(window);
+            if (mode == Enums.BackdropMode.Solid) return basis;
+            double strength = Math.Clamp(App.Settings.Prop.GlassTintPercent,0,100) / 100d;
+            double mix = strength * (mode == Enums.BackdropMode.Acrylic ? .36 : mode == Enums.BackdropMode.Mica ? .08 : .18);
+            byte Blend(byte a,byte b) => (byte)Math.Round(a + (b-a)*mix);
+            return Color.FromRgb(Blend(basis.R,accent.R),Blend(basis.G,accent.G),Blend(basis.B,accent.B));
+        }
 
-            if (window.Content is not Panel panel)
+        internal static void AttachOrUpdateLayers(Window window, Enums.BackdropMode mode, Color baseColor, bool isDark)
+        {
+            if (window.Content is Grid root) MakeFramesTransparent(root);
+
+            if (window.Content is not Grid panel)
                 return;
 
-            int rows = panel is Grid g && g.RowDefinitions.Count > 0 ? g.RowDefinitions.Count : 1;
-            int cols = panel is Grid g2 && g2.ColumnDefinitions.Count > 0 ? g2.ColumnDefinitions.Count : 1;
+            int rows = Math.Max(1, panel.RowDefinitions.Count);
+            int cols = Math.Max(1, panel.ColumnDefinitions.Count);
 
             // 1. 主题色半透明染色层（放在最底层）
             var tint = panel.Children.OfType<Border>().FirstOrDefault(b => b.Name == TintLayerName);
@@ -174,7 +212,6 @@ namespace Bloxstrap.UI
                 panel.Children.Insert(0, tint);
             }
 
-            if (panel is Grid)
             {
                 Grid.SetRow(tint, 0);
                 Grid.SetColumn(tint, 0);
@@ -184,12 +221,22 @@ namespace Bloxstrap.UI
 
             byte tintAlpha = mode switch
             {
-                Enums.BackdropMode.LiquidGlass => (byte)(isDark ? 172 : 196),
-                Enums.BackdropMode.Acrylic => (byte)(isDark ? 138 : 168),
-                Enums.BackdropMode.Mica => (byte)(isDark ? 148 : 182),
+                // Retain contrast even over a white desktop or a non-composited remote session.
+                Enums.BackdropMode.LiquidGlass => (byte)(isDark ? 227 : 218),
+                Enums.BackdropMode.Acrylic => (byte)(isDark ? 237 : 229),
+                Enums.BackdropMode.Mica => (byte)(isDark ? 244 : 237),
                 _ => (byte)255
             };
-            tint.Background = new SolidColorBrush(Color.FromArgb(tintAlpha, baseColor.R, baseColor.G, baseColor.B));
+            Color accent = (window.TryFindResource("SystemAccentColorPrimaryBrush") as SolidColorBrush)?.Color ?? baseColor;
+            Color wash = TintColor(mode,baseColor,accent);
+            wash.A = tintAlpha;
+            Color edge = Color.FromArgb(tintAlpha,baseColor.R,baseColor.G,baseColor.B);
+            tint.Background = mode switch
+            {
+                Enums.BackdropMode.LiquidGlass => new RadialGradientBrush(wash,edge) { Center = new Point(.12,.12), GradientOrigin = new Point(.12,.12), RadiusX = .85, RadiusY = 1.1 },
+                Enums.BackdropMode.Acrylic => new LinearGradientBrush(wash,edge,45),
+                _ => new SolidColorBrush(wash)
+            };
             Panel.SetZIndex(tint, -10);
 
             // 2. 液态玻璃高光折射描边层（最上层，不拦截鼠标）
@@ -200,7 +247,6 @@ namespace Bloxstrap.UI
                 panel.Children.Add(glint);
             }
 
-            if (panel is Grid)
             {
                 Grid.SetRow(glint, 0);
                 Grid.SetColumn(glint, 0);
@@ -219,18 +265,20 @@ namespace Bloxstrap.UI
                     EndPoint = new Point(1, 1),
                     GradientStops = new GradientStopCollection
                     {
-                        new GradientStop(Color.FromArgb(110, 255, 255, 255), 0.0),
+                        new GradientStop(Color.FromArgb(48, 255, 255, 255), 0.0),
                         new GradientStop(Color.FromArgb(28, 255, 255, 255), 0.35),
                         new GradientStop(Color.FromArgb(14, 255, 255, 255), 0.7),
                         new GradientStop(Color.FromArgb(60, 255, 255, 255), 1.0)
                     }
                 };
-                brush.Freeze();
+                if (!SystemParameters.ClientAreaAnimation) brush.Freeze();
+                glint.Background = null;
                 glint.BorderBrush = brush;
-                glint.BorderThickness = new Thickness(1);
+                glint.BorderThickness = new Thickness(0,1,0,0);
             }
             else
             {
+                glint.Background = null;
                 glint.BorderThickness = new Thickness(0);
                 glint.BorderBrush = Brushes.Transparent;
             }

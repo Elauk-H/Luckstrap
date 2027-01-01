@@ -1,4 +1,4 @@
-﻿using Bloxstrap.AppData;
+using Bloxstrap.AppData;
 using Bloxstrap.Integrations;
 using Bloxstrap.Models;
 
@@ -12,6 +12,7 @@ namespace Bloxstrap
         
         private readonly NotifyIconWrapper? _notifyIcon;
 
+        internal int GameProcessId => _watcherData!.ProcessId;
         public readonly ActivityWatcher? ActivityWatcher;
 
         public readonly DiscordRichPresence? RichPresence;

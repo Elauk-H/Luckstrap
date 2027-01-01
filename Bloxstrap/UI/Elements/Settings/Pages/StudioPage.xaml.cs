@@ -25,11 +25,30 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             InitializeComponent();
 
             Loaded += (_, _) => RefreshState();
+            IsVisibleChanged += (_, args) => { if (args.NewValue is true && IsLoaded) RefreshState(); };
+        }
+
+        internal static bool IsInstalled => App.IsStudioVisible && File.Exists(new RobloxStudioData().ExecutablePath);
+
+        internal static ProcessStartInfo BuildStartInfo(string launcher, string studio, bool installed, bool checkUpdates)
+        {
+            bool managed = !installed || checkUpdates;
+            var info = new ProcessStartInfo(managed ? launcher : studio) { UseShellExecute = false };
+            if (managed) info.ArgumentList.Add("-studio");
+            return info;
+        }
+
+        internal static void StartStudio()
+        {
+            bool installed = IsInstalled;
+            var info = BuildStartInfo(Paths.Process, installed ? new RobloxStudioData().ExecutablePath : String.Empty,
+                installed, App.Settings.Prop.StudioCheckForUpdates);
+            using var process = Process.Start(info) ?? throw new InvalidOperationException(Strings.Studio_LaunchFailed);
         }
 
         private void RefreshState()
         {
-            bool installed = App.IsStudioVisible;
+            bool installed = IsInstalled;
 
             if (installed)
             {
@@ -55,33 +74,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             try
             {
-                ProcessStartInfo psi;
-
-                // 没装 Studio 时走 Luckstrap
-                if (!App.IsStudioVisible || App.Settings.Prop.StudioCheckForUpdates)
-                {
-                    // 更新检查、安装、FastFlags、模组都交给 Luckstrap，
-                    // 拉新进程启动，不在设置窗口里直接拉
-                    psi = new ProcessStartInfo
-                    {
-                        FileName = Paths.Process,
-                        Arguments = "-studio",
-                        UseShellExecute = true
-                    };
-                }
-                else
-                {
-                    // 跳过更新和模组注入，直接拉起本地已安装的那份
-                    psi = new ProcessStartInfo
-                    {
-                        FileName = new RobloxStudioData().ExecutablePath,
-                        UseShellExecute = true
-                    };
-                }
-
-                App.Logger.WriteLine("StudioPage::OnLaunch", $"Launching studio, check updates = {App.Settings.Prop.StudioCheckForUpdates}");
-
-                Process.Start(psi);
+                StartStudio();
 
                 ShowStatus(Strings.Studio_Launched, "", InfoBarSeverity.Success);
             }
@@ -96,7 +89,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnOpenFolder(object sender, RoutedEventArgs e)
         {
-            if (!App.IsStudioVisible)
+            if (!IsInstalled)
                 return;
 
             try

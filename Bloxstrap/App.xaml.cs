@@ -83,6 +83,7 @@ namespace Bloxstrap
         /// 自更新按这个值选择产物
         /// </summary>
         public static string Variant = GetVariant();
+        public static bool IsFolderBuild => Variant is "lite-folder" or "full-folder";
 
         /// <summary>
         /// 自更新要下载的 release 产物名，按构建时写进程序集的发行形态选
@@ -432,6 +433,7 @@ namespace Bloxstrap
         }
 
         private bool _showedCrashNotice = false;
+        private bool _startupDispatched;
 
         /// <summary>
         /// UI 线程上没接住的异常。记日志、写崩溃报告，第一次弹一个对话框告诉用户发生了什么，
@@ -461,6 +463,20 @@ namespace Bloxstrap
             }
 
             e.Handled = true;
+            // OnExplicitShutdown leaves a process with no UI when startup itself fails.
+            if (!_startupDispatched && !Windows.Cast<Window>().Any(window => window.IsVisible) && !Dispatcher.HasShutdownStarted)
+            {
+                try
+                {
+                    if (!Logger.Initialized) Logger.Initialize(true);
+                    Logger.WriteLine(LOG_IDENT, "Startup failed before any window became visible");
+                    Logger.WriteException(LOG_IDENT, e.Exception);
+                    if (!LaunchSettings.QuietFlag.Active)
+                        System.Windows.MessageBox.Show(String.Format(Strings.Shell_StartupError, e.Exception.GetBaseException().GetType().Name, Logger.FileLocation ?? Paths.TempLogs), ProjectName, MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                catch (Exception failure) { Debug.WriteLine(failure.GetType().Name); }
+                Shutdown((int)ErrorCode.ERROR_INSTALL_FAILURE);
+            }
         }
 
         /// <summary>
@@ -640,7 +656,7 @@ namespace Bloxstrap
                     Logger.WriteLine(LOG_IDENT, "Copying to install directory");
 
                     // 多文件发布不能只搬 exe，依赖的 dll 会留在原目录
-                    if (Variant == "lite-folder")
+                    if (IsFolderBuild)
                         Utility.Filesystem.CopyPayloadFolder(Path.GetDirectoryName(Paths.Process) ?? "", Paths.Base);
                     else
                         File.Copy(Paths.Process, Paths.Application);
@@ -696,6 +712,7 @@ namespace Bloxstrap
             }
 
             // you must *explicitly* call terminate when everything is done, it won't be called implicitly
+            _startupDispatched = true;
             Logger.WriteLine(LOG_IDENT, "Startup finished");
         }
     }

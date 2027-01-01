@@ -1,4 +1,5 @@
 using CursorType = Bloxstrap.Enums.CursorType;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -85,7 +86,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private void RefreshSelections()
         {
             var accent = (Brush)FindResource("SystemAccentColorPrimaryBrush");
-            var normal = (Brush)FindResource("ControlStrokeColorDefaultBrush");
+            var normal = (Brush)FindResource("LsCardBorder");
 
             foreach (var (preset, tile) in _tiles)
             {
@@ -94,6 +95,14 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     : normal;
             }
 
+            bool syncing = _initializing;
+            _initializing = true;
+            TintStrength.Value = Math.Clamp(App.Settings.Prop.GlassTintPercent,0,100);
+            CardOpacity.Value = Math.Clamp(App.Settings.Prop.GlassCardPercent,0,100);
+            _initializing = syncing;
+            TintValue.Text = $"{TintStrength.Value:0}%";
+            OpacityValue.Text = $"{CardOpacity.Value:0}%";
+            GlassTuning.IsEnabled = App.Settings.Prop.BackdropMode != BackdropMode.Solid;
             switch (App.Settings.Prop.BackdropMode)
             {
                 case BackdropMode.Mica: RbMica.IsChecked = true; break;
@@ -101,6 +110,27 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 case BackdropMode.Solid: RbSolid.IsChecked = true; break;
                 default: RbLiquidGlass.IsChecked = true; break;
             }
+
+            var matched = _appearanceViewModel.Themes.FirstOrDefault(p => p.Matches(App.Settings.Prop.Theme, App.Settings.Prop.AccentColor, App.Settings.Prop.ThemeStyle));
+            if (ThemeNameLabel is not null)
+                ThemeNameLabel.Text = matched?.Name ?? Strings.Perf_CustomCurrent;
+            if (PvThemeInfo is not null)
+                PvThemeInfo.Text = String.Format(Strings.Home_CurrentProfileFormat, matched?.Name ?? Strings.Perf_CustomCurrent);
+            if (PvVersionText is not null)
+                PvVersionText.Text = App.DisplayVersion;
+        }
+
+        private void ResetAppearance_Click(object sender, RoutedEventArgs e)
+        {
+            App.Settings.Prop.GlassTintPercent = 50;
+            App.Settings.Prop.GlassCardPercent = 24;
+            App.Settings.Prop.Theme = Theme.Dark;
+            App.Settings.Prop.ThemeStyle = "Dark";
+            App.Settings.Prop.AccentColor = "";
+            App.Settings.Save();
+            Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
+            RefreshSelections();
         }
 
         // ThemeTile 的鼠标点击在 XAML 用 Command 绑定，这里改为给整页处理 PreviewMouseLeftButtonUp 更稳：
@@ -140,8 +170,33 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             App.Settings.Save();
 
             Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
-            (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
             RefreshSelections();
+        }
+
+        private void PickAccent_Click(object sender, RoutedEventArgs e)
+        {
+            using var picker = new System.Windows.Forms.ColorDialog { FullOpen = true };
+            if (FindResource("SystemAccentColorPrimaryBrush") is SolidColorBrush accent)
+                picker.Color = System.Drawing.Color.FromArgb(accent.Color.R, accent.Color.G, accent.Color.B);
+            if (picker.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            var rgb = picker.Color;
+            App.Settings.Prop.AccentColor = $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}";
+            App.Settings.Save();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
+            global::Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
+            RefreshSelections();
+        }
+
+        private void GlassChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_initializing || !IsLoaded || GlassTuning is null || !GlassTuning.IsEnabled) return;
+            var settings = App.Settings.Prop;
+            settings.GlassTintPercent = (int)TintStrength.Value;
+            settings.GlassCardPercent = (int)CardOpacity.Value;
+            TintValue.Text = $"{settings.GlassTintPercent}%";
+            OpacityValue.Text = $"{settings.GlassCardPercent}%";
+            global::Bloxstrap.UI.Elements.Base.WpfUiWindow.RefreshGlassLayers();
         }
 
         private void Backdrop_Click(object sender, RoutedEventArgs e)
@@ -157,10 +212,11 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 App.Settings.Prop.BackdropMode = BackdropMode.Solid;
             else
                 App.Settings.Prop.BackdropMode = BackdropMode.LiquidGlass;
+            GlassTuning.IsEnabled = App.Settings.Prop.BackdropMode != BackdropMode.Solid;
 
             App.Settings.Save();
             Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
-            (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
         }
 
         private void CursorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -222,7 +278,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 }
 
                 App.Settings.Save();
-                (Window.GetWindow(this) as MainWindow)?.MarkAllSaved();
+                if (!App.Settings.LastSaveSucceeded) return;
+                (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
 
                 WorkshopStatusBar.Title = Strings.Nav_AppearanceWorkshop;
                 WorkshopStatusBar.Message = Strings.Workshop_ModsSaved;

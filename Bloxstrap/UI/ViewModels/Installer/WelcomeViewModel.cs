@@ -11,12 +11,7 @@ namespace Bloxstrap.UI.ViewModels.Installer
 
         public string VersionNotice { get; private set; } = "";
 
-        public bool CanContinue { get; set; } = false;
-
-        public event EventHandler? CanContinueEvent;
-
-        // called by codebehind on page load
-        public async void DoChecks()
+        public async Task CheckForUpdatesAsync()
         {
             const string LOG_IDENT = "WelcomeViewModel::DoChecks";
 
@@ -40,10 +35,6 @@ namespace Bloxstrap.UI.ViewModels.Installer
                 App.Logger.WriteException(LOG_IDENT, ex);
             }
 
-            CanContinue = true;
-            OnPropertyChanged(nameof(CanContinue));
-
-            CanContinueEvent?.Invoke(this, new EventArgs());
         }
     }
 }

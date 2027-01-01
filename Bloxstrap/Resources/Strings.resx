@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -1824,7 +1824,7 @@ Defaulting to {1}.</value>
     <value>Quick launch</value>
   </data>
   <data name="Hub_Games_Shortcuts" xml:space="preserve">
-    <value>Keyboard shortcuts</value>
+    <value>Launcher shortcuts</value>
   </data>
   <data name="Integrations_WebDiscord_Title" xml:space="preserve">
     <value>Discord status in browser (experimental)</value>
@@ -3096,4 +3096,474 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Perf_ApplyDone" xml:space="preserve">
     <value>Profile applied. Restart Roblox if it is running to take effect.</value>
   </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Server overlay</value>
+  </data>
+  <data name="Overlay_SettingDescription" xml:space="preserve">
+    <value>Show when Roblox next launches. Press Ctrl+Shift+L to hide or show it. Exclusive fullscreen may cover the overlay.</value>
+  </data>
+  <data name="Overlay_Source" xml:space="preserve">
+    <value>ICMP round-trip time to the server endpoint from the Roblox client log.</value>
+  </data>
+  <data name="Overlay_Connected" xml:space="preserve">
+    <value>Connected to a server</value>
+  </data>
+  <data name="Overlay_NotConnected" xml:space="preserve">
+    <value>Not in a server</value>
+  </data>
+  <data name="Overlay_Latency" xml:space="preserve">
+    <value>Server latency: {0}</value>
+  </data>
+  <data name="Overlay_Region" xml:space="preserve">
+    <value>Server region: {0}</value>
+  </data>
+  <data name="Overlay_Unavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="Perf_Flag" xml:space="preserve">
+    <value>FastFlag</value>
+  </data>
+  <data name="Perf_Value" xml:space="preserve">
+    <value>Value to write</value>
+  </data>
+  <data name="Perf_Purpose" xml:space="preserve">
+    <value>Purpose</value>
+  </data>
+  <data name="Perf_Allowed" xml:space="preserve">
+    <value>On allowlist</value>
+  </data>
+  <data name="Perf_Blocked" xml:space="preserve">
+    <value>Not listed; may be ignored</value>
+  </data>
+  <data name="Perf_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Perf_Allowlist" xml:space="preserve">
+    <value>Official allowlist</value>
+  </data>
+  <data name="Perf_Terrain" xml:space="preserve">
+    <value>Terrain texture slices</value>
+  </data>
+  <data name="Perf_FpsDisplay" xml:space="preserve">
+    <value>FPS display</value>
+  </data>
+  <data name="Perf_Shadow" xml:space="preserve">
+    <value>Shadow intensity</value>
+  </data>
+  <data name="Perf_TextureSwitch" xml:space="preserve">
+    <value>Texture quality override</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Luckstrap update</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Update now</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Skip this time</value>
+  </data>
+  <data name="Update_Notes" xml:space="preserve">
+    <value>Release notes</value>
+  </data>
+  <data name="Update_NoNotes" xml:space="preserve">
+    <value>No release notes provided.</value>
+  </data>
+  <data name="Update_Checksum" xml:space="preserve">
+    <value>The package will be checked against the published SHA-256 checksum before launch.</value>
+  </data>
+  <data name="Update_NoChecksum" xml:space="preserve">
+    <value>No checksum available. Only the file size can be checked.</value>
+  </data>
+  <data name="Update_NoRollback" xml:space="preserve">
+    <value>This update does not create a rollback backup.</value>
+  </data>
+  <data name="Overlay_RejoinConfirm" xml:space="preserve">
+    <value>Rejoin this server? Roblox may open a new game window.</value>
+  </data>
+  <data name="Overlay_Volume" xml:space="preserve">
+    <value>Roblox volume</value>
+  </data>
+  <data name="Rail_Launch" xml:space="preserve">
+    <value>Launch</value>
+  </data>
+  <data name="Rail_Profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Rail_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Rail_Friends" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="Rail_Accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="Rail_Tools" xml:space="preserve">
+    <value>Toolbox</value>
+  </data>
+  <data name="Rail_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Home_Greeting" xml:space="preserve">
+    <value>Welcome back</value>
+  </data>
+  <data name="Home_ReadySubtitle" xml:space="preserve">
+    <value>Current profile: {0} · ready to launch</value>
+  </data>
+  <data name="Home_CurrentProfileFormat" xml:space="preserve">
+    <value>Current profile: {0}</value>
+  </data>
+  <data name="Home_ChangeProfile" xml:space="preserve">
+    <value>Change profile</value>
+  </data>
+  <data name="Home_FpsLimit" xml:space="preserve">
+    <value>Frame rate cap</value>
+  </data>
+  <data name="Home_Quality" xml:space="preserve">
+    <value>Visual quality</value>
+  </data>
+  <data name="Home_QualityDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Home_ConfigTitle" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="Home_ConfigWritten" xml:space="preserve">
+    <value>Written</value>
+  </data>
+  <data name="Home_ApplyTiming" xml:space="preserve">
+    <value>Takes effect</value>
+  </data>
+  <data name="Home_ApplyTimingValue" xml:space="preserve">
+    <value>After rejoining a server</value>
+  </data>
+  <data name="Home_ViewFlags" xml:space="preserve">
+    <value>View flags</value>
+  </data>
+  <data name="Home_NetworkDiag" xml:space="preserve">
+    <value>Network diagnostics</value>
+  </data>
+  <data name="Perf_DetailsTitle" xml:space="preserve">
+    <value>Profile parameters</value>
+  </data>
+  <data name="Perf_ParamCountFormat" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Perf_AllowlistHint" xml:space="preserve">
+    <value>Allowlist status is for reference; client updates may affect some flags.</value>
+  </data>
+  <data name="Perf_EditFlags" xml:space="preserve">
+    <value>Custom parameters</value>
+  </data>
+  <data name="Workshop_RestoreDefault" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="Mat_Desc_Liquid" xml:space="preserve">
+    <value>Refracted highlights, very clear</value>
+  </data>
+  <data name="Mat_Desc_Mica" xml:space="preserve">
+    <value>Soft system Mica backdrop</value>
+  </data>
+  <data name="Mat_Desc_Acrylic" xml:space="preserve">
+    <value>Frosted blur, richer tint</value>
+  </data>
+  <data name="Mat_Desc_Solid" xml:space="preserve">
+    <value>Fully opaque, crisp text</value>
+  </data>
+  <data name="Tools_Subtitle" xml:space="preserve">
+    <value>Network diagnostics, migration and repair tools in one place.</value>
+  </data>
+  <data name="Tools_NetDesc" xml:space="preserve">
+    <value>Check hosts conflicts, proxy leftovers and Roblox domain reachability</value>
+  </data>
+  <data name="Tools_MigTitle" xml:space="preserve">
+    <value>Import from Bloxstrap / Corestrap</value>
+  </data>
+  <data name="Tools_MigDesc" xml:space="preserve">
+    <value>Import FastFlags, mods and settings from Bloxstrap or Corestrap</value>
+  </data>
+  <data name="Tools_VerDesc" xml:space="preserve">
+    <value>View and clean up downloaded Roblox client version packages</value>
+  </data>
+  <data name="Tools_LogDesc" xml:space="preserve">
+    <value>Open launcher and client log folders</value>
+  </data>
+  <data name="Tools_RunDiag" xml:space="preserve">
+    <value>Diagnose now</value>
+  </data>
+  <data name="Tools_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Friends_Search" xml:space="preserve">
+    <value>Search friends</value>
+  </data>
+  <data name="Friends_SidebarTitle" xml:space="preserve">
+    <value>Friends list</value>
+  </data>
+  <data name="Friends_SidebarHint" xml:space="preserve">
+    <value>Quick-join is also available in the right friends bar</value>
+  </data>
+  <data name="Friends_Collapse" xml:space="preserve">
+    <value>Collapse</value>
+  </data>
+  <data name="Accounts_AddAccount" xml:space="preserve">
+    <value>+ Add account</value>
+  </data>
+  <data name="Accounts_SwitchHere" xml:space="preserve">
+    <value>Switch to this account</value>
+  </data>
+  <data name="Accounts_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Accounts_SwitchNote" xml:space="preserve">
+    <value>Switching accounts only changes the login used the next time Luckstrap launches Roblox; it does not run multiple game instances at once.</value>
+  </data>
+  <data name="Accounts_EditSelected" xml:space="preserve">
+    <value>Selected account details</value>
+  </data>
+  <data name="Accounts_OverwriteShort" xml:space="preserve">
+    <value>Overwrite login</value>
+  </data>
+  <data name="Installer_Welcome_Note1" xml:space="preserve">
+    <value>The lite build is smaller; the full build includes the .NET runtime and needs no extra setup.</value>
+  </data>
+  <data name="Installer_Welcome_Note2" xml:space="preserve">
+    <value>An existing Luckstrap installation is upgraded in place, keeping current settings and accounts.</value>
+  </data>
+  <data name="Installer_PathLabel" xml:space="preserve">
+    <value>Install directory</value>
+  </data>
+  <data name="Installer_InstallDone" xml:space="preserve">
+    <value>Installation complete</value>
+  </data>
+  <data name="Installer_FooterNote" xml:space="preserve">
+    <value>Luckstrap is open source · MIT License · Not an official Roblox product</value>
+  </data>
+  <data name="Installer_Feat1Title" xml:space="preserve">
+    <value>One-click migration</value>
+  </data>
+  <data name="Installer_Feat1Desc" xml:space="preserve">
+    <value>Import settings and mod files from Bloxstrap</value>
+  </data>
+  <data name="Installer_Feat2Title" xml:space="preserve">
+    <value>Custom themes</value>
+  </data>
+  <data name="Installer_Feat2Desc" xml:space="preserve">
+    <value>Liquid glass, mica and multiple color palettes</value>
+  </data>
+  <data name="Installer_Feat3Title" xml:space="preserve">
+    <value>China mirrors</value>
+  </data>
+  <data name="Installer_Feat3Desc" xml:space="preserve">
+    <value>Download and update via China mirrors with SHA-256 checks</value>
+  </data>
+  <data name="Installer_StepLocation" xml:space="preserve">
+    <value>Location &amp; options</value>
+  </data>
+  <data name="Installer_ProgressNote" xml:space="preserve">
+    <value>Backing up settings and copying program files. Keep this window open.</value>
+  </data>
+  <data name="Update_AvailableTitle" xml:space="preserve">
+    <value>New version {0}</value>
+  </data>
+  <data name="Update_CurrentLabel" xml:space="preserve">
+    <value>Current version</value>
+  </data>
+  <data name="Update_NewLabel" xml:space="preserve">
+    <value>New version</value>
+  </data>
+  <data name="Overlay_MainWindow" xml:space="preserve">
+    <value>Main window</value>
+  </data>
+  <data name="Overlay_HotkeyHint" xml:space="preserve">
+    <value>Ctrl+Shift+L to show / hide overlay</value>
+  </data>
+  <data name="Theme_Glacier" xml:space="preserve">
+    <value>Glacier</value>
+  </data>
+  <data name="Theme_RoseNoir" xml:space="preserve">
+    <value>Rose Noir</value>
+  </data>
+  <data name="Theme_Sakura" xml:space="preserve">
+    <value>Sakura</value>
+  </data>
+  <data name="Theme_Aurora" xml:space="preserve">
+    <value>Aurora</value>
+  </data>
+  <data name="Theme_Mint" xml:space="preserve">
+    <value>Mint</value>
+  </data>
+  <data name="Theme_Sunset" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="Theme_OledBlack" xml:space="preserve">
+    <value>OLED Black</value>
+  </data>
+  <data name="Theme_DeepOcean" xml:space="preserve">
+    <value>Deep Ocean</value>
+  </data>
+  <data name="Overlay_Demo" xml:space="preserve">
+    <value>Preview · sample data</value>
+  </data>
+  <data name="Overlay_DemoNote" xml:space="preserve">
+    <value>For preview only. No connection or game audio changes.</value>
+  </data>
+  <data name="Overlay_Collapse" xml:space="preserve">
+    <value>Collapse to ball</value>
+  </data>
+  <data name="Friends_AccessHint" xml:space="preserve">
+    <value>Friends service denied access (403). Check service availability and sign-in.</value>
+  </data>
+  <data name="Friends_TimeoutHint" xml:space="preserve">
+    <value>Friends request timed out. Retry to refresh.</value>
+  </data>
+  <data name="Home_ClickToLaunch" xml:space="preserve">
+    <value>Click to launch</value>
+  </data>
+  <data name="Home_PreviewOverlay" xml:space="preserve">
+    <value>Preview overlay</value>
+  </data>
+  <data name="Home_RecentEmpty" xml:space="preserve">
+    <value>No recent game records yet. Launch Roblox once to see them here.</value>
+  </data>
+  <data name="Home_RecentTitle" xml:space="preserve">
+    <value>Recent games · quick launch</value>
+  </data>
+  <data name="Home_ViewAllGames" xml:space="preserve">
+    <value>All games</value>
+  </data>
+  <data name="Set_ActivityTracking" xml:space="preserve">
+    <value>Enable game activity tracking</value>
+  </data>
+  <data name="Set_ActivityTrackingDesc" xml:space="preserve">
+    <value>Read Roblox logs to know current server and session duration</value>
+  </data>
+  <data name="Set_AutoUpdate" xml:space="preserve">
+    <value>Check for updates on startup</value>
+  </data>
+  <data name="Set_AutoUpdateDesc" xml:space="preserve">
+    <value>Automatically check for Luckstrap updates when launching Roblox</value>
+  </data>
+  <data name="Set_BgUpdate" xml:space="preserve">
+    <value>Background updates</value>
+  </data>
+  <data name="Set_BgUpdateDesc" xml:space="preserve">
+    <value>Download and apply Luckstrap updates in background</value>
+  </data>
+  <data name="Set_BrowserIntercept" xml:space="preserve">
+    <value>Intercept browser launches</value>
+  </data>
+  <data name="Set_BrowserInterceptDesc" xml:space="preserve">
+    <value>Open games clicked on roblox.com through Luckstrap</value>
+  </data>
+  <data name="Set_CatAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Set_CatAppearance" xml:space="preserve">
+    <value>Appearance &amp; intro</value>
+  </data>
+  <data name="Set_CatGame" xml:space="preserve">
+    <value>Game &amp; flags</value>
+  </data>
+  <data name="Set_CatGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Set_CatIntegration" xml:space="preserve">
+    <value>Features &amp; integrations</value>
+  </data>
+  <data name="Set_CatUpdate" xml:space="preserve">
+    <value>Updates &amp; downloads</value>
+  </data>
+  <data name="Set_ConfirmLaunch" xml:space="preserve">
+    <value>Confirm before launching game</value>
+  </data>
+  <data name="Set_ConfirmLaunchDesc" xml:space="preserve">
+    <value>Ask for confirmation if a game instance is already running</value>
+  </data>
+  <data name="Set_DiscordRpc" xml:space="preserve">
+    <value>Discord Rich Presence</value>
+  </data>
+  <data name="Set_DiscordRpcDesc" xml:space="preserve">
+    <value>Show current game and server info on Discord profile</value>
+  </data>
+  <data name="Set_ForceLang" xml:space="preserve">
+    <value>Force Roblox display language to interface language</value>
+  </data>
+  <data name="Set_ForceLangDesc" xml:space="preserve">
+    <value>Set Roblox client language to match Luckstrap on launch</value>
+  </data>
+  <data name="Set_Language" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="Set_LanguageDesc" xml:space="preserve">
+    <value>Applies after restarting the launcher.</value>
+  </data>
+  <data name="Set_PreviewBtn" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Set_SaveCrash" xml:space="preserve">
+    <value>Save crash reports locally</value>
+  </data>
+  <data name="Set_SaveCrashDesc" xml:space="preserve">
+    <value>Write diagnostic logs and stack traces when crashes occur</value>
+  </data>
+  <data name="Set_SearchPlaceholder" xml:space="preserve">
+    <value>Search settings</value>
+  </data>
+  <data name="Set_ShowFriends" xml:space="preserve">
+    <value>Show friends sidebar at startup</value>
+  </data>
+  <data name="Set_ShowFriendsDesc" xml:space="preserve">
+    <value>The title bar button toggles the panel.</value>
+  </data>
+  <data name="Set_ShowServerDetails" xml:space="preserve">
+    <value>Show server location details</value>
+  </data>
+  <data name="Set_ShowServerDetailsDesc" xml:space="preserve">
+    <value>Query server region when joining a game</value>
+  </data>
+  <data name="Set_StudioUpdate" xml:space="preserve">
+    <value>Update Roblox Studio together</value>
+  </data>
+  <data name="Set_StudioUpdateDesc" xml:space="preserve">
+    <value>Also update Roblox Studio versions</value>
+  </data>
+  <data name="Set_Subtitle" xml:space="preserve">
+    <value>Choose a category or search across settings. Save to keep changes.</value>
+  </data>
+  <data name="Set_ThemeMode" xml:space="preserve">
+    <value>Window material</value>
+  </data>
+  <data name="Set_ThemeModeDesc" xml:space="preserve">
+    <value>Liquid glass, mica, acrylic or solid.</value>
+  </data>
+  <data name="Set_UseFlagManager" xml:space="preserve">
+    <value>Enable FastFlag manager</value>
+  </data>
+  <data name="Set_UseFlagManagerDesc" xml:space="preserve">
+    <value>Allow Luckstrap to write ClientAppSettings.json</value>
+  </data>
+  <data name="Set_VersionRow" xml:space="preserve">
+    <value>Current version</value>
+  </data>
+  <data name="Shell_StartupError" xml:space="preserve"><value>Luckstrap could not start ({0}). See the log at {1}.</value></data>
+  <data name="Shell_QualityLevel" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Shell_ProtocolOff" xml:space="preserve"><value>Browser launch off</value></data>
+  <data name="Shell_ProtocolOK" xml:space="preserve"><value>Protocol linked</value></data>
+  <data name="Shell_ProtocolCheck" xml:space="preserve"><value>Check association</value></data>
+  <data name="Shell_ParamTotal" xml:space="preserve"><value>{0} parameters</value></data>
+  <data name="Shell_ManagerOff" xml:space="preserve"><value>Manager off</value></data>
+  <data name="Shell_ConfigPresent" xml:space="preserve"><value>File available</value></data>
+  <data name="Shell_NoConfig" xml:space="preserve"><value>Not written</value></data>
+  <data name="Shell_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Shell_NotVerified" xml:space="preserve"><value>Not verified</value></data>
+  <data name="Shell_NotListed" xml:space="preserve"><value>{0} not listed</value></data>
+  <data name="Shell_Cached" xml:space="preserve"><value> (cached)</value></data>
+  <data name="Shell_Online" xml:space="preserve"><value>{0} online</value></data>
+  <data name="Shell_Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Shell_Maximize" xml:space="preserve"><value>Maximize or restore</value></data>
+  <data name="Shell_GameTools" xml:space="preserve"><value>Games and servers</value></data>
+  <data name="Shell_Tint" xml:space="preserve"><value>Background tint</value></data>
+  <data name="Shell_Card" xml:space="preserve"><value>Card opacity</value></data>
+  <data name="Shell_CustomAccent" xml:space="preserve"><value>Choose accent color</value></data>
 </root>

@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 
@@ -63,7 +63,7 @@ namespace Bloxstrap.UI.ViewModels.Installer
             _originalInstallLocation = installer.InstallLocation;
         }
 
-        public bool DoInstall()
+        public async Task<bool> DoInstallAsync(IProgress<int> progress)
         {
             if (!installer.CheckInstallLocation())
             {
@@ -73,7 +73,22 @@ namespace Bloxstrap.UI.ViewModels.Installer
                 return false;
             }
 
-            installer.DoInstall();
+            var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var worker = new Thread(() =>
+            {
+                try
+                {
+                    installer.DoInstall(progress);
+                    completion.SetResult(true);
+                }
+                catch (Exception ex)
+                {
+                    completion.SetException(ex);
+                }
+            }) { IsBackground = true };
+            worker.SetApartmentState(ApartmentState.STA);
+            worker.Start();
+            await completion.Task;
 
             return true;
         }

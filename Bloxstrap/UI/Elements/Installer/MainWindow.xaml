@@ -8,65 +8,132 @@
         xmlns:base="clr-namespace:Bloxstrap.UI.Elements.Base"
         xmlns:resources="clr-namespace:Bloxstrap.Resources"
         xmlns:dmodels="clr-namespace:Bloxstrap.UI.ViewModels.Installer"
-        xmlns:local="clr-namespace:Bloxstrap.UI.Elements.Installer"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance dmodels:MainWindowViewModel, IsDesignTimeCreatable=True}"
         Title="{x:Static resources:Strings.Installer_Title}"
-        Height="620" Width="940" MinWidth="940" MinHeight="620"
+        Height="680" Width="980" MinWidth="960" MinHeight="640"
         Background="{ui:ThemeResource ApplicationBackgroundBrush}"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Disable"
         WindowStartupLocation="CenterScreen">
-    <Grid>
+    <base:WpfUiWindow.Resources>
+        <Style x:Key="LangSegButton" TargetType="{x:Type Button}">
+            <Setter Property="Padding" Value="11,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource LsText2}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </base:WpfUiWindow.Resources>
+
+    <Grid x:Name="RootGrid" Visibility="Visible">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Padding="8" x:Name="RootTitleBar" Grid.Row="0" ForceShutdown="False" MinimizeToTray="False" UseSnapLayout="True" Title="{x:Static resources:Strings.Installer_Title}" Icon="pack://application:,,,/Luckstrap.ico" />
-
-        <Grid x:Name="RootGrid" Grid.Row="1" Margin="0" Visibility="Visible">
+        <!-- 标题栏：启动器图标 + 安装程序名 + 语言胶囊 + 窗口按钮 -->
+        <Grid Grid.Row="0" Height="50" Margin="18,0,12,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="264" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-
-            <!-- 左侧品牌与步骤面板：透明背景透出玻璃模糊 -->
-            <Grid Grid.Column="0" Margin="0,0,12,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <StackPanel Grid.Row="0" Margin="24,22,20,20">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Image Width="26" Height="26" Source="pack://application:,,,/Luckstrap.ico"
+                       RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static resources:Strings.Installer_Title}" FontSize="14.5" FontWeight="SemiBold"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="#33000000" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="9"
+                        Padding="3" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="42" Height="42" Source="pack://application:,,,/Luckstrap.ico" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Luckstrap" FontSize="22" FontWeight="SemiBold" />
-                            <TextBlock Text="1.1 Beta" FontSize="12" Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" Margin="0,1,0,0" />
-                        </StackPanel>
+                        <Button x:Name="ZhLangBtn" Style="{StaticResource LangSegButton}" Content="中文" Click="ZhLang_Click" />
+                        <Button x:Name="EnLangBtn" Style="{StaticResource LangSegButton}" Content="English" Click="EnLang_Click" />
                     </StackPanel>
-                    <TextBlock Margin="0,14,0,0" FontSize="12.5" LineHeight="18"
-                               Text="为 Roblox 而生的现代启动器"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-
-                <ui:NavigationFluent Background="Transparent" x:Name="RootNavigation" Grid.Row="1" Margin="12,0,0,0" Frame="{Binding ElementName=RootFrame}" SelectedPageIndex="0" IsEnabled="False" TransitionDuration="220">
-                    <ui:NavigationFluent.Items>
-                        <ui:NavigationItem Content="{x:Static resources:Strings.Installer_Welcome_Title}" PageType="{x:Type pages:WelcomePage}" Icon="Home24" />
-                        <ui:NavigationItem Content="{x:Static resources:Strings.Installer_Install_Title}" PageType="{x:Type pages:InstallPage}" Icon="FolderOpen24" />
-                        <ui:NavigationItem Content="{x:Static resources:Strings.Installer_Completion_Title}" PageType="{x:Type pages:CompletionPage}" Icon="CheckmarkCircle24" />
-                    </ui:NavigationFluent.Items>
-                </ui:NavigationFluent>
-            </Grid>
-
-            <!-- 右侧主卡片：承载三步内容（页面内自带大标题，不再叠 Breadcrumb 重复标题） -->
-            <ui:Card Grid.Column="1" Margin="8,6,20,14" Padding="26,20">
-                <Frame x:Name="RootFrame" />
-            </ui:Card>
+                </Border>
+                <Button Style="{StaticResource LsWinButton}" Click="Minimize_Click">
+                    <ui:SymbolIcon Symbol="Subtract24" FontSize="14" />
+                </Button>
+                <Button Style="{StaticResource LsCloseButton}" Click="Close_Click">
+                    <ui:SymbolIcon Symbol="Dismiss24" FontSize="14" />
+                </Button>
+            </StackPanel>
         </Grid>
 
-        <Border x:Name="RootStatusBar" Grid.Row="2" Padding="20,12" Background="Transparent" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+        <!-- 顶部横向步骤条：1 欢迎 — 2 位置与选项 — 3 安装 — 4 完成 -->
+        <Grid Grid.Row="1" Margin="44,6,44,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="StepCircle1" Width="23" Height="23" CornerRadius="12" BorderThickness="1" BorderBrush="#33FFFFFF">
+                    <TextBlock x:Name="StepNum1" Text="1" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="StepText1" Text="{x:Static resources:Strings.Installer_Welcome_Title}" FontSize="12.5" Margin="9,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <Border Grid.Column="1" x:Name="StepLine1" Height="1" Background="#26FFFFFF" Margin="12,0" VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="StepCircle2" Width="23" Height="23" CornerRadius="12" BorderThickness="1" BorderBrush="#33FFFFFF">
+                    <TextBlock x:Name="StepNum2" Text="2" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="StepText2" Text="{x:Static resources:Strings.Installer_StepLocation}" FontSize="12.5" Margin="9,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <Border Grid.Column="3" x:Name="StepLine2" Height="1" Background="#26FFFFFF" Margin="12,0" VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="StepCircle3" Width="23" Height="23" CornerRadius="12" BorderThickness="1" BorderBrush="#33FFFFFF">
+                    <TextBlock x:Name="StepNum3" Text="3" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="StepText3" Text="{x:Static resources:Strings.Common_Navigation_Install}" FontSize="12.5" Margin="9,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <Border Grid.Column="5" x:Name="StepLine3" Height="1" Background="#26FFFFFF" Margin="12,0" VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="StepCircle4" Width="23" Height="23" CornerRadius="12" BorderThickness="1" BorderBrush="#33FFFFFF">
+                    <TextBlock x:Name="StepNum4" Text="4" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="StepText4" Text="{x:Static resources:Strings.Installer_Completion_Title}" FontSize="12.5" Margin="9,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 内容区 -->
+        <Grid Grid.Row="2" Margin="44,10,44,12">
+            <Frame x:Name="RootFrame" NavigationUIVisibility="Hidden" Background="Transparent" />
+
+            <Border x:Name="InstallProgress" Visibility="Collapsed" Background="#F2141A20" CornerRadius="14" Padding="30">
+                <StackPanel VerticalAlignment="Center" MaxWidth="560">
+                    <TextBlock x:Name="InstallStage" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ProgressBar Height="6" Margin="0,18,0,0" IsIndeterminate="True"
+                                 Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                    <TextBlock Margin="0,14,0,0" FontSize="12.5" Foreground="{StaticResource LsText3}"
+                               Text="{x:Static resources:Strings.Installer_ProgressNote}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 底部状态与操作按钮 -->
+        <Border x:Name="RootStatusBar" Grid.Row="3" Padding="44,14" Background="Transparent"
+                BorderBrush="{StaticResource LsDivider}" BorderThickness="0,1,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -74,13 +141,33 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12"
-                           Text="免费开源 · 与 Roblox 官方无隶属关系"
-                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                <ui:Button Grid.Column="1" Margin="0,0,8,0" Content="{x:Static resources:Strings.Common_Close}" Command="{Binding CloseWindowCommand, Mode=OneWay}" />
-                <ui:Button Grid.Column="2" Margin="0,0,8,0" Content="{x:Static resources:Strings.Common_Navigation_Back}" Width="{Binding ButtonWidth, Mode=OneTime}" Command="{Binding BackPageCommand, Mode=OneWay}" IsEnabled="{Binding BackButtonEnabled, Mode=OneWay}" />
-                <ui:Button Grid.Column="3" x:Name="NextButton" Content="{Binding NextButtonText, Mode=OneWay}" Width="{Binding ButtonWidth, Mode=OneTime}" Appearance="Primary" Command="{Binding NextPageCommand, Mode=OneWay}" IsEnabled="{Binding NextButtonEnabled, Mode=OneWay}" />
+                <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="11.5"
+                           Text="{x:Static resources:Strings.Installer_FooterNote}"
+                           Foreground="{StaticResource LsText3}" />
+                <Button Grid.Column="1" Margin="0,0,10,0" MinWidth="84" Height="38"
+                        Style="{StaticResource LsGhostButton}"
+                        Content="{x:Static resources:Strings.Common_Close}"
+                        Command="{Binding CloseWindowCommand, Mode=OneWay}" />
+                <Button Grid.Column="2" Margin="0,0,10,0" MinWidth="96" Height="38"
+                        Style="{StaticResource LsGhostButton}"
+                        Content="{x:Static resources:Strings.Common_Navigation_Back}"
+                        Command="{Binding BackPageCommand, Mode=OneWay}" IsEnabled="{Binding BackButtonEnabled, Mode=OneWay}" />
+                <Button Grid.Column="3" x:Name="NextButton" MinWidth="140" Height="40"
+                        Style="{StaticResource LsPrimaryButton}" FontSize="13.5"
+                        Content="{Binding NextButtonText, Mode=OneWay}"
+                        Command="{Binding NextPageCommand, Mode=OneWay}" IsEnabled="{Binding NextButtonEnabled, Mode=OneWay}" />
             </Grid>
         </Border>
+
+        <!-- 隐藏的原导航引擎：保留页面类型映射与 ViewModel 的 Navigate 调用 -->
+        <Grid Visibility="Collapsed">
+            <ui:NavigationFluent Background="Transparent" x:Name="RootNavigation" Frame="{Binding ElementName=RootFrame}" SelectedPageIndex="0" IsEnabled="False" TransitionDuration="220">
+                <ui:NavigationFluent.Items>
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Installer_Welcome_Title}" PageType="{x:Type pages:WelcomePage}" Icon="Home24" />
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Installer_Install_Title}" PageType="{x:Type pages:InstallPage}" Icon="FolderOpen24" />
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Installer_Completion_Title}" PageType="{x:Type pages:CompletionPage}" Icon="CheckmarkCircle24" />
+                </ui:NavigationFluent.Items>
+            </ui:NavigationFluent>
+        </Grid>
     </Grid>
 </base:WpfUiWindow>

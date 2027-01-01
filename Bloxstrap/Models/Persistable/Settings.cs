@@ -19,6 +19,8 @@ namespace Bloxstrap.Models.Persistable
 
         /// <summary>窗口玻璃材质：液态玻璃（默认）/ 毛玻璃 / 亚克力 / 纯色</summary>
         public BackdropMode BackdropMode { get; set; } = BackdropMode.LiquidGlass;
+        public int GlassTintPercent { get; set; } = 50;
+        public int GlassCardPercent { get; set; } = 24;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool DeveloperMode { get; set; } = false;
         public bool CheckForUpdates { get; set; } = true;
@@ -56,6 +58,8 @@ namespace Bloxstrap.Models.Persistable
         /// 默认开：这个功能的全部意义就是自动告诉你，默认关掉的话没人会去翻设置
         /// </summary>
         public bool ShowServerDetails { get; set; } = true;
+
+        public bool ShowServerOverlay { get; set; }
 
         /// <summary>
         /// 侧边栏是否显示好友列表。默认开

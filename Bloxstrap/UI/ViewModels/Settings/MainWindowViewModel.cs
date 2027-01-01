@@ -42,22 +42,43 @@ namespace Bloxstrap.UI.ViewModels.Settings
         {
             const string LOG_IDENT = "MainWindowViewModel::SaveSettings";
 
+            if (App.FastFlags.Changed && App.FastFlags.Loaded && App.FastFlags.HasFileOnDiskChanged())
+            {
+                string message = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                    ? "悬浮窗或其他程序已更改配置。是否用当前编辑的参数覆盖磁盘上的版本？选“否”保留编辑，不写入。"
+                    : "The configuration was changed outside this window. Overwrite it with your edits? Choose No to keep editing without saving.";
+                if (Frontend.ShowMessageBox(message, MessageBoxImage.Warning, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            }
             App.Settings.Save();
+            if (!App.Settings.LastSaveSucceeded) return;
             App.State.Save();
-            App.FastFlags.Save();
+            if (!App.State.LastSaveSucceeded) return;
+            if (App.FastFlags.Changed || !File.Exists(App.FastFlags.FileLocation))
+            {
+                App.FastFlags.Save();
+                if (!App.FastFlags.LastSaveSucceeded) return;
+            }
 
-            foreach (var pair in App.PendingSettingTasks)
+            foreach (var pair in App.PendingSettingTasks.ToArray())
             {
                 var task = pair.Value;
 
-                if (task.Changed)
+                try
                 {
-                    App.Logger.WriteLine(LOG_IDENT, $"Executing pending task '{task}'");
-                    task.Execute();
+                    if (task.Changed)
+                    {
+                        App.Logger.WriteLine(LOG_IDENT, $"Executing pending task '{task}'");
+                        task.Execute();
+                    }
+                    App.PendingSettingTasks.Remove(pair.Key);
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteException(LOG_IDENT, ex);
+                    Frontend.ShowMessageBox(String.Format(Strings.Bootstrapper_JsonManagerSaveFailed, task.Name, ex.Message), MessageBoxImage.Warning);
+                    return;
                 }
             }
-
-            App.PendingSettingTasks.Clear();
 
             // Discord 的两个开关改完立刻按新配置重推一次状态
             if (Integrations.DiscordRichPresence.Current is not null)

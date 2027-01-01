@@ -26,7 +26,8 @@ namespace Bloxstrap.UI.Elements.Settings
         // ── 设置页外壳（搜索 / 脏状态 / 快捷键）的状态 ────────────────
 
         /// <summary>打开窗口时的设置快照，用来判断有没有未保存的更改</summary>
-        private string _savedSnapshot = "";
+        internal readonly record struct SavedValues(string Settings, string State, string Flags);
+        private SavedValues _savedSnapshot;
 
         private readonly DispatcherTimer _dirtyTimer = new() { Interval = TimeSpan.FromMilliseconds(800) };
 
@@ -59,6 +60,18 @@ namespace Bloxstrap.UI.Elements.Settings
                 ShowAlreadyRunningSnackbar();
 
             LoadState();
+            SizeChanged += (_, _) =>
+            {
+                RailScroll.Tag = ActualHeight < 674 ? "compact-rail" : null;
+                if (!IsLoaded) return;
+                bool narrow = ActualWidth < DrawerThreshold;
+                if (_narrow != narrow)
+                {
+                    _narrow = narrow;
+                    _drawerOpen = false;
+                    UpdateFriendsRail();
+                }
+            };
 
             // 收集导航项和默认可见性，搜索过滤完之后要能还原回去
             foreach (var item in RootNavigation.Items.Concat(RootNavigation.Footer).OfType<Wpf.Ui.Controls.NavigationItem>())
@@ -80,26 +93,46 @@ namespace Bloxstrap.UI.Elements.Settings
             PreviewKeyDown += MainWindow_PreviewKeyDown;
 
             // 右上角账号卡要读登录态再打网络请求，异步做，别卡窗口
-            RootNavigation.Navigated += RootNavigation_Navigated;
+            // Use the committed page, not the previous content during the navigation request.
+            RootFrame.Navigated += (_, e) =>
+            {
+                if (e.Content is not System.Windows.Controls.Page page || !ReferenceEquals(e.Navigator, RootFrame)) return;
+                if (page is GamesHubPage games) games.HubTabs.SelectedIndex = _pendingHubTab;
+                else if (page is ServersHubPage servers) servers.HubTabs.SelectedIndex = _pendingHubTab;
+                _pendingHubTab = 0;
+                SyncNavigation(page.GetType());
+            };
 
             Loaded += (_, _) =>
             {
-                RootTitleBar.Title = "Luckstrap  " + App.DisplayVersion;
+                VersionTag.Text = App.DisplayVersion;
                 RefreshFriendNav();
                 LoadCurrentAccount();
             };
 
             // 默认页放在窗口画出来之后再导航。
             // 在 Loaded 里导航会和 Wpf.Ui 的切页动画抢时序，页面停在透明度 0，右边一片空白
-            ContentRendered += (_, _) => RootNavigation.Navigate(typeof(HomePage));
+            ContentRendered += (_, _) => Navigate(typeof(HomePage));
 
             // 切号后刷新
             Activated += (_, _) =>
             {
                 string? blob = SafeReadBlob();
 
-                if (blob != _shownBlob)
-                    LoadCurrentAccount();
+                if (blob != _shownBlob && IsLoaded)
+                    RefreshAccount();
+                if (IsLoaded && !App.FastFlags.Changed && App.FastFlags.Loaded && RootFrame.Content is not FastFlagEditorPage)
+                {
+                    // The overlay writes in the watcher process. Never reset damaged files or discard local edits.
+                    try
+                    {
+                        if (!App.FastFlags.ReloadExternalFlags()) return;
+                        _savedSnapshot = _savedSnapshot with { Flags = JsonSerializer.Serialize(App.FastFlags.Prop) };
+                        if (RootFrame.Content is HomePage home) home.RefreshHomeState();
+                        if (RootFrame.Content is PerformancePage perf) perf.BuildProfiles();
+                    }
+                    catch (Exception ex) { App.Logger.WriteLine("Settings::RefreshFlags", ex.GetType().Name); }
+                }
             };
         }
 
@@ -107,15 +140,17 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private static readonly HashSet<string> PrimaryNavTags = new(StringComparer.OrdinalIgnoreCase)
         {
-            "home", "workshop", "performance", "games", "accounts", "friends", "allsettings"
+            "home", "workshop", "performance", "games", "accounts", "friends", "tools", "allsettings"
         };
 
-        private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
+        private void SyncNavigation(Type pageType)
         {
             RootFrame.Background = Brushes.Transparent;
-            var pageType = RootFrame.Content?.GetType();
-            if (pageType is null)
-                return;
+            _showingFriendsPage = pageType == typeof(FriendsPage);
+            FriendsHeaderButton.Visibility = _showingFriendsPage ? Visibility.Collapsed : Visibility.Visible;
+            _drawerOpen = false;
+            UpdateFriendsRail();
+            UpdateRailState(pageType);
 
             bool isPrimary = false;
             foreach (var item in _navItems)
@@ -130,7 +165,147 @@ namespace Bloxstrap.UI.Elements.Settings
             if (BackToAllSettingsBar is not null)
             {
                 BackToAllSettingsBar.Visibility = isPrimary ? Visibility.Collapsed : Visibility.Visible;
-                AllSettingsNavItem.IsActive = !isPrimary;
+                AllSettingsNavItem.IsActive = !isPrimary || pageType == typeof(AllSettingsPage);
+            }
+        }
+
+        // ── 自绘外壳（标题栏 + 左侧窄栏）────────────────────────────────
+
+        /// <summary>按当前页面同步左侧窄栏的选中态（窄栏是自绘的 RadioButton，页面类型到 tag 的映射走导航项表）</summary>
+        private void UpdateRailState(Type? pageType)
+        {
+            string? currentTag = null;
+            if (pageType is not null)
+            {
+                var item = _navItems.FirstOrDefault(x => x.PageType == pageType);
+                if (item is not null)
+                    currentTag = TagOf(item);
+            }
+
+            RadioButton[] railItems =
+            {
+                RailLaunch, RailProfiles, RailAppearance, RailFriends, RailAccounts, RailTools, RailSettings
+            };
+
+            _syncingRail = true;
+            try
+            {
+                foreach (var rail in railItems)
+                {
+                    bool active = currentTag is not null &&
+                        String.Equals(rail.Tag as string, currentTag, StringComparison.OrdinalIgnoreCase);
+                    if (rail.IsChecked != active)
+                        rail.IsChecked = active;
+                }
+            }
+            finally { _syncingRail = false; }
+        }
+
+        private bool _syncingRail;
+
+        private void Rail_Checked(object sender, RoutedEventArgs e)
+        {
+            // UI Automation and keyboard selection do not necessarily generate a Click.
+            if (!_syncingRail && sender is RadioButton { Tag: string tag } rail && ReferenceEquals(e.OriginalSource, rail))
+                NavigateToTag(tag);
+        }
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                ToggleMaximize();
+                return;
+            }
+
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                try
+                {
+                    DragMove();
+                }
+                catch (InvalidOperationException)
+                {
+                    // 鼠标已经松开时 DragMove 会抛异常，忽略
+                }
+            }
+        }
+
+        private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = System.Windows.WindowState.Minimized;
+
+        private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+        private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void ToggleMaximize()
+            => WindowState = WindowState == System.Windows.WindowState.Maximized
+                ? System.Windows.WindowState.Normal
+                : System.Windows.WindowState.Maximized;
+
+        internal void SetOnlineCount(int? count)
+        {
+            FriendsHeaderLabel.Text = count.HasValue ? String.Format(Strings.Shell_Online, count.Value) : Strings.Rail_Friends;
+            SidebarTitle.Text = count.HasValue ? Strings.Friends_SidebarTitle + "  ·  " + FriendsHeaderLabel.Text : Strings.Friends_SidebarTitle;
+        }
+
+        private const double DrawerThreshold = 1160;
+        private bool _narrow, _drawerOpen, _friendsRailOpen, _showingFriendsPage;
+
+        private void FriendsHeader_Click(object sender, RoutedEventArgs e)
+        {
+            if (_narrow) _drawerOpen = !_drawerOpen;
+            else _friendsRailOpen = !_friendsRailOpen;
+            UpdateFriendsRail();
+        }
+
+        private void CollapseFriendsRail_Click(object sender, RoutedEventArgs e)
+        {
+            if (_narrow) _drawerOpen = false;
+            else _friendsRailOpen = false;
+            UpdateFriendsRail();
+            FriendsHeaderButton.Focus();
+            e.Handled = true;
+        }
+
+        private void UpdateFriendsRail()
+        {
+            if (FriendsHost is null || FriendsRail is null) return;
+            bool visible = !_showingFriendsPage && (_narrow ? _drawerOpen : _friendsRailOpen);
+            Grid.SetColumn(FriendsRail, _narrow ? 0 : 1);
+            FriendsRail.SetResourceReference(Border.BackgroundProperty, _narrow ? "LsDrawerBg" : "LsRailBg");
+            FriendsScrim.Visibility = _narrow && visible ? Visibility.Visible : Visibility.Collapsed;
+            RootFrame.IsEnabled = !(visible && _narrow);
+            FriendsRail.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            if (!visible)
+            {
+                FriendsHost.Children.Clear();
+                SetOnlineCount(null);
+            }
+            else if (FriendsHost.Children.Count == 0)
+            {
+                // Give the compact Page a private, disposable journal. Rapid close/reopen
+                // must not race with Frame.Navigate(null) or resurrect the old account.
+                var frame = new Frame
+                {
+                    JournalOwnership = System.Windows.Navigation.JournalOwnership.OwnsJournal,
+                    NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden,
+                    Background = Brushes.Transparent
+                };
+                FriendsHost.Children.Add(frame);
+                frame.Navigate(new FriendsPage(compact: true));
+            }
+        }
+
+        private int _pendingHubTab;
+        internal void ShowHub(string tag, int tab)
+        {
+            if (tab < 0 || (tag == "games" ? tab >= 5 : tag != "servers" || tab >= 2)) return;
+            if (tag == "games" && RootFrame.Content is GamesHubPage games) games.HubTabs.SelectedIndex = tab;
+            else if (tag == "servers" && RootFrame.Content is ServersHubPage servers) servers.HubTabs.SelectedIndex = tab;
+            else
+            {
+                _pendingHubTab = tab;
+                if (!Navigate(tag == "games" ? typeof(GamesHubPage) : typeof(ServersHubPage))) _pendingHubTab = 0;
             }
         }
 
@@ -143,7 +318,7 @@ namespace Bloxstrap.UI.Elements.Settings
             var item = _navItems.FirstOrDefault(x => String.Equals(TagOf(x), tag, StringComparison.OrdinalIgnoreCase) && x.PageType is not null);
             if (item?.PageType is not null)
             {
-                RootNavigation.Navigate(item.PageType);
+                if (!Navigate(item.PageType)) return;
                 // Footer 里的隐藏项在左侧高亮上不显示，手动把「全部设置」高亮并露出返回条
                 if (!PrimaryNavTags.Contains(tag))
                 {
@@ -157,52 +332,38 @@ namespace Bloxstrap.UI.Elements.Settings
         /// <summary>跳转到未直接挂在左侧的完整页面（FastFlag 编辑器、详细预设等）</summary>
         public void OpenLegacyPage(Type pageType)
         {
-            RootNavigation.Navigate(pageType);
+            if (!Navigate(pageType)) return;
             RootNavigation.SelectedPageIndex = -1;
             AllSettingsNavItem.IsActive = true;
             if (BackToAllSettingsBar is not null)
                 BackToAllSettingsBar.Visibility = Visibility.Visible;
         }
 
-        /// <summary>内部方法直接改完配置并已落盘后调用，清除「有未保存更改」状态</summary>
-        public void MarkAllSaved()
+        // Each file has its own saved baseline. A theme write cannot commit flags or pending tasks.
+        public void MarkFlagsSaved()
         {
-            CommitPendingTextBindings(this);
-            MarkSaved();
+            if (App.FastFlags.LastSaveSucceeded)
+                _savedSnapshot = _savedSnapshot with { Flags = JsonSerializer.Serialize(App.FastFlags.OriginalProp) };
+            RefreshDirtyState();
         }
 
-        // ── 未保存状态 ────────────────────────────────────────────────
-
-        /// <summary>
-        /// 当前所有「点了保存才会落盘」的东西：设置、状态、FastFlags、待执行任务数
-        /// </summary>
-        private static string CaptureSettingsSnapshot()
+        internal void MarkSettingsSaved()
         {
-            try
-            {
-                var state = new
-                {
-                    Settings = App.Settings.Prop,
-                    State = App.State.Prop,
-                    FastFlags = App.FastFlags.Prop,
-                    PendingTasks = App.PendingSettingTasks.Count
-                };
-
-                return JsonSerializer.Serialize(state);
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine("MainWindow::CaptureSettingsSnapshot", $"Failed to capture snapshot: {ex.Message}");
-                return "";
-            }
+            if (App.Settings.LastSaveSucceeded)
+                _savedSnapshot = _savedSnapshot with { Settings = JsonSerializer.Serialize(App.Settings.Prop) };
+            RefreshDirtyState();
         }
+
+        private static SavedValues CaptureSettingsSnapshot() => new(
+            JsonSerializer.Serialize(App.Settings.Prop), JsonSerializer.Serialize(App.State.Prop),
+            JsonSerializer.Serialize(App.FastFlags.Prop));
 
         private bool _isDirty;
 
         private void RefreshDirtyState()
         {
-            string current = CaptureSettingsSnapshot();
-            bool dirty = current != _savedSnapshot;
+            var current = CaptureSettingsSnapshot();
+            bool dirty = current != _savedSnapshot || App.PendingSettingTasks.Values.Any(task => task.Changed);
 
             _isDirty = dirty;
 
@@ -282,7 +443,7 @@ namespace Bloxstrap.UI.Elements.Settings
         private static readonly Dictionary<string, string[]> SearchKeywords = new()
         {
             ["bloxstrap"] = new[] { "更新", "update", "检查更新", "崩溃", "crash", "报告", "诊断", "版本", "日志" },
-            ["integrations"] = new[] { "集成", "discord", "rpc", "状态", "服务器位置", "活动", "账号", "cookie" },
+            ["integrations"] = new[] { "overlay", "ctrl+shift+l", "悬浮窗", "集成", "discord", "rpc", "状态", "服务器位置", "活动", "账号", "cookie" },
             ["bootstrapper"] = new[] { "启动", "多开", "后台更新", "退出", "确认", "快捷方式", "行为" },
             ["games"] = new[] { "游戏", "最近玩过", "收藏", "历史", "最近" },
             ["servers"] = new[] { "服务器", "历史", "地区", "延迟", "ping" },
@@ -291,6 +452,9 @@ namespace Bloxstrap.UI.Elements.Settings
             ["mods"] = new[] { "模组", "光标", "字体", "声音", "材质" },
             ["fastflags"] = new[] { "fastflags", "fflag", "帧率", "fps", "画质", "渲染", "性能", "延迟" },
             ["ffprofiles"] = new[] { "预设", "配置", "profile" },
+            ["nettest"] = new[] { "529", "hosts", "network" },
+            ["logs"] = new[] { "log" },
+            ["versions"] = new[] { "client version" },
             ["tools"] = new[] { "工具", "清理", "缓存", "日志", "安装", "卸载" },
             ["appearance"] = new[] { "外观", "主题", "颜色", "语言", "图标", "风格", "个性化" },
             ["fastflageditor"] = new[] { "fastflags", "编辑", "高级" },
@@ -303,9 +467,9 @@ namespace Bloxstrap.UI.Elements.Settings
             if (SettingSearch.Matches(title, query))
                 return true;
 
-            // XAML 里写的是 FrameworkElement.Tag（如 Tag="bloxstrap"）。
-            // Wpf.Ui 自己的 PageTag 只在 Content 是字符串时才自动填，这里一直是空串，不能只看它
-            string tag = !String.IsNullOrEmpty(item.PageTag) ? item.PageTag : item.Tag?.ToString() ?? "";
+            // XAML 里写的是 FrameworkElement.Tag（如 Tag="bloxstrap"）。Wpf.Ui 的 PageTag 会被自动填成
+            // 本地化后的 Content 文本（"performance & graphics" 之类），不能当标签用，统一走 TagOf
+            string tag = TagOf(item);
 
             if (tag.Contains(query, StringComparison.OrdinalIgnoreCase))
                 return true;
@@ -362,6 +526,7 @@ namespace Bloxstrap.UI.Elements.Settings
             Add("integrations", Strings.Menu_Integrations_EnableActivityTracking_Title);
             Add("integrations", Strings.Menu_Integrations_ShowGameActivity_Title);
             Add("integrations", Strings.Menu_Integrations_QueryServerLocation_Title);
+            Add("integrations", Strings.Overlay_Title);
             Add("integrations", Strings.Menu_Integrations_ShowAccountOnProfile_Title);
             Add("integrations", Strings.Menu_Integrations_BrowserLaunch_Title);
             Add("integrations", Strings.Menu_Integrations_DesktopApp_Title);
@@ -396,12 +561,14 @@ namespace Bloxstrap.UI.Elements.Settings
             Add("mods", Strings.Menu_Mods_OpenModsFolder_Title);
 
             // 工具 / 游戏 / 服务器页（Hub 内的 Tab 或具体设置项）
-            Add("tools", Strings.Hub_Tools_Network);
-            Add("tools", Strings.Hub_Tools_Logs);
-            Add("tools", Strings.Hub_Tools_Versions);
+            Add("nettest", Strings.Hub_Tools_Network);
+            Add("logs", Strings.Hub_Tools_Logs);
+            Add("versions", Strings.Hub_Tools_Versions);
             Add("games", Strings.Hub_Games_QuickLaunch);
             Add("games", Strings.Favorites_Title);
             Add("games", Strings.Shortcut_Title);
+            Add("games", Strings.Hub_Games_Shortcuts);
+            Add("games", Strings.Hub_Games_Studio);
             Add("servers", Strings.Region_Title);
             Add("servers", Strings.Recent_Title);
         }
@@ -420,9 +587,7 @@ namespace Bloxstrap.UI.Elements.Settings
                 {
                     string tag = TagOf(item);
                     if (PrimaryNavTags.Contains(tag))
-                        item.Visibility = item == FriendsNavItem
-                            ? (App.Settings.Prop.ShowFriends ? Visibility.Visible : Visibility.Collapsed)
-                            : Visibility.Visible;
+                        item.Visibility = _defaultNavVisibility[item];
                     else
                         item.Visibility = Visibility.Collapsed;
                 }
@@ -477,10 +642,16 @@ namespace Bloxstrap.UI.Elements.Settings
             SearchNoResults.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        /// <summary>
+        /// 导航项的稳定标签：XAML 里显式写的 FrameworkElement.Tag（如 Tag="performance"）。
+        /// Wpf.Ui 在 Content 是字符串时会把 PageTag 自动填成 Content 的小写文本（本地化后是
+        /// "performance &amp; graphics" 之类），拿它当标签会让首页快捷卡、搜索、侧栏还原全部对不上号，
+        /// 所以优先用 Tag，只有没写 Tag 的项才退回 PageTag。
+        /// </summary>
         private static string TagOf(Wpf.Ui.Controls.NavigationItem item)
-            => !String.IsNullOrEmpty(item.PageTag) ? item.PageTag : item.Tag?.ToString() ?? "";
+            => item.Tag is string tag && tag.Length > 0 ? tag : item.PageTag ?? "";
 
-        /// <summary>搜索时只列本来就该出现的页面：隐藏的编辑器页、好友开关关掉的项都不能被搜出来</summary>
+        /// <summary>隐藏内部警告页，好友栏启动偏好不影响好友页搜索。</summary>
         private bool IsNavItemAvailable(Wpf.Ui.Controls.NavigationItem item)
         {
             if (item.PageType is null)
@@ -489,9 +660,6 @@ namespace Bloxstrap.UI.Elements.Settings
             string tag = TagOf(item);
             if (tag == "fastflageditorwarning")
                 return false;
-
-            if (item == FriendsNavItem)
-                return App.Settings.Prop.ShowFriends;
 
             return true;
         }
@@ -567,7 +735,8 @@ namespace Bloxstrap.UI.Elements.Settings
 
             // 清一下 SelectedIndex，防止切页后左侧导航高亮停在别的项上
             RootNavigation.SelectedPageIndex = -1;
-            RootNavigation.Navigate(item.PageType);
+            if (!Navigate(item.PageType) || RootFrame.Content is FastFlagEditorWarningPage)
+                return;
 
             if (String.IsNullOrEmpty(highlight))
                 return;
@@ -687,6 +856,11 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (_drawerOpen && e.Key == Key.Escape)
+            {
+                CollapseFriendsRail_Click(this, e);
+                return;
+            }
             if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F)
             {
                 SearchBox.Focus();
@@ -714,13 +888,11 @@ namespace Bloxstrap.UI.Elements.Settings
         public void RefreshFriendNav()
         {
             bool show = App.Settings.Prop.ShowFriends;
-            // 记下开关本身的意图，搜索过滤完之后按这个还原
-            _defaultNavVisibility[FriendsNavItem] = show ? Visibility.Visible : Visibility.Collapsed;
-
-            if (String.IsNullOrWhiteSpace(SearchBox.Text))
-                FriendsNavItem.Visibility = _defaultNavVisibility[FriendsNavItem];
-            else
-                ApplySearch(SearchBox.Text);
+            _narrow = ActualWidth < DrawerThreshold;
+            _drawerOpen = false;
+            _friendsRailOpen = show;
+            // ShowFriends controls auto-expansion, not access to the full page.
+            UpdateFriendsRail();
         }
 
         private string? _shownBlob;
@@ -729,7 +901,7 @@ namespace Bloxstrap.UI.Elements.Settings
         private bool _reloadPending;
 
         private void AccountCard_Click(object sender, MouseButtonEventArgs e)
-            => RootNavigation.Navigate(typeof(AccountsPage));
+            => NavigateToTag("accounts");
 
         /// <summary>换完号让账号卡立刻重读，不用等窗口重新激活</summary>
         public void RefreshAccount()
@@ -737,7 +909,11 @@ namespace Bloxstrap.UI.Elements.Settings
             _shownBlob = null;
             _avatarUserId = 0;
 
-            // 切号时清掉旧头像
+            // Drop the old account's list and count along with the profile photo.
+            if (RootFrame.Content is FriendsPage friends) friends.OnAccountChanged();
+            FriendsHost.Children.Clear();
+            SetOnlineCount(null);
+            UpdateFriendsRail();
             AccountAvatarBrush.ImageSource = null;
             AccountAvatarEllipse.Visibility = Visibility.Collapsed;
 
@@ -928,13 +1104,38 @@ namespace Bloxstrap.UI.Elements.Settings
             }
         }
 
+        internal static Size FitWindow(Size work, Size preferred, double savedWidth, double savedHeight, bool migrated = false)
+        {
+            bool oldDefault = !migrated && savedWidth == 1140 && savedHeight == 736;
+            double Fit(double available, double target, double saved, double minimum)
+            {
+                double limit = Math.Max(1, available - 32);
+                double value = !oldDefault && double.IsFinite(saved) && saved > 0 ? saved : target;
+                return Math.Min(limit, Math.Max(minimum, value));
+            }
+            return new Size(Fit(work.Width, preferred.Width, savedWidth, 960), Fit(work.Height, preferred.Height, savedHeight, 640));
+        }
+
         public void LoadState()
         {
-            if (_state.Width > 0)
-                this.Width = _state.Width;
-
-            if (_state.Height > 0)
-                this.Height = _state.Height;
+            var work = SystemParameters.WorkArea;
+            bool secondary = !work.Contains(new Point(_state.Left, _state.Top)) &&
+                (_state.Left != 0 || _state.Top != 0) &&
+                new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
+                    SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight).Contains(new Point(_state.Left, _state.Top));
+            if (secondary)
+            {
+                var dpi = VisualTreeHelper.GetDpi(this);
+                var screen = System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point(
+                    (int)(_state.Left * dpi.DpiScaleX), (int)(_state.Top * dpi.DpiScaleY))).WorkingArea;
+                work = new Rect(screen.X / dpi.DpiScaleX, screen.Y / dpi.DpiScaleY,
+                    screen.Width / dpi.DpiScaleX, screen.Height / dpi.DpiScaleY);
+            }
+            var size = FitWindow(work.Size, new Size(Width, Height), _state.Width, _state.Height, _state.AdaptiveLayout);
+            MinWidth = Math.Min(MinWidth, size.Width);
+            MinHeight = Math.Min(MinHeight, size.Height);
+            Width = size.Width;
+            Height = size.Height;
 
             // 副屏在主屏左边或上边时坐标是负的，所以不能再要求 Left/Top > 0，
             // 改成检查上次的位置是不是还落在当前虚拟桌面范围内
@@ -950,8 +1151,8 @@ namespace Bloxstrap.UI.Elements.Settings
             if (hasSavedPosition && onScreen)
             {
                 this.WindowStartupLocation = WindowStartupLocation.Manual;
-                this.Left = _state.Left;
-                this.Top = _state.Top;
+                Left = Math.Clamp(_state.Left, work.Left, Math.Max(work.Left, work.Right - Width));
+                Top = Math.Clamp(_state.Top, work.Top, Math.Max(work.Top, work.Bottom - Height));
             }
         }
 
@@ -967,7 +1168,42 @@ namespace Bloxstrap.UI.Elements.Settings
 
         public INavigation GetNavigation() => RootNavigation;
 
-        public bool Navigate(Type pageType) => RootNavigation.Navigate(pageType);
+        internal static Type ResolveNavigationTarget(Type pageType, bool showEditorWarning) =>
+            showEditorWarning && pageType == typeof(FastFlagEditorPage)
+                ? typeof(FastFlagEditorWarningPage)
+                : pageType;
+
+        private Type? _editorWarningOrigin;
+
+        internal static Type ResolveEditorWarningReturnTarget(Type? origin) =>
+            origin is null || origin == typeof(FastFlagEditorWarningPage) || origin == typeof(FastFlagEditorPage)
+                ? typeof(FastFlagsPage)
+                : origin;
+
+        internal void ReturnFromEditorWarning() => Navigate(ResolveEditorWarningReturnTarget(_editorWarningOrigin));
+
+        public bool Navigate(Type pageType)
+        {
+            var target = ResolveNavigationTarget(pageType, App.State.Prop.ShowFFlagEditorWarning);
+            var origin = RootFrame.Content?.GetType();
+            if (RootFrame.Content is FastFlagProfilesPage profiles && !profiles.CanLeaveProfile())
+            {
+                BackToAllSettingsBar.Visibility = Visibility.Visible;
+                UpdateRailState(origin);
+                return false;
+            }
+            if (!RootNavigation.Navigate(target))
+                return false;
+
+            UpdateRailState(target);
+
+            if (target != typeof(FastFlagEditorWarningPage))
+                _editorWarningOrigin = null;
+            else if (origin != typeof(FastFlagEditorWarningPage))
+                _editorWarningOrigin = origin;
+
+            return true;
+        }
 
         public void SetPageService(IPageService pageService) => RootNavigation.PageService = pageService;
 
@@ -979,6 +1215,11 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private void WpfUiWindow_Closing(object sender, CancelEventArgs e)
         {
+            if (RootFrame.Content is FastFlagProfilesPage profiles && !profiles.CanLeaveProfile())
+            {
+                e.Cancel = true;
+                return;
+            }
             // 点标题栏 X 关窗时焦点不会离开输入框，TextBox 默认的「失焦才提交」不会触发，
             // 刚输入的内容会被当成没改过直接丢掉。关之前把所有输入框的绑定强制写回设置
             CommitPendingTextBindings(this);
@@ -1000,11 +1241,15 @@ namespace Bloxstrap.UI.Elements.Settings
 
             _dirtyTimer.Stop();
 
-            _state.Width = this.Width;
-            _state.Height = this.Height;
-
-            _state.Top = this.Top;
-            _state.Left = this.Left;
+            var bounds = RestoreBounds;
+            if (!bounds.IsEmpty)
+            {
+                _state.Width = bounds.Width;
+                _state.Height = bounds.Height;
+                _state.Top = bounds.Top;
+                _state.Left = bounds.Left;
+                _state.AdaptiveLayout = true;
+            }
 
             App.State.Save();
         }

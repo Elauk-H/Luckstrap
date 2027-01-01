@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -21,7 +21,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         public int Rank { get; set; }
         public string Title { get; set; } = "";
         public string Status { get; set; } = "";
-        public string Initial { get; set; } = "?";
+        public string Game { get; set; } = "";
+        public string UserName { get; set; } = "";
+        public string Initial => String.IsNullOrWhiteSpace(Title) ? "?" : StringInfo.GetNextTextElement(Title.TrimStart()).ToUpperInvariant();
         public Brush StatusBrush { get; set; } = Brushes.Gray;
         public Visibility JoinVisibility { get; set; } = Visibility.Collapsed;
         public string? JoinLink { get; set; }
@@ -44,6 +46,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
     {
         public string Title { get; set; } = "";
         public List<FriendItem> Members { get; set; } = new();
+        public int Columns { get; set; } = 2;
     }
 
     /// <summary>
@@ -60,7 +63,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         // 排不进前三段的状态，只有 presence 整个拿不到时才会出现
         private const int UnknownRank = 3;
 
-        private enum SortMode
+        internal enum SortMode
         {
             Status,
             NameAsc,
@@ -75,8 +78,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         // 排序切换不重新拉接口，原始数据留着
         private List<FriendEntry> _friends = new();
-        private Dictionary<long, FriendPresence> _presences = new();
-        private bool _presenceLoaded = true;
+        // null 表示状态尚不可用，不能把未知状态计为离线。
+        private Dictionary<long, FriendPresence>? _presences;
 
         // 排序换一次会重建卡片，头像从这儿拿，不会重新下载
         private readonly Dictionary<long, ImageSource> _avatars = new();
@@ -100,9 +103,39 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private int _shownCount = -1;
         private int _shownInGame = -1;
 
-        public FriendsPage()
+        public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
+            nameof(IsCompact), typeof(bool), typeof(FriendsPage), new PropertyMetadata(false));
+
+        public bool IsCompact
         {
+            get => (bool)GetValue(IsCompactProperty);
+            set => SetValue(IsCompactProperty, value);
+        }
+
+        private string _searchText = "";
+
+        public FriendsPage() : this(false)
+        {
+        }
+
+        public FriendsPage(bool compact)
+        {
+            IsCompact = compact;
             InitializeComponent();
+
+            if (compact)
+            {
+                RootStack.Margin = new Thickness(4, 2, 6, 10);
+                PageHeaderPanel.Visibility = Visibility.Collapsed;
+                ToolbarCard.Margin = new Thickness(0, 0, 0, 8);
+                RefreshLabel.Visibility = Visibility.Collapsed;
+                SortBox.Visibility = Visibility.Collapsed;
+                CountText.Visibility = Visibility.Collapsed;
+                CompactSearchBox.Visibility = Visibility.Visible;
+                ToolbarCard.BorderThickness = new Thickness(0);
+                ToolbarCard.Background = Brushes.Transparent;
+                ToolbarCard.Padding = new Thickness(3,5,3,2);
+            }
 
             _timer.Tick += async (_, _) => await ReloadAsync(true);
 
@@ -116,13 +149,47 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             {
                 _timer.Stop();
                 _cts?.Cancel();
-                _countAnim?.Stop();
-                _countAnim = null;
+                _cts?.Dispose();
+                _cts = null;
+                _avatarWork?.Cancel();
+                _loading = _reloadPending = false;
+                _avatars.Clear();
+                ResetList();
             };
+        }
+
+        internal void OnAccountChanged()
+        {
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = null;
+            _avatarWork?.Cancel();
+            _loading = _reloadPending = false;
+            _avatars.Clear();
+            ResetList();
+            _ = ReloadAsync(false);
+        }
+
+        private void ResetList()
+        {
+            _friends = new();
+            _presences = null;
+            _rendered = new();
+            SectionList.ItemsSource = null;
+            StatusBar.IsOpen = false;
+            ClearCount();
+            UpdateOnlineCount(null);
+        }
+
+        private void UpdateOnlineCount(int? count)
+        {
+            if (IsCompact && IsLoaded && Window.GetWindow(this) is MainWindow shell)
+                shell.SetOnlineCount(count);
         }
 
         private async Task ReloadAsync(bool silent)
         {
+            if (!IsLoaded) return;
             if (_loading)
             {
                 // 不直接 return，不然用户在加载途中点「刷新」会被吞掉
@@ -135,11 +202,17 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _reloadPending = false;
             _pendingSilent = true;
 
+            _avatarWork?.Cancel();
             _cts?.Cancel();
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
 
-            CancellationToken token = _cts.Token;
+            var lifetime = _cts.Token;
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+            budget.CancelAfter(TimeSpan.FromSeconds(8));
+            CancellationToken token = budget.Token;
+            List<FriendEntry>? nextFriends = null;
+            StatusBar.IsOpen = false;
 
             try
             {
@@ -148,9 +221,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
                 if (String.IsNullOrEmpty(cookie))
                 {
-                    _friends = new();
-                    SectionList.ItemsSource = null;
-                    ClearCount();
+                    ResetList();
                     SetState(Strings.Friends_NotLoggedIn, SymbolRegular.People24, false);
                     return;
                 }
@@ -168,38 +239,35 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
                 if (account is null || account.UserId == 0)
                 {
-                    var (resolved, _) = await CurrentAccount.ResolveAsync(blob);
+                    var (resolved, _) = await CurrentAccount.ResolveAsync(blob).WaitAsync(token);
+                    token.ThrowIfCancellationRequested();
                     account = resolved;
                 }
 
                 if (account is null || account.UserId == 0)
                 {
-                    _friends = new();
-                    SectionList.ItemsSource = null;
-                    ClearCount();
+                    ResetList();
                     SetState(Strings.Friends_LoadFailed, SymbolRegular.Warning24, true);
                     return;
                 }
 
-                List<FriendEntry> friends = await FriendsService.GetFriendsAsync(cookie, account.UserId, token);
+                nextFriends = await FriendsService.GetFriendsAsync(cookie, account.UserId, token).WaitAsync(token);
+                token.ThrowIfCancellationRequested();
+                StatusBar.IsOpen = false;
+                budget.CancelAfter(TimeSpan.FromSeconds(8));
+                List<long> ids = nextFriends.Select(x => x.Id).ToList();
 
-                List<long> ids = friends.Select(x => x.Id).ToList();
+                // 静默刷新期间保留完整的旧快照，避免把新名单和旧状态拼在一起。
+                if (ids.Count > 0 && (!silent || _friends.Count == 0))
+                    PublishList(nextFriends, null);
 
-                // 状态单独兜两层：presence 拿不到就退到 friends/online，
-                // 两边都挂了才显示未知，但好友照样列出来
                 bool presenceFallback = false;
-
-                _presenceLoaded = true;
-
-                if (ids.Count == 0)
-                {
-                    _presences = new Dictionary<long, FriendPresence>();
-                }
-                else
+                Dictionary<long, FriendPresence>? nextPresences = new();
+                if (ids.Count > 0)
                 {
                     try
                     {
-                        _presences = await FriendsService.GetPresenceAsync(cookie, ids, token);
+                        nextPresences = await FriendsService.GetPresenceAsync(cookie, ids, token);
                     }
                     catch (OperationCanceledException) when (token.IsCancellationRequested)
                     {
@@ -207,12 +275,13 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     }
                     catch (Exception ex)
                     {
+                        token.ThrowIfCancellationRequested();
                         App.Logger.WriteLine(LOG_IDENT, "Presence failed, falling back to friends/online");
                         App.Logger.WriteException(LOG_IDENT, ex);
 
                         try
                         {
-                            _presences = await FriendsService.GetOnlineFriendsAsync(cookie, account.UserId, token);
+                            nextPresences = await FriendsService.GetOnlineFriendsAsync(cookie, account.UserId, token);
                             presenceFallback = true;
                         }
                         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -224,47 +293,31 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                             App.Logger.WriteLine(LOG_IDENT, "friends/online also failed");
                             App.Logger.WriteException(LOG_IDENT, fallbackEx);
 
-                            _presences = new Dictionary<long, FriendPresence>();
-                            _presenceLoaded = false;
+                            nextPresences = null;
                         }
                     }
                 }
 
-                _friends = friends;
-
-                Dictionary<long, string> headshots = ids.Count == 0
-                    ? new Dictionary<long, string>()
-                    : await FriendsService.GetHeadshotsAsync(ids, token);
-
-                Render();
-
-                await LoadAvatarsAsync(headshots, token);
-
-                // 头像下完之后只补图，不重建卡片
-                foreach (FriendItem item in _rendered)
-                {
-                    if (item.Avatar is null && _avatars.TryGetValue(item.UserId, out ImageSource? image))
-                        item.Avatar = image;
-                }
-
-                if (presenceFallback)
-                {
-                    if (!silent)
-                        Info(Strings.Friends_Title, Strings.Friends_PresenceFailed, InfoBarSeverity.Warning);
-                }
-                else
-                {
-                    StatusBar.IsOpen = false;
-                }
-
+                token.ThrowIfCancellationRequested();
+                budget.CancelAfter(Timeout.InfiniteTimeSpan);
+                PublishList(nextFriends, nextPresences);
                 SetPollInterval(true);
+                if (!silent && (presenceFallback || nextPresences is null))
+                    Info(Strings.Friends_Title, nextPresences is null ? Strings.Friends_Group_Unknown : Strings.Friends_PresenceFailed, InfoBarSeverity.Warning);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-                // 页面已经切走，这一轮结果丢掉
+                if (lifetime.IsCancellationRequested) return;
+                StatusBar.IsOpen = false;
+                SetPollInterval(false);
+                PublishList(nextFriends ?? _friends, null);
+                if (_friends.Count == 0) SetState(Strings.Friends_TimeoutHint, SymbolRegular.Warning24, true);
+                else if (!silent) Info(Strings.Friends_Title, Strings.Friends_TimeoutHint, InfoBarSeverity.Warning);
             }
             catch (Exception ex)
             {
+                if (lifetime.IsCancellationRequested) return;
+                StatusBar.IsOpen = false;
                 bool firstFailure = _failStreak == 0;
                 SetPollInterval(false);
 
@@ -275,82 +328,95 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     App.Logger.WriteException(LOG_IDENT, ex);
                 }
 
-                // 已经列出好友就别把列表清掉，原因挂在上面那条提示里
+                // 可以保留名单，但不能沿用过期状态和加入按钮。
+                PublishList(nextFriends ?? _friends, null);
+                string detail = Describe(ex);
+                string message = detail.Contains("403") ? Strings.Friends_AccessHint : String.Format(Strings.Friends_LoadFailed_Detail, detail);
                 if (_friends.Count == 0)
-                {
-                    ClearCount();
-                    SetState(String.Format(Strings.Friends_LoadFailed_Detail, Describe(ex)), SymbolRegular.Warning24, true);
-                }
-
-                if (!silent)
-                    Info(Strings.Friends_Title, String.Format(Strings.Friends_LoadFailed_Detail, Describe(ex)), InfoBarSeverity.Error);
+                    SetState(message, SymbolRegular.Warning24, true);
+                else if (!silent)
+                    Info(Strings.Friends_Title, message, InfoBarSeverity.Error);
             }
             finally
             {
-                _loading = false;
-
-                // 这一轮期间有人要刷新，补一次。页面已经切走（token 已取消）就不补了
-                if (_reloadPending && !token.IsCancellationRequested)
+                // 卸载后可能已有新一轮刷新，旧任务不得重置其标志或启动头像加载。
+                if (!lifetime.IsCancellationRequested && IsLoaded)
                 {
-                    bool silentNext = _pendingSilent;
-                    _reloadPending = false;
-                    _pendingSilent = true;
-                    await ReloadAsync(silentNext);
+                    _loading = false;
+                    if (_reloadPending)
+                        await ReloadAsync(_pendingSilent);
+                    else if (nextFriends is { Count: > 0 })
+                        StartAvatars(lifetime);
                 }
             }
+        }
+
+        private void PublishList(List<FriendEntry> friends, Dictionary<long, FriendPresence>? presences)
+        {
+            _friends = friends;
+            _presences = presences;
+            Render();
         }
 
         /// <summary>把当前数据和排序方式铺到界面上。排序只重跑这一步，不碰网络。</summary>
         private void Render()
         {
-            if (_friends.Count == 0)
+            var (sections, online) = BuildView(_friends.Select(MakeItem).ToList(), _presences is not null, _searchText, _sort, IsCompact);
+            UpdateOnlineCount(online);
+            _rendered = sections.SelectMany(section => section.Members).ToList();
+            SectionList.ItemsSource = sections;
+            if (_rendered.Count == 0)
             {
-                SectionList.ItemsSource = null;
-                _rendered = new();
                 ClearCount();
-                SetState(Strings.Friends_Empty, SymbolRegular.People24, false);
+                bool filtered = _friends.Count > 0;
+                SetState(Strings.Friends_Empty, filtered ? SymbolRegular.Search24 : SymbolRegular.People24, false);
+                if (filtered) ResetSearch.Visibility = Visibility.Visible;
                 return;
             }
 
-            var items = _friends.Select(MakeItem).ToList();
-            _rendered = items;
+            StatePanel.Visibility = Visibility.Collapsed;
+            if (_presences is null || IsCompact)
+                ClearCount();
+            else
+                AnimateCount(_rendered.Count, _rendered.Count(x => x.Rank == 0));
+        }
 
-            List<FriendSection> sections;
+        internal static (List<FriendSection> Sections, int? Online) BuildView(
+            IReadOnlyList<FriendItem> items, bool presenceLoaded, string search, SortMode sort, bool compact)
+        {
+            int? online = presenceLoaded ? items.Count(x => x.Rank is 0 or 1) : null;
+            var view = String.IsNullOrWhiteSpace(search)
+                ? items
+                : items.Where(x => x.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                                   x.UserName.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (view.Count == 0) return (new(), online);
 
-            if (_sort == SortMode.Status)
+            var comparer = StringComparer.CurrentCultureIgnoreCase;
+            if (sort == SortMode.Status)
             {
-                sections = items
-                    .GroupBy(x => x.Rank)
-                    .OrderBy(g => g.Key)
+                var sections = view
+                    .GroupBy(x => (x.Rank, Game: compact && x.Rank == 0 ? x.Game : ""))
+                    .OrderBy(g => g.Key.Rank).ThenByDescending(g => g.Count()).ThenBy(g => g.Key.Game, comparer)
                     .Select(g => new FriendSection
                     {
-                        Title = $"{SectionTitle(g.Key)} · {g.Count()}",
-                        Members = g.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).ToList()
+                        Title = $"{(String.IsNullOrWhiteSpace(g.Key.Game) ? SectionTitle(g.Key.Rank) : g.Key.Game)}  ({g.Count()})",
+                        Columns = compact ? 1 : g.Key.Rank == 1 ? 3 : 2,
+                        Members = g.OrderBy(x => x.Title, comparer).ThenBy(x => x.UserId).ToList()
                     })
                     .ToList();
+                return (sections, online);
             }
-            else
+
+            var ordered = sort == SortMode.NameAsc
+                ? view.OrderBy(x => x.Title, comparer)
+                : view.OrderByDescending(x => x.Title, comparer);
+            var section = new FriendSection
             {
-                IEnumerable<FriendItem> ordered = _sort == SortMode.NameAsc
-                    ? items.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase)
-                    : items.OrderByDescending(x => x.Title, StringComparer.CurrentCultureIgnoreCase);
-
-                sections = new List<FriendSection>
-                {
-                    new()
-                    {
-                        Title = $"{Strings.Friends_Title} · {items.Count}",
-                        Members = ordered.ToList()
-                    }
-                };
-            }
-
-            SectionList.ItemsSource = sections;
-            StatePanel.Visibility = Visibility.Collapsed;
-
-            int inGame = items.Count(x => x.Rank == 0);
-
-            AnimateCount(items.Count, inGame);
+                Title = $"{Strings.Friends_Title} · {view.Count}",
+                Columns = compact ? 1 : 2,
+                Members = ordered.ThenBy(x => x.UserId).ToList()
+            };
+            return ([section], online);
         }
 
         /// <summary>清空计数，同时停掉还没滚完的动画。</summary>
@@ -412,19 +478,21 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private FriendItem MakeItem(FriendEntry friend)
         {
-            FriendPresence? presence = _presences.GetValueOrDefault(friend.Id);
-            bool inGame = presence is { PresenceType: 2 } && presence.PlaceId > 0;
+            FriendPresence? presence = _presences?.GetValueOrDefault(friend.Id);
+            bool canJoin = presence is { PresenceType: 2, PlaceId: > 0 };
+            string game = presence is { PresenceType: 2 } ? presence.LastLocation?.Trim() ?? "" : "";
 
             return new FriendItem
             {
                 UserId = friend.Id,
-                Rank = _presenceLoaded ? Rank(presence) : UnknownRank,
-                Title = friend.Title,
-                Initial = InitialOf(friend.Title),
-                Status = BuildStatus(presence, _presenceLoaded),
+                Rank = _presences is not null ? Rank(presence) : UnknownRank,
+                Title = friend.Title ?? "",
+                UserName = friend.Name ?? "",
+                Game = game,
+                Status = IsCompact && game.Length > 0 ? game : BuildStatus(presence, _presences is not null),
                 StatusBrush = StatusBrushFor(presence),
-                JoinVisibility = inGame ? Visibility.Visible : Visibility.Collapsed,
-                JoinLink = inGame ? FriendsService.BuildJoinLink(presence!) : null,
+                JoinVisibility = canJoin ? Visibility.Visible : Visibility.Collapsed,
+                JoinLink = canJoin ? FriendsService.BuildJoinLink(presence!) : null,
                 Avatar = _avatars.GetValueOrDefault(friend.Id)
             };
         }
@@ -438,58 +506,93 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _ => ex.Message
         };
 
-        private async Task LoadAvatarsAsync(Dictionary<long, string> headshots, CancellationToken token)
+        private CancellationTokenSource? _avatarWork;
+
+        private async void StartAvatars(CancellationToken lifetime)
         {
-            var missing = headshots
-                .Where(x => !_avatars.ContainsKey(x.Key))
-                .ToList();
+            _avatarWork?.Cancel();
+            using var work = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+            _avatarWork = work;
+            work.CancelAfter(TimeSpan.FromSeconds(52));
+            var token = work.Token;
+            var order = _rendered.Select(x => x.UserId).Concat(_friends.Select(x => x.Id))
+                .Where(id => id > 0 && !_avatars.ContainsKey(id)).Distinct().ToArray();
+            try
+            {
+                var retry = new List<long>();
+                // Keep the first batch small. A slow or failed late batch cannot discard earlier successes.
+                foreach (var ids in order.Take(12).Chunk(12).Concat(order.Skip(12).Chunk(40)))
+                {
+                    await LoadBatch(ids,token);
+                    retry.AddRange(ids.Where(id => !_avatars.ContainsKey(id)));
+                }
+                if (retry.Count > 0)
+                {
+                    await Task.Delay(750, token);
+                    foreach (var ids in retry.Chunk(40)) await LoadBatch(ids,token);
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception ex) { App.Logger.WriteLine(LOG_IDENT, $"Avatar refresh: {ex.GetType().Name}"); }
+            finally
+            {
+                if (ReferenceEquals(_avatarWork,work)) _avatarWork = null;
+                App.Logger.WriteLine(LOG_IDENT, $"Avatars loaded: {order.Count(id => _avatars.ContainsKey(id))}/{order.Length}");
+            }
+        }
 
-            if (missing.Count == 0)
-                return;
+        private async Task LoadBatch(long[] ids, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            Dictionary<long,string> urls;
+            try
+            {
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+                deadline.CancelAfter(TimeSpan.FromSeconds(7));
+                urls = await FriendsService.GetHeadshotsAsync(ids,deadline.Token);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+            catch (Exception e) { App.Logger.WriteLine(LOG_IDENT, $"Thumbnail metadata: {e.GetType().Name}"); return; }
+            await DeliverAvatarsAsync(ids.Where(urls.ContainsKey), async (id, ct) =>
+            {
+                if (!Uri.TryCreate(urls[id], UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+                    !(uri.Host.EndsWith(".rbxcdn.com", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".roblox.com", StringComparison.OrdinalIgnoreCase))) return null;
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                deadline.CancelAfter(TimeSpan.FromSeconds(6));
+                byte[] bytes = await App.ImageHttpClient.GetByteArrayAsync(uri,deadline.Token);
+                using var stream = new MemoryStream(bytes);
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = 96;
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }, (id,image) =>
+            {
+                _avatars[id] = image;
+                foreach (var item in _rendered.Where(row => row.UserId == id)) item.Avatar = image;
+            },token);
+        }
 
+        internal static async Task DeliverAvatarsAsync(IEnumerable<long> ids,
+            Func<long,CancellationToken,Task<ImageSource?>> fetch, Action<long,ImageSource> apply, CancellationToken token)
+        {
             using var gate = new SemaphoreSlim(6);
-
-            var tasks = missing.Select(async pair =>
+            await Task.WhenAll(ids.Select(async id =>
             {
                 await gate.WaitAsync(token);
-
                 try
                 {
-                    byte[] bytes = await App.ImageHttpClient.GetByteArrayAsync(pair.Value, token);
-
-                    using var stream = new MemoryStream(bytes);
-
-                    var image = new BitmapImage();
-                    image.BeginInit();
-                    image.CacheOption = BitmapCacheOption.OnLoad;
-                    image.StreamSource = stream;
-                    image.EndInit();
-                    image.Freeze();
-
-                    return (Id: pair.Key, Image: (ImageSource?)image);
+                    ImageSource? image = await fetch(id,token);
+                    token.ThrowIfCancellationRequested();
+                    if (image is not null) apply(id,image);
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    App.Logger.WriteLine(LOG_IDENT, $"头像下载失败 {pair.Key}：{ex.Message}");
-                    return (Id: pair.Key, Image: (ImageSource?)null);
-                }
-                finally
-                {
-                    gate.Release();
-                }
-            });
-
-            var results = await Task.WhenAll(tasks);
-
-            foreach (var (id, image) in results)
-            {
-                if (image is not null)
-                    _avatars[id] = image;
-            }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+                catch (Exception ex) { App.Logger.WriteLine(LOG_IDENT, $"Avatar: {ex.GetType().Name}"); }
+                finally { gate.Release(); }
+            }));
         }
 
         private static int Rank(FriendPresence? presence) => presence?.PresenceType switch
@@ -533,9 +636,6 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _ => OfflineBrush
         };
 
-        private static string InitialOf(string title)
-            => String.IsNullOrWhiteSpace(title) ? "?" : title[..1].ToUpperInvariant();
-
         private static Brush Frozen(Color color)
         {
             var brush = new SolidColorBrush(color);
@@ -566,6 +666,24 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             await ReloadAsync(false);
         }
 
+        private void OnFriendSearchChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            _searchText = (sender as System.Windows.Controls.TextBox)?.Text?.Trim() ?? "";
+
+            if (SectionList is not null && _friends.Count > 0)
+            {
+                Render();
+                if (!_loading && _avatarWork is null && _cts is { IsCancellationRequested: false }) StartAvatars(_cts.Token);
+            }
+        }
+
+        private void OnResetSearch(object sender, RoutedEventArgs e)
+        {
+            var search = IsCompact ? CompactSearchBox : FriendSearchBox;
+            search.Clear();
+            search.Focus();
+        }
+
         private void OnSortChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             // XAML 解析时 IsSelected="True" 就会触发一次，那会儿控件还没建完
@@ -579,7 +697,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 _ => SortMode.Status
             };
 
-            Render();
+            if (_friends.Count > 0) Render();
         }
 
         private void OnJoin(object sender, RoutedEventArgs e)
@@ -617,6 +735,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             StateIcon.Visibility = Visibility.Collapsed;
             StateProgress.Visibility = Visibility.Visible;
             StateRetry.Visibility = Visibility.Collapsed;
+            ResetSearch.Visibility = Visibility.Collapsed;
             StatePanel.Visibility = Visibility.Visible;
         }
 
@@ -627,6 +746,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             StateIcon.Visibility = Visibility.Visible;
             StateProgress.Visibility = Visibility.Collapsed;
             StateRetry.Visibility = retry ? Visibility.Visible : Visibility.Collapsed;
+            ResetSearch.Visibility = Visibility.Collapsed;
             StatePanel.Visibility = Visibility.Visible;
         }
 

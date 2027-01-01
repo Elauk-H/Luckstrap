@@ -61,6 +61,30 @@ namespace Bloxstrap.UI.Elements.Base
 
             var styleDict = LoadStyle(styleName) ?? LoadStyle(baseStyle) ?? new ResourceDictionary();
             Application.Current.Resources.MergedDictionaries[customThemeIndex] = styleDict;
+            var resources = Application.Current.Resources;
+            Color highlight = ThemeEx.TryParseAccent(App.Settings.Prop.AccentColor, out var custom) && custom.A == 255
+                ? custom : resources["SystemAccentColorPrimary"] is Color system ? system : Color.FromRgb(104,213,194);
+            void SetBrush(string key, Color color)
+            {
+                var brush = new SolidColorBrush(color);
+                brush.Freeze();
+                resources[key] = brush;
+            }
+            static double Linear(byte channel)
+            {
+                double c = channel / 255d;
+                return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+            }
+            double light = .2126 * Linear(highlight.R) + .7152 * Linear(highlight.G) + .0722 * Linear(highlight.B);
+            SetBrush("SystemAccentColorPrimaryBrush",highlight);
+            SetBrush("TextOnAccentFillColorPrimaryBrush",light > .179 ? Colors.Black : Colors.White);
+            SetBrush("LsText1",isDark ? Color.FromRgb(241,245,247) : Color.FromRgb(24,33,39));
+            SetBrush("LsText2",isDark ? Color.FromRgb(206,215,222) : Color.FromRgb(48,63,75));
+            SetBrush("LsText3",isDark ? Color.FromRgb(182,196,205) : Color.FromRgb(65,80,91));
+            ApplyGlassBrushes(isDark,highlight);
+            SetBrush("LsCardBorder",isDark ? Color.FromArgb(34,255,255,255) : Color.FromArgb(42,31,46,60));
+            SetBrush("LsDivider",isDark ? Color.FromArgb(29,255,255,255) : Color.FromArgb(36,31,46,60));
+            SetBrush("LsOkFg",isDark ? Color.FromRgb(94,214,155) : Color.FromRgb(15,98,64));
 
             var (bgColor, _) = ResolveCurrentBackgroundColor();
             Enums.BackdropMode mode = App.Settings.Prop.BackdropMode;
@@ -82,6 +106,34 @@ namespace Bloxstrap.UI.Elements.Base
 #endif
         }
 
+        private static void ApplyGlassBrushes(bool dark, Color accent)
+        {
+            var res = Application.Current.Resources;
+            bool solid = App.Settings.Prop.BackdropMode == Enums.BackdropMode.Solid;
+            byte alpha = (byte)Math.Round(Math.Clamp(App.Settings.Prop.GlassCardPercent,0,100) * 2.55);
+            void Set(string key, Color c)
+            {
+                var brush = new SolidColorBrush(c);
+                brush.Freeze();
+                res[key] = brush;
+            }
+            Set("LsCardBg",solid ? (dark ? Color.FromRgb(32,38,46) : Color.FromRgb(222,228,233)) :
+                dark ? Color.FromArgb(alpha,57,63,70) : Color.FromArgb(alpha,203,214,224));
+            Set("LsInsetBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)85,14,20,26) : Color.FromArgb(solid ? (byte)255 : (byte)110,200,211,221));
+            Set("LsRailBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)65,19,25,31) : Color.FromArgb(solid ? (byte)255 : (byte)100,205,215,225));
+            Set("LsDrawerBg", dark ? Color.FromRgb(25,32,39) : Color.FromRgb(230,236,241));
+            res["LsPreviewTint"] = WindowBackdropHelper.TintColor(App.Settings.Prop.BackdropMode, dark ? Color.FromRgb(23,27,33) : Color.FromRgb(216,224,231), accent);
+        }
+
+        public static void RefreshGlassLayers()
+        {
+            var (bg,dark) = ResolveCurrentBackgroundColor();
+            var accent = ((SolidColorBrush)Application.Current.Resources["SystemAccentColorPrimaryBrush"]).Color;
+            ApplyGlassBrushes(dark,accent);
+            foreach (var window in Application.Current.Windows.OfType<WpfUiWindow>())
+                if (window.IsLoaded) WindowBackdropHelper.AttachOrUpdateLayers(window, App.Settings.Prop.BackdropMode, bg, dark);
+        }
+
         private static (Color Color, bool IsDark) ResolveCurrentBackgroundColor()
         {
             bool isDark = App.Settings.Prop.Theme.GetFinal() == Enums.Theme.Dark;
@@ -93,6 +145,8 @@ namespace Bloxstrap.UI.Elements.Base
             if (dict is not null && dict["ApplicationBackgroundBrush"] is SolidColorBrush scb)
                 bgColor = scb.Color;
 
+            if (!isDark)
+                bgColor = Color.FromRgb((byte)Math.Min(226,(int)bgColor.R), (byte)Math.Min(230,(int)bgColor.G), (byte)Math.Min(234,(int)bgColor.B));
             return (bgColor, isDark);
         }
 

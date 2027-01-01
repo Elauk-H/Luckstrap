@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Animation;
@@ -218,6 +218,16 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private static string BuildSubtitle(SavedAccount account)
             => AccountNotes.BuildSubtitle(account.Name, account.UserId, Strings.Dlg_004, account.SavedAt.ToString("MM-dd HH:mm"));
 
+        private AccountItem? ResolveTarget(object sender)
+        {
+            var item = (sender as FrameworkElement)?.Tag as AccountItem ?? AccountList.SelectedItem as AccountItem;
+
+            if (item is not null)
+                AccountList.SelectedItem = item;
+
+            return item;
+        }
+
         private void OnAccountSelected(object sender, SelectionChangedEventArgs e)
         {
             if (AccountList.SelectedItem is AccountItem item)
@@ -282,7 +292,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnSwitch(object sender, RoutedEventArgs e)
         {
-            if (AccountList.SelectedItem is not AccountItem item)
+            if (ResolveTarget(sender) is not AccountItem item)
             {
                 Warn(Strings.Dlg_012, Strings.Dlg_013);
                 return;
@@ -339,7 +349,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private async void OnOverwriteSelected(object sender, RoutedEventArgs e)
         {
-            if (AccountList.SelectedItem is not AccountItem item)
+            if (ResolveTarget(sender) is not AccountItem item)
             {
                 Warn(Strings.Dlg_012, Strings.Dlg_019);
                 return;
@@ -402,7 +412,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnRename(object sender, RoutedEventArgs e)
         {
-            if (AccountList.SelectedItem is not AccountItem item)
+            if (ResolveTarget(sender) is not AccountItem item)
             {
                 Warn(Strings.Dlg_012, Strings.Dlg_027);
                 return;
@@ -432,7 +442,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnSaveNote(object sender, RoutedEventArgs e)
         {
-            if (AccountList.SelectedItem is not AccountItem item)
+            if (ResolveTarget(sender) is not AccountItem item)
             {
                 Warn(Strings.Dlg_012, Strings.Dlg_027);
                 return;
@@ -459,7 +469,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnDelete(object sender, RoutedEventArgs e)
         {
-            if (AccountList.SelectedItem is not AccountItem item)
+            if (ResolveTarget(sender) is not AccountItem item)
             {
                 Warn(Strings.Dlg_012, Strings.Dlg_031);
                 return;

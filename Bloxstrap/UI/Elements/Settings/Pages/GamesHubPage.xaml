@@ -11,7 +11,7 @@
       Title="GamesHubPage">
 
     <!-- 快速启动、收藏、快捷方式合成一页，左边导航不用堆一排 -->
-    <TabControl Margin="0,0,14,14" Background="Transparent" BorderThickness="0" BorderBrush="Transparent"
+    <TabControl x:Name="HubTabs" Margin="22,10,8,4" Background="Transparent" BorderThickness="0" BorderBrush="Transparent"
                 controls:TabSwitchAnimation.IsEnabled="True">
         <TabControl.Resources>
             <Style TargetType="TabItem" BasedOn="{StaticResource HubTabItemStyle}" />

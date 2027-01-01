@@ -1,9 +1,17 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 
 namespace Bloxstrap.Extensions
 {
     public static class RegistryKeyEx
     {
+        public static void SetInstallValue(this RegistryKey key, bool propagateErrors, string? name, object value)
+        {
+            if (propagateErrors)
+                key.SetValue(name, value);
+            else
+                key.SetValueSafe(name, value);
+        }
+
         public static void SetValueSafe(this RegistryKey registryKey, string? name, object value)
         {
             try
