@@ -42,6 +42,13 @@ namespace Bloxstrap.UI.ViewModels.Settings
         {
             const string LOG_IDENT = "MainWindowViewModel::SaveSettings";
 
+            if (App.FastFlags.Changed && App.FastFlags.Loaded && App.FastFlags.HasFileOnDiskChanged())
+            {
+                string message = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                    ? "悬浮窗或其他程序已更改配置。是否用当前编辑的参数覆盖磁盘上的版本？选“否”保留编辑，不写入。"
+                    : "The configuration was changed outside this window. Overwrite it with your edits? Choose No to keep editing without saving.";
+                if (Frontend.ShowMessageBox(message, MessageBoxImage.Warning, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            }
             App.Settings.Save();
             if (!App.Settings.LastSaveSucceeded) return;
             App.State.Save();

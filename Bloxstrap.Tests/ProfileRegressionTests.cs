@@ -31,6 +31,37 @@ namespace Bloxstrap.Tests
             Assert.Equal("240", current["DFIntTaskSchedulerTargetFps"]);
         }
 
+        [Theory]
+        [InlineData("balanced", "120")]
+        [InlineData("low", "165")]
+        public void SwitchingFromProWithEditedFps_RemovesDisplayFlagAndKeepsUnspecifiedOverrides(string target, string expectedFps)
+        {
+            var current = Preset("pro").Flags.ToDictionary(p => p.Key, p => (object)p.Value);
+            current["DFIntTaskSchedulerTargetFps"] = "165";
+            current["FIntDebugForceMSAASamples"] = "4";
+            current["FIntFontSizePadding"] = "12";
+
+            Assert.Equal(Preset("pro").Name, FastFlagProfileDefaults.MatchBuiltin(current)?.Name);
+            var next = FastFlagProfileDefaults.BuildFlags(Preset(target), current, replaceAll: false);
+
+            Assert.False(next.ContainsKey("FFlagDebugDisplayFPS"));
+            Assert.Equal(expectedFps, next["DFIntTaskSchedulerTargetFps"]);
+            Assert.Equal("4", next["FIntDebugForceMSAASamples"]);
+            Assert.Equal("12", next["FIntFontSizePadding"]);
+            Assert.Equal("165", current["DFIntTaskSchedulerTargetFps"]);
+        }
+
+        [Fact]
+        public void LowWithCustomDisplayButNoFps_IsNotTreatedAsPro()
+        {
+            var current = Preset("low").Flags.ToDictionary(p => p.Key, p => (object)p.Value);
+            current["FFlagDebugDisplayFPS"] = "True";
+
+            Assert.Equal(Preset("low").Name, FastFlagProfileDefaults.MatchBuiltin(current)?.Name);
+            var next = FastFlagProfileDefaults.BuildFlags(Preset("balanced"), current, replaceAll: false);
+            Assert.Equal("True", next["FFlagDebugDisplayFPS"]);
+        }
+
         [Fact]
         public void ApplyingToCustomFlags_PreservesUnrelatedOverridesAndAddsMissingDefaults()
         {
@@ -53,6 +84,24 @@ namespace Bloxstrap.Tests
             Assert.False(next.ContainsKey("FIntFontSizePadding"));
             Assert.Equal("6", next["FLogNetwork"]);
             Assert.Equal("False", next["FFlagHandleAltEnterFullscreenManually"]);
+        }
+
+        [Fact]
+        public void DraftChanges_DetectsEditsAndInvalidRowsButIgnoresSortingAndRevertedEdits()
+        {
+            var saved = new FastFlagProfile { Name = "Test", Note = "Note", Flags = { ["A"] = "1", ["B"] = "2" } };
+            FastFlagRow[] rows = [new() { Name = "B", Value = "2" }, new() { Name = "A", Value = "1" }];
+
+            Assert.False(FastFlagProfilesPage.HasDraftChanges(saved, "Test", "Note", rows));
+            Assert.True(FastFlagProfilesPage.HasDraftChanges(saved, "", "Note", rows));
+            Assert.True(FastFlagProfilesPage.HasDraftChanges(saved, "Test", "New", rows));
+            Assert.True(FastFlagProfilesPage.HasDraftChanges(saved, "Test", "Note", [rows[0]]));
+            Assert.True(FastFlagProfilesPage.HasDraftChanges(saved, "Test", "Note", [.. rows, new FastFlagRow()]));
+            Assert.True(FastFlagProfilesPage.HasDraftChanges(saved, "Test", "Note", [rows[0], rows[0]]));
+            rows[0].Value = "3";
+            Assert.True(FastFlagProfilesPage.HasDraftChanges(saved, "Test", "Note", rows));
+            rows[0].Value = "2";
+            Assert.False(FastFlagProfilesPage.HasDraftChanges(saved, "Test", "Note", rows));
         }
 
         [Theory]

@@ -97,8 +97,9 @@ namespace Bloxstrap.UI.Elements.Settings
             RootFrame.Navigated += (_, e) =>
             {
                 if (e.Content is not System.Windows.Controls.Page page || !ReferenceEquals(e.Navigator, RootFrame)) return;
-                if (_openStudioTab && page is GamesHubPage games) games.StudioTab.IsSelected = true;
-                _openStudioTab = false;
+                if (page is GamesHubPage games) games.HubTabs.SelectedIndex = _pendingHubTab;
+                else if (page is ServersHubPage servers) servers.HubTabs.SelectedIndex = _pendingHubTab;
+                _pendingHubTab = 0;
                 SyncNavigation(page.GetType());
             };
 
@@ -120,6 +121,18 @@ namespace Bloxstrap.UI.Elements.Settings
 
                 if (blob != _shownBlob && IsLoaded)
                     RefreshAccount();
+                if (IsLoaded && !App.FastFlags.Changed && App.FastFlags.Loaded && RootFrame.Content is not FastFlagEditorPage)
+                {
+                    // The overlay writes in the watcher process. Never reset damaged files or discard local edits.
+                    try
+                    {
+                        if (!App.FastFlags.ReloadExternalFlags()) return;
+                        _savedSnapshot = _savedSnapshot with { Flags = JsonSerializer.Serialize(App.FastFlags.Prop) };
+                        if (RootFrame.Content is HomePage home) home.RefreshHomeState();
+                        if (RootFrame.Content is PerformancePage perf) perf.BuildProfiles();
+                    }
+                    catch (Exception ex) { App.Logger.WriteLine("Settings::RefreshFlags", ex.GetType().Name); }
+                }
             };
         }
 
@@ -236,7 +249,7 @@ namespace Bloxstrap.UI.Elements.Settings
         }
 
         private const double DrawerThreshold = 1160;
-        private bool _narrow, _drawerOpen, _friendsRailOpen, _showingFriendsPage, _openStudioTab;
+        private bool _narrow, _drawerOpen, _friendsRailOpen, _showingFriendsPage;
 
         private void FriendsHeader_Click(object sender, RoutedEventArgs e)
         {
@@ -283,15 +296,17 @@ namespace Bloxstrap.UI.Elements.Settings
             }
         }
 
-        internal void ShowStudioPage()
+        private int _pendingHubTab;
+        internal void ShowHub(string tag, int tab)
         {
-            if (RootFrame.Content is GamesHubPage games)
+            if (tab < 0 || (tag == "games" ? tab >= 5 : tag != "servers" || tab >= 2)) return;
+            if (tag == "games" && RootFrame.Content is GamesHubPage games) games.HubTabs.SelectedIndex = tab;
+            else if (tag == "servers" && RootFrame.Content is ServersHubPage servers) servers.HubTabs.SelectedIndex = tab;
+            else
             {
-                games.StudioTab.IsSelected = true;
-                return;
+                _pendingHubTab = tab;
+                if (!Navigate(tag == "games" ? typeof(GamesHubPage) : typeof(ServersHubPage))) _pendingHubTab = 0;
             }
-            _openStudioTab = true;
-            if (!Navigate(typeof(GamesHubPage))) _openStudioTab = false;
         }
 
         private void BackToAllSettings_Click(object sender, RoutedEventArgs e)
@@ -303,7 +318,7 @@ namespace Bloxstrap.UI.Elements.Settings
             var item = _navItems.FirstOrDefault(x => String.Equals(TagOf(x), tag, StringComparison.OrdinalIgnoreCase) && x.PageType is not null);
             if (item?.PageType is not null)
             {
-                Navigate(item.PageType);
+                if (!Navigate(item.PageType)) return;
                 // Footer 里的隐藏项在左侧高亮上不显示，手动把「全部设置」高亮并露出返回条
                 if (!PrimaryNavTags.Contains(tag))
                 {
@@ -317,7 +332,7 @@ namespace Bloxstrap.UI.Elements.Settings
         /// <summary>跳转到未直接挂在左侧的完整页面（FastFlag 编辑器、详细预设等）</summary>
         public void OpenLegacyPage(Type pageType)
         {
-            Navigate(pageType);
+            if (!Navigate(pageType)) return;
             RootNavigation.SelectedPageIndex = -1;
             AllSettingsNavItem.IsActive = true;
             if (BackToAllSettingsBar is not null)
@@ -886,7 +901,7 @@ namespace Bloxstrap.UI.Elements.Settings
         private bool _reloadPending;
 
         private void AccountCard_Click(object sender, MouseButtonEventArgs e)
-            => RootNavigation.Navigate(typeof(AccountsPage));
+            => NavigateToTag("accounts");
 
         /// <summary>换完号让账号卡立刻重读，不用等窗口重新激活</summary>
         public void RefreshAccount()
@@ -895,6 +910,7 @@ namespace Bloxstrap.UI.Elements.Settings
             _avatarUserId = 0;
 
             // Drop the old account's list and count along with the profile photo.
+            if (RootFrame.Content is FriendsPage friends) friends.OnAccountChanged();
             FriendsHost.Children.Clear();
             SetOnlineCount(null);
             UpdateFriendsRail();
@@ -1170,6 +1186,12 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             var target = ResolveNavigationTarget(pageType, App.State.Prop.ShowFFlagEditorWarning);
             var origin = RootFrame.Content?.GetType();
+            if (RootFrame.Content is FastFlagProfilesPage profiles && !profiles.CanLeaveProfile())
+            {
+                BackToAllSettingsBar.Visibility = Visibility.Visible;
+                UpdateRailState(origin);
+                return false;
+            }
             if (!RootNavigation.Navigate(target))
                 return false;
 
@@ -1193,6 +1215,11 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private void WpfUiWindow_Closing(object sender, CancelEventArgs e)
         {
+            if (RootFrame.Content is FastFlagProfilesPage profiles && !profiles.CanLeaveProfile())
+            {
+                e.Cancel = true;
+                return;
+            }
             // 点标题栏 X 关窗时焦点不会离开输入框，TextBox 默认的「失焦才提交」不会触发，
             // 刚输入的内容会被当成没改过直接丢掉。关之前把所有输入框的绑定强制写回设置
             CommitPendingTextBindings(this);

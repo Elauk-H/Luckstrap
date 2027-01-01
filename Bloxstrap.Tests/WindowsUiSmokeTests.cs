@@ -115,6 +115,19 @@ namespace Bloxstrap.Tests
                     var rejoin = PreviewControl("RejoinButton");
                     Assert.NotNull(rejoin);
                     Assert.False(rejoin.Current.IsEnabled);
+                    string settingsFile = Path.Combine(clientSettings, "ClientAppSettings.json");
+                    var beforePreview = File.ReadAllBytes(settingsFile);
+                    foreach (var id in new[] { "FpsText", "RegionText", "LatencyText", "OverlayProfile", "MuteButton" })
+                        WaitFor(process, id, _ => PreviewControl(id));
+                    var cap = WaitFor(process, "144 FPS", _ => PreviewControl("Cap144"));
+                    Assert.IsType<SelectionItemPattern>(cap.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+                    WaitFor(process, "144 FPS preview", _ => PreviewControl("CapValue") is { Current.Name: "144 FPS" } label ? label : null);
+                    var apply = PreviewControl("OverlayApply");
+                    Assert.NotNull(apply);
+                    Assert.False(apply.Current.IsEnabled);
+                    Invoke(WaitFor(process, "preview mute", _ => PreviewControl("MuteButton")));
+                    if (PackageDir is not null) CaptureWindow(process, "10-overlay", true);
+                    Assert.Equal(beforePreview, File.ReadAllBytes(settingsFile));
                     Invoke(collapse);
                     Invoke(WaitFor(process, "latency ball", _ => PreviewControl("LatencyBall")));
                     Invoke(WaitFor(process, "preview close", _ => PreviewControl("DismissOverlay")));
@@ -261,13 +274,20 @@ namespace Bloxstrap.Tests
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
 
-        private static void CaptureWindow(Process process, string name)
+        private static void CaptureWindow(Process process, string name, bool overlay = false)
         {
             if (Environment.GetEnvironmentVariable("LUCKSTRAP_UI_SHOTS") is not { Length: > 0 } folder) return;
             Directory.CreateDirectory(folder);
             Thread.Sleep(400); // Let the 220 ms page transition and layout complete.
             process.Refresh();
             var handle = process.MainWindowHandle;
+            if (overlay)
+            {
+                var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
+                    new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
+                var target = windows.Cast<AutomationElement>().Single(w => FindById(w, "CollapseButton") is not null);
+                handle = new IntPtr(target.Current.NativeWindowHandle);
+            }
             var window = AutomationElement.FromHandle(handle);
             Assert.Equal(process.Id, window.Current.ProcessId);
             var bounds = window.Current.BoundingRectangle;

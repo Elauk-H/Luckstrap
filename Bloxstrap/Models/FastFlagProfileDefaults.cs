@@ -253,11 +253,13 @@ namespace Bloxstrap
             return name;
         }
 
-        // 竞技包含低配的所有参数，优先匹配参数更多的预设。
+        // 竞技包含低配的所有参数。仅帧率被改过、其余竞技参数仍完整时，也要识别为竞技。
         internal static FastFlagProfile? MatchBuiltin(IReadOnlyDictionary<string, object> current) =>
             GetBuiltinProfiles().OrderByDescending(p => p.Flags.Count).FirstOrDefault(p =>
                 p.Flags.All(pair => current.TryGetValue(pair.Key, out object? value) &&
-                    string.Equals(value?.ToString(), pair.Value, StringComparison.OrdinalIgnoreCase)));
+                    (string.Equals(value?.ToString(), pair.Value, StringComparison.OrdinalIgnoreCase) ||
+                     (pair.Key == "DFIntTaskSchedulerTargetFps" && KeyOf(p.Name) == "pro" &&
+                      !string.IsNullOrWhiteSpace(value?.ToString())))));
 
         internal static Dictionary<string, object> BuildFlags(FastFlagProfile profile,
             IReadOnlyDictionary<string, object> current, bool replaceAll)
@@ -269,7 +271,10 @@ namespace Bloxstrap
                 var previous = MatchBuiltin(current);
                 foreach (var pair in current)
                 {
-                    if (previous?.Flags.ContainsKey(pair.Key) != true && pair.Value is not null)
+                    if (previous is not null && previous.Flags.TryGetValue(pair.Key, out string? original) &&
+                        string.Equals(pair.Value?.ToString(), original, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (pair.Value is not null)
                         next.Add(pair.Key, pair.Value);
                 }
             }

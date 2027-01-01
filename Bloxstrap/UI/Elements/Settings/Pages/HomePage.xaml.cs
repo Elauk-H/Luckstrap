@@ -26,7 +26,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             };
         }
 
-        private void RefreshHomeState()
+        internal void RefreshHomeState()
         {
             var current = App.FastFlags.Prop;
             var matched = FastFlagProfileDefaults.MatchBuiltin(current);
@@ -35,6 +35,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             bool installed = StudioPage.IsInstalled;
             bool zhStudio = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
             StudioActionLabel.Text = installed ? (zhStudio ? "启动 Studio" : "Launch Studio") : (zhStudio ? "安装 Studio" : "Install Studio");
+            LaunchStudioButton.ToolTip = installed ? Strings.LaunchMenu_LaunchRobloxStudio : Strings.Studio_Help;
             System.Windows.Automation.AutomationProperties.SetName(LaunchStudioButton, installed ? Strings.LaunchMenu_LaunchRobloxStudio : StudioActionLabel.Text);
 
             // 2. 关键指标：帧率上限与画质档位，取当前实际写入的 flag，没有就显示默认
@@ -165,7 +166,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             // Never silently install Studio from the home page. Show the installation action first.
             if (!StudioPage.IsInstalled)
             {
-                (Window.GetWindow(this) as MainWindow)?.ShowStudioPage();
+                (Window.GetWindow(this) as MainWindow)?.ShowHub("games", 4);
                 return;
             }
             try { StudioPage.StartStudio(); }
@@ -254,7 +255,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             => global::Bloxstrap.UI.Elements.Dialogs.ServerOverlayWindow.ShowPreview(Window.GetWindow(this));
 
         private void OpenLibrary_Click(object sender, RoutedEventArgs e)
-            => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("games");
+            => (Window.GetWindow(this) as MainWindow)?.ShowHub("games", 0);
 
         private void OpenPerformance_Click(object sender, RoutedEventArgs e)
             => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("performance");

@@ -24,6 +24,25 @@ public class DesktopRegressionTests
     }
 
     [Fact]
+    public void RejoinUsesLauncherAndKeepsTheServerIdentity()
+    {
+        var game = new Models.Entities.ActivityData { PlaceId = 17, JobId = "session-a", RPCLaunchData = "ignored" };
+        var info = UI.Elements.Dialogs.ServerOverlayWindow.RejoinStart("Luckstrap.exe", game);
+        Assert.NotNull(info);
+        Assert.Equal("Luckstrap.exe", info.FileName);
+        Assert.Equal("roblox://experiences/start?placeId=17&gameInstanceId=session-a", Assert.Single(info.ArgumentList));
+        Assert.Equal(Enums.LaunchMode.Player, new LaunchSettings(info.ArgumentList.ToArray()).RobloxLaunchMode);
+        game.JobId = "";
+        Assert.Null(UI.Elements.Dialogs.ServerOverlayWindow.RejoinStart("Luckstrap.exe", game));
+        game.ServerType = Enums.ServerType.Private;
+        Assert.Null(UI.Elements.Dialogs.ServerOverlayWindow.RejoinStart("Luckstrap.exe", game));
+        game.AccessCode = "test-session";
+        Assert.Contains("accessCode=test-session", Assert.Single(UI.Elements.Dialogs.ServerOverlayWindow.RejoinStart("Luckstrap.exe", game)!.ArgumentList));
+        game.PlaceId = 0;
+        Assert.Null(UI.Elements.Dialogs.ServerOverlayWindow.RejoinStart("Luckstrap.exe", game));
+    }
+
+    [Fact]
     public void TrackingOffPreservesPreferencesForWhenTrackingReturns()
     {
         var previous = App.Settings.Prop;
@@ -66,6 +85,23 @@ public class DesktopRegressionTests
         public override string FileLocation => path;
         public Exception? Error { get; private set; }
         protected override void ReportSaveError(Exception ex) => Error = ex;
+    }
+
+    [Fact]
+    public void ExternalOverlayWriteRefreshesCleanSettingsButNotAnEditedDocument()
+    {
+        using var temp = new TestFolder();
+        var flags = new TestFlags(Path.Combine(temp.Sub("external"), "settings.json"));
+        flags.Save();
+        OverlayPreferences.Save(flags.FileLocation, null, 144);
+        Assert.True(flags.ReloadExternalFlags());
+        Assert.Equal(144, OverlayPreferences.ReadCap(flags.Prop));
+        Assert.False(flags.Changed);
+        flags.Prop["Example"] = "draft";
+        OverlayPreferences.Save(flags.FileLocation, null, 60);
+        Assert.False(flags.ReloadExternalFlags());
+        Assert.Equal("draft", flags.Prop["Example"]);
+        Assert.True(flags.HasFileOnDiskChanged());
     }
 
     [Fact]

@@ -158,6 +158,18 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             };
         }
 
+        internal void OnAccountChanged()
+        {
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = null;
+            _avatarWork?.Cancel();
+            _loading = _reloadPending = false;
+            _avatars.Clear();
+            ResetList();
+            _ = ReloadAsync(false);
+        }
+
         private void ResetList()
         {
             _friends = new();

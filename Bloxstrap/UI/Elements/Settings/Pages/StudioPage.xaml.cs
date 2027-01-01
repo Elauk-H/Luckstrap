@@ -25,6 +25,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             InitializeComponent();
 
             Loaded += (_, _) => RefreshState();
+            IsVisibleChanged += (_, args) => { if (args.NewValue is true && IsLoaded) RefreshState(); };
         }
 
         internal static bool IsInstalled => App.IsStudioVisible && File.Exists(new RobloxStudioData().ExecutablePath);

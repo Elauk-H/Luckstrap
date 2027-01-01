@@ -21,7 +21,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             };
         }
 
-        private void BuildProfiles()
+        internal void BuildProfiles()
         {
             FastFlagProfileDefaults.EnsureSeededInProfilesFolder();
             ProfileCards.Items.Clear();

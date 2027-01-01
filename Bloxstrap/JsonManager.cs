@@ -11,7 +11,7 @@ namespace Bloxstrap
         /// <summary>
         /// The file hash when last retrieved from disk
         /// </summary>
-        public string? LastFileHash { get; private set; }
+        public string? LastFileHash { get; protected set; }
 
         public bool Loaded { get; set; } = false;
 

@@ -58,6 +58,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             string? keep = selectPath ?? _selected?.FilePath;
 
+            // 保存或确认丢弃后重建列表，清空和重新选中都不是用户切换。
+            _selected = null;
             _items.Clear();
 
             try
@@ -98,8 +100,46 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void OnProfileSelected(object sender, SelectionChangedEventArgs e)
         {
-            if (ProfileList.SelectedItem is ProfileListItem item)
-                ShowProfile(item);
+            // 取消后恢复选中项也会触发 SelectionChanged，不能重新加载并覆盖草稿。
+            if (ReferenceEquals(ProfileList.SelectedItem, _selected))
+                return;
+
+            if (ProfileList.SelectedItem is not ProfileListItem item || !CanLeaveProfile())
+            {
+                ProfileList.SelectedItem = _selected;
+                return;
+            }
+
+            ShowProfile(item);
+        }
+
+        internal bool CanLeaveProfile()
+        {
+            if (_selected is null)
+                return true;
+
+            if (!CommitGridEdits())
+                return false;
+
+            if (!HasDraftChanges(_selected.Profile, NameBox.Text, NoteBox.Text, _rows))
+                return true;
+
+            string message = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                ? $"方案“{_selected.Name}”有未保存的更改。要丢弃这些更改吗？"
+                : $"Discard unsaved changes to the profile “{_selected.Name}”?";
+            return MessageBox.Show(Window.GetWindow(this), message, Strings.Nav_Profiles,
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+        }
+
+        internal static bool HasDraftChanges(FastFlagProfile saved, string name, string note, IReadOnlyCollection<FastFlagRow> rows)
+        {
+            if (name != saved.Name || note != saved.Note || rows.Count != saved.Flags.Count)
+                return true;
+
+            // 未填完或重名的行也属于改动，不能依赖通过保存校验的草稿。
+            var remaining = new Dictionary<string, string>(saved.Flags, StringComparer.Ordinal);
+            return rows.Any(row => string.IsNullOrEmpty(row.Name) ||
+                !remaining.Remove(row.Name, out string? value) || row.Value != value);
         }
 
         private void ShowProfile(ProfileListItem item)
@@ -134,6 +174,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     SavedAt = DateTime.Now
                 };
 
+                if (!CanLeaveProfile())
+                    return;
+
                 string path = MakeFilePath(profile.Name);
                 WriteProfile(profile, path);
                 Reload(path);
@@ -167,6 +210,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     SavedAt = DateTime.Now,
                     Flags = flags
                 };
+
+                if (!CanLeaveProfile())
+                    return;
 
                 string path = MakeFilePath(profile.Name);
                 WriteProfile(profile, path);
@@ -293,6 +339,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 profile.Name = NextName(profile.Name);
                 profile.SavedAt = DateTime.Now;
 
+                if (!CanLeaveProfile())
+                    return;
+
                 string path = MakeFilePath(profile.Name);
                 WriteProfile(profile, path);
                 Reload(path);
@@ -379,6 +428,16 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         // ── 读写文件 ──────────────────────────────────────────────────
 
+        private bool CommitGridEdits()
+        {
+            if (FlagGrid.CommitEdit(DataGridEditingUnit.Cell, true) && FlagGrid.CommitEdit(DataGridEditingUnit.Row, true))
+                return true;
+
+            Warn(Strings.Dlg_036, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                ? "请先完成当前单元格的编辑。" : "Finish editing the current cell first.");
+            return false;
+        }
+
         private FastFlagProfile? ReadDraft()
         {
             if (_selected is null)
@@ -387,12 +446,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 return null;
             }
 
-            if (!FlagGrid.CommitEdit(DataGridEditingUnit.Cell, true) || !FlagGrid.CommitEdit(DataGridEditingUnit.Row, true))
-            {
-                Warn(Strings.Dlg_036, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
-                    ? "请先完成当前单元格的编辑。" : "Finish editing the current cell first.");
+            if (!CommitGridEdits())
                 return null;
-            }
 
             try
             {
@@ -627,7 +682,11 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         // ── 提示 ──────────────────────────────────────────────────────
 
-        private void OnRefresh(object sender, RoutedEventArgs e) => Reload();
+        private void OnRefresh(object sender, RoutedEventArgs e)
+        {
+            if (CanLeaveProfile())
+                Reload();
+        }
 
         private void Info(string title, string message, InfoBarSeverity severity)
         {
