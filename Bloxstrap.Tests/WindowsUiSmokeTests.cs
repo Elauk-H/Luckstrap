@@ -53,9 +53,16 @@ namespace Bloxstrap.Tests
             string directory = Directory.CreateTempSubdirectory("luckstrap-ui-").FullName;
             try
             {
-                File.Copy(LauncherPath, Path.Combine(directory, "Luckstrap.exe"));
+                if (PackageDir is { } source)
+                {
+                    Utility.Filesystem.CopyPayloadFolder(source, directory);
+                    foreach (string file in new[] { "coreclr.dll", "hostfxr.dll", "Luckstrap.dll", "System.Security.Cryptography.ProtectedData.dll", @"zh-CN\Luckstrap.resources.dll" })
+                        Assert.True(File.Exists(Path.Combine(directory, file)), file);
+                }
+                else File.Copy(LauncherPath, Path.Combine(directory, "Luckstrap.exe"));
                 File.WriteAllText(Path.Combine(directory, "Settings.json"),
-                    """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""");
+                    PackageDir is null ? """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""" :
+                        """{"Locale":"zh-CN","CheckForUpdates":false,"ShowFriends":false}""");
                 File.WriteAllText(Path.Combine(directory, "State.json"), "{}");
                 File.WriteAllText(Path.Combine(directory, "RobloxState.json"), "{}");
 
@@ -67,7 +74,7 @@ namespace Bloxstrap.Tests
                 using (var key = Registry.CurrentUser.CreateSubKey(App.UninstallKey))
                     key.SetValue("InstallLocation", directory);
 
-                using var process = StartLauncher();
+                using var process = StartLauncher(PackageDir is null ? null : Path.Combine(directory, "Luckstrap.exe"));
                 try
                 {
                     WaitFor(process, "home launch button", window => FindById(window, "LaunchRobloxButton"));
@@ -85,7 +92,11 @@ namespace Bloxstrap.Tests
                         return null;
                     }
                     void Invoke(AutomationElement button) => Assert.IsType<InvokePattern>(button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
-                    Invoke(WaitFor(process, "preview button", w => FindById(w, "PreviewOverlayButton")));
+                    foreach (var id in new[] { "QuickLibrary", "QuickServers", "QuickCustomProfiles" })
+                        WaitFor(process, id, w => FindById(w, id));
+                    var preview = WaitFor(process, "preview button", w => FindById(w, "PreviewOverlayButton"));
+                    if (PackageDir is not null) Assert.Equal("预览悬浮窗", preview.Current.Name);
+                    Invoke(preview);
                     var collapse = WaitFor(process, "preview panel", _ => PreviewControl("CollapseButton"));
                     var rejoin = PreviewControl("RejoinButton");
                     Assert.NotNull(rejoin);
@@ -125,7 +136,8 @@ namespace Bloxstrap.Tests
             }
         }
 
-        private static string LauncherPath => Path.Combine(
+        private static string? PackageDir => Environment.GetEnvironmentVariable("LUCKSTRAP_DESKTOP_DIR");
+        private static string LauncherPath => PackageDir is { } package ? Path.Combine(package, "Luckstrap.exe") : Path.Combine(
             Environment.GetEnvironmentVariable("GITHUB_WORKSPACE")!, "Bloxstrap", "bin",
             "Release", "net10.0-windows", "Luckstrap.exe");
 
@@ -135,12 +147,13 @@ namespace Bloxstrap.Tests
             Assert.Null(key);
         }
 
-        private static Process StartLauncher()
+        private static Process StartLauncher(string? installed = null)
         {
             Assert.True(File.Exists(LauncherPath), $"CI launcher is missing: {LauncherPath}");
-            return Process.Start(new ProcessStartInfo(LauncherPath, "-menu")
+            string launcher = installed ?? LauncherPath;
+            return Process.Start(new ProcessStartInfo(launcher, PackageDir is null ? "-menu" : String.Empty)
             {
-                WorkingDirectory = Path.GetDirectoryName(LauncherPath)!,
+                WorkingDirectory = Path.GetDirectoryName(launcher)!,
                 UseShellExecute = false
             }) ?? throw new InvalidOperationException("Could not start the launcher.");
         }

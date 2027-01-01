@@ -12,7 +12,13 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         public PerformancePage()
         {
             InitializeComponent();
-            Loaded += (_, _) => BuildProfiles();
+            Loaded += async (_, _) =>
+            {
+                BuildProfiles();
+                using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+                await RobloxFastFlagAllowlist.RefreshAsync(App.HttpClient, Path.Combine(Paths.Base, "Cache", "FastFlagAllowlist.json"), ct: budget.Token);
+                if (IsLoaded && _selectedProfile is not null) RefreshTable(_selectedProfile);
+            };
         }
 
         private void BuildProfiles()
@@ -44,6 +50,11 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             SelProfName.Text = profile.Name;
             ProfileNote.Text = FastFlagProfileDefaults.GetProfileNote(profile.Name);
             ParamCountText.Text = String.Format(Strings.Perf_ParamCountFormat, profile.Flags.Count);
+            RefreshTable(profile);
+        }
+
+        private void RefreshTable(FastFlagProfile profile)
+        {
             var list = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
             FlagDetails.ItemsSource = profile.Flags.Select(flag => new
             {
@@ -53,7 +64,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         }
 
         internal static string AllowlistStatus(string key, IReadOnlySet<string>? list) =>
-            list is null || list.Count == 0 ? Strings.Perf_Unknown :
+            list is null || list.Count == 0 ? Strings.Shell_NotVerified :
             global::Bloxstrap.Utility.RobloxFastFlagAllowlist.IsAllowed(key, list) ? Strings.Perf_Allowed : Strings.Perf_Blocked;
 
         private static string DescribeFlag(string key) => key switch

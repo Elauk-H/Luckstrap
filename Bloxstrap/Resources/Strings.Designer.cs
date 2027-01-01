@@ -9210,5 +9210,105 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Set_VersionRow", resourceCulture);
             }
         }
+        public static string Shell_StartupError {
+            get {
+                return ResourceManager.GetString("Shell_StartupError", resourceCulture);
+            }
+        }
+        public static string Shell_QualityLevel {
+            get {
+                return ResourceManager.GetString("Shell_QualityLevel", resourceCulture);
+            }
+        }
+        public static string Shell_ProtocolOff {
+            get {
+                return ResourceManager.GetString("Shell_ProtocolOff", resourceCulture);
+            }
+        }
+        public static string Shell_ProtocolOK {
+            get {
+                return ResourceManager.GetString("Shell_ProtocolOK", resourceCulture);
+            }
+        }
+        public static string Shell_ProtocolCheck {
+            get {
+                return ResourceManager.GetString("Shell_ProtocolCheck", resourceCulture);
+            }
+        }
+        public static string Shell_ParamTotal {
+            get {
+                return ResourceManager.GetString("Shell_ParamTotal", resourceCulture);
+            }
+        }
+        public static string Shell_ManagerOff {
+            get {
+                return ResourceManager.GetString("Shell_ManagerOff", resourceCulture);
+            }
+        }
+        public static string Shell_ConfigPresent {
+            get {
+                return ResourceManager.GetString("Shell_ConfigPresent", resourceCulture);
+            }
+        }
+        public static string Shell_NoConfig {
+            get {
+                return ResourceManager.GetString("Shell_NoConfig", resourceCulture);
+            }
+        }
+        public static string Shell_Checking {
+            get {
+                return ResourceManager.GetString("Shell_Checking", resourceCulture);
+            }
+        }
+        public static string Shell_NotVerified {
+            get {
+                return ResourceManager.GetString("Shell_NotVerified", resourceCulture);
+            }
+        }
+        public static string Shell_NotListed {
+            get {
+                return ResourceManager.GetString("Shell_NotListed", resourceCulture);
+            }
+        }
+        public static string Shell_Cached {
+            get {
+                return ResourceManager.GetString("Shell_Cached", resourceCulture);
+            }
+        }
+        public static string Shell_Online {
+            get {
+                return ResourceManager.GetString("Shell_Online", resourceCulture);
+            }
+        }
+        public static string Shell_Minimize {
+            get {
+                return ResourceManager.GetString("Shell_Minimize", resourceCulture);
+            }
+        }
+        public static string Shell_Maximize {
+            get {
+                return ResourceManager.GetString("Shell_Maximize", resourceCulture);
+            }
+        }
+        public static string Shell_GameTools {
+            get {
+                return ResourceManager.GetString("Shell_GameTools", resourceCulture);
+            }
+        }
+        public static string Shell_Tint {
+            get {
+                return ResourceManager.GetString("Shell_Tint", resourceCulture);
+            }
+        }
+        public static string Shell_Card {
+            get {
+                return ResourceManager.GetString("Shell_Card", resourceCulture);
+            }
+        }
+        public static string Shell_CustomAccent {
+            get {
+                return ResourceManager.GetString("Shell_CustomAccent", resourceCulture);
+            }
+        }
     }
 }

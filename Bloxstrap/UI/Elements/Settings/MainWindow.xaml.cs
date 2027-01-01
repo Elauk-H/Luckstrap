@@ -110,7 +110,7 @@ namespace Bloxstrap.UI.Elements.Settings
             "home", "workshop", "performance", "games", "accounts", "friends", "tools", "allsettings"
         };
 
-        private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
+        private void RootNavigation_Navigated(Wpf.Ui.Controls.Interfaces.INavigation? sender, Wpf.Ui.Common.RoutedNavigationEventArgs e)
         {
             RootFrame.Background = Brushes.Transparent;
             // Navigated 触发时 Frame 内容可能还没换好，也可能 e.CurrentPage 还指着旧项；
@@ -202,6 +202,12 @@ namespace Bloxstrap.UI.Elements.Settings
             => WindowState = WindowState == System.Windows.WindowState.Maximized
                 ? System.Windows.WindowState.Normal
                 : System.Windows.WindowState.Maximized;
+
+        internal void SetOnlineCount(int? count)
+        {
+            FriendsHeaderLabel.Text = count.HasValue ? String.Format(Strings.Shell_Online, count.Value) : Strings.Rail_Friends;
+            SidebarTitle.Text = count.HasValue ? Strings.Friends_SidebarTitle + "  ·  " + FriendsHeaderLabel.Text : Strings.Friends_SidebarTitle;
+        }
 
         private bool _friendsRailOpen;
 

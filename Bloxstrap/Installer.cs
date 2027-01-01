@@ -47,7 +47,7 @@ namespace Bloxstrap
 
                 try
                 {
-                    if (App.Variant == "lite-folder")
+                    if (App.IsFolderBuild)
                         CopyPayloadFolder(Paths.Process);
                     else
                         File.Copy(Paths.Process, Paths.Application, true);
@@ -397,6 +397,10 @@ namespace Bloxstrap
             if (!File.Exists(Paths.Application) || Paths.Process == Paths.Application)
                 return;
 
+            // Never treat the SDK host as a Luckstrap upgrade payload.
+            if (!String.Equals(Path.GetFileName(Paths.Process), "Luckstrap.exe", StringComparison.OrdinalIgnoreCase) && App.IsFolderBuild)
+                return;
+
             // 2.0.0 downloads updates to <BaseFolder>/Updates so lol
             bool isAutoUpgrade = App.LaunchSettings.UpgradeFlag.Active
                 || Paths.Process.StartsWith(Path.Combine(Paths.Base, "Updates"))
@@ -406,7 +410,9 @@ namespace Bloxstrap
             var existingVer = FileVersionInfo.GetVersionInfo(Paths.Application).ProductVersion;
             var currentVer = FileVersionInfo.GetVersionInfo(Paths.Process).ProductVersion;
 
-            if (MD5Hash.FromFile(Paths.Process) == MD5Hash.FromFile(Paths.Application))
+            // A folder release may have an identical native apphost but a different managed entry assembly.
+            if (MD5Hash.FromFile(Paths.Process) == MD5Hash.FromFile(Paths.Application) &&
+                (!App.IsFolderBuild || Filesystem.PayloadMatches(Path.GetDirectoryName(Paths.Process)!, Paths.Base)))
                 return;
 
             if (currentVer is not null && existingVer is not null && Utilities.CompareVersions(currentVer, existingVer) == VersionComparison.LessThan)
@@ -453,7 +459,10 @@ namespace Bloxstrap
                 {
                     try
                     {
-                        File.Copy(Paths.Process, Paths.Application, true);
+                        if (App.IsFolderBuild)
+                            CopyPayloadFolder(Paths.Process);
+                        else
+                            File.Copy(Paths.Process, Paths.Application, true);
                         break;
                     }
                     catch (Exception ex)

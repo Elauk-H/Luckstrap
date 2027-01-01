@@ -26,15 +26,12 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                 <Border Style="{StaticResource LsPill}" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="7" Height="7" Fill="{DynamicResource LsOkFg}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                        <TextBlock x:Name="AllowlistPill" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        <Ellipse x:Name="ProtocolDot" Width="6" Height="6" Margin="0,0,7,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ProtocolStatus" FontSize="12" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource LsPill}">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon Symbol="Gauge24" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
-                        <TextBlock x:Name="ChannelPill" FontSize="12" />
-                    </StackPanel>
+                    <TextBlock x:Name="ChannelPill" FontSize="12" />
                 </Border>
             </StackPanel>
         </Grid>
@@ -64,8 +61,11 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ActiveProfileLabel" Grid.Column="0" FontSize="13" FontWeight="SemiBold"
                                        Foreground="{DynamicResource LsText2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <Button x:Name="QuickPerfButton" Grid.Column="1" Style="{StaticResource LsLinkButton}" Click="OpenPerformance_Click"
-                                    Content="{x:Static resources:Strings.Home_ChangeProfile}" Padding="4,2" FontSize="12.5" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="QuickCustomProfiles" Style="{StaticResource LsLinkButton}" Click="OpenCustomProfiles_Click" Content="{x:Static resources:Strings.Perf_Customize}" Padding="4,2" FontSize="12" Margin="0,0,6,0" />
+                                <Button x:Name="QuickPerfButton" Style="{StaticResource LsLinkButton}" Click="OpenPerformance_Click"
+                                    Content="{x:Static resources:Strings.Home_ChangeProfile}" Padding="4,2" FontSize="12" />
+                            </StackPanel>
                         </Grid>
                         <TextBlock x:Name="ActiveProfileName" Margin="0,8,0,0" FontSize="25" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="ActiveProfileDesc" Margin="0,6,0,0" FontSize="12.5" TextWrapping="Wrap"
@@ -143,8 +143,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_ConfigTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        <Border Grid.Column="1" Style="{StaticResource LsOkPill}" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="ConfigBadge" FontSize="11" FontWeight="SemiBold" />
+                        <Border Grid.Column="1" Padding="0,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource LsText2}" x:Name="ConfigBadge" FontSize="11" FontWeight="SemiBold" />
                         </Border>
                     </Grid>
 
@@ -208,8 +208,10 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_RecentTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Style="{StaticResource LsLinkButton}" Padding="2,2" FontSize="12"
-                            Click="OpenLibrary_Click" Content="{x:Static resources:Strings.Home_ViewAllGames}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="QuickLibrary" Style="{StaticResource LsLinkButton}" Padding="4,2" Click="OpenLibrary_Click" Content="{x:Static resources:Strings.Home_GameLibrary}" />
+                        <Button x:Name="QuickServers" Style="{StaticResource LsLinkButton}" Padding="4,2" Tag="servers" Click="NavigateSidePage_Click" Margin="12,0,0,0" Content="{x:Static resources:Strings.Nav_Servers}" />
+                    </StackPanel>
                 </Grid>
                 <ItemsControl x:Name="RecentList">
                     <ItemsControl.ItemsPanel>
@@ -255,8 +257,12 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static resources:Strings.Home_Subtitle}" FontSize="12"
-                           Foreground="{DynamicResource LsText2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Style="{StaticResource LsLinkButton}" Padding="4,3" Tag="accounts" Click="NavigateSidePage_Click" Content="{x:Static resources:Strings.Home_SwitchAccount}" />
+                    <Button Style="{StaticResource LsLinkButton}" Padding="4,3" Margin="8,0" Tag="friends" Click="NavigateSidePage_Click" Content="{x:Static resources:Strings.Home_Friends}" />
+                    <Button Style="{StaticResource LsLinkButton}" Padding="4,3" Tag="bloxstrap" Click="NavigateSidePage_Click" Content="{x:Static resources:Strings.Home_Migrate}" />
+                    <Button Style="{StaticResource LsLinkButton}" Padding="4,3" Margin="8,0" Tag="tools" Click="NavigateSidePage_Click" Content="{x:Static resources:Strings.Rail_Tools}" />
+                </WrapPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Style="{StaticResource LsGhostButton}" Padding="12,5" FontSize="12" Margin="0,0,8,0"
                             x:Name="PreviewOverlayButton" Click="PreviewOverlay_Click" Content="{x:Static resources:Strings.Home_PreviewOverlay}" />
@@ -264,6 +270,13 @@
                             Content="{x:Static resources:Strings.Home_NetworkDiag}" />
                 </StackPanel>
             </Grid>
+        </Border>
+        <Border Style="{StaticResource LsCard}" Margin="0,10,0,0" Padding="14,9" CornerRadius="14">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource LsLinkButton}" Click="OpenWorkshopLink_Click" Content="{x:Static resources:Strings.Home_OpenWorkshop}" Margin="12,0,0,0" />
+                <ComboBox DockPanel.Dock="Right" x:Name="HomeBackdropCombo" Width="130" SelectedValuePath="Key" DisplayMemberPath="Value" SelectionChanged="HomeBackdropChanged" AutomationProperties.Name="{x:Static resources:Strings.Backdrop_MaterialLabel}" />
+                <WrapPanel x:Name="HomeThemeSwatches" VerticalAlignment="Center" />
+            </DockPanel>
         </Border>
     </StackPanel>
 </ui:UiPage>

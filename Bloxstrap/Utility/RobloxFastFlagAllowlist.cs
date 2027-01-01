@@ -16,6 +16,7 @@ namespace Bloxstrap.Utility
 
         private static readonly object Sync = new();
         private static HashSet<string>? _current;
+        private static bool _live;
 
         public static HashSet<string>? Current
         {
@@ -126,10 +127,11 @@ namespace Bloxstrap.Utility
         public static async Task<(bool Online, int Count)> RefreshAsync(HttpClient http, string cachePath, bool force = false, CancellationToken ct = default)
         {
             HashSet<string>? existing;
-            lock (Sync) existing = _current;
-
-            if (existing is not null && !force)
-                return (true, existing.Count);
+            lock (Sync)
+            {
+                existing = _current;
+                if (existing is not null && _live && !force) return (true, existing.Count);
+            }
 
             try
             {
@@ -141,7 +143,7 @@ namespace Bloxstrap.Utility
                 var parsed = ParsePayload(body);
                 if (parsed is not null)
                 {
-                    lock (Sync) _current = new HashSet<string>(parsed, StringComparer.Ordinal);
+                    lock (Sync) { _current = new HashSet<string>(parsed, StringComparer.Ordinal); _live = true; }
                     SaveCache(cachePath, parsed);
                     return (true, parsed.Count);
                 }
@@ -152,7 +154,12 @@ namespace Bloxstrap.Utility
             }
 
             HashSet<string>? fallback = existing ?? LoadCache(cachePath);
-            lock (Sync) _current = fallback is null ? null : new HashSet<string>(fallback, StringComparer.Ordinal);
+            lock (Sync)
+            {
+                if (_live && _current is not null && !force) return (true, _current.Count);
+                _current = fallback is null ? null : new HashSet<string>(fallback, StringComparer.Ordinal);
+                _live = false;
+            }
 
             return (false, fallback?.Count ?? 0);
         }

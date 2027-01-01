@@ -95,6 +95,14 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                     : normal;
             }
 
+            bool syncing = _initializing;
+            _initializing = true;
+            TintStrength.Value = Math.Clamp(App.Settings.Prop.GlassTintPercent,0,100);
+            CardOpacity.Value = Math.Clamp(App.Settings.Prop.GlassCardPercent,0,100);
+            _initializing = syncing;
+            TintValue.Text = $"{TintStrength.Value:0}%";
+            OpacityValue.Text = $"{CardOpacity.Value:0}%";
+            GlassTuning.IsEnabled = App.Settings.Prop.BackdropMode != BackdropMode.Solid;
             switch (App.Settings.Prop.BackdropMode)
             {
                 case BackdropMode.Mica: RbMica.IsChecked = true; break;
@@ -114,6 +122,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void ResetAppearance_Click(object sender, RoutedEventArgs e)
         {
+            App.Settings.Prop.GlassTintPercent = 50;
+            App.Settings.Prop.GlassCardPercent = 24;
             App.Settings.Prop.Theme = Theme.Dark;
             App.Settings.Prop.ThemeStyle = "Dark";
             App.Settings.Prop.AccentColor = "";
@@ -164,6 +174,30 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             RefreshSelections();
         }
 
+        private void PickAccent_Click(object sender, RoutedEventArgs e)
+        {
+            using var picker = new System.Windows.Forms.ColorDialog { FullOpen = true };
+            if (FindResource("SystemAccentColorPrimaryBrush") is SolidColorBrush accent)
+                picker.Color = System.Drawing.Color.FromArgb(accent.Color.R, accent.Color.G, accent.Color.B);
+            if (picker.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            var rgb = picker.Color;
+            App.Settings.Prop.AccentColor = $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}";
+            App.Settings.Save();
+            global::Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
+            RefreshSelections();
+        }
+
+        private void GlassChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_initializing || !IsLoaded || GlassTuning is null || !GlassTuning.IsEnabled) return;
+            var settings = App.Settings.Prop;
+            settings.GlassTintPercent = (int)TintStrength.Value;
+            settings.GlassCardPercent = (int)CardOpacity.Value;
+            TintValue.Text = $"{settings.GlassTintPercent}%";
+            OpacityValue.Text = $"{settings.GlassCardPercent}%";
+            global::Bloxstrap.UI.Elements.Base.WpfUiWindow.RefreshGlassLayers();
+        }
+
         private void Backdrop_Click(object sender, RoutedEventArgs e)
         {
             if (_initializing)
@@ -177,6 +211,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 App.Settings.Prop.BackdropMode = BackdropMode.Solid;
             else
                 App.Settings.Prop.BackdropMode = BackdropMode.LiquidGlass;
+            GlassTuning.IsEnabled = App.Settings.Prop.BackdropMode != BackdropMode.Solid;
 
             App.Settings.Save();
             Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();

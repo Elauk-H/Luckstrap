@@ -35,17 +35,13 @@
 
             <!-- 左列：预览窗 + 光标音效 -->
             <StackPanel Grid.Column="0">
-                <Border CornerRadius="14" Padding="14" MinHeight="180"
+                <Border CornerRadius="14" Padding="14" MinHeight="140"
                         BorderBrush="#24FFFFFF" BorderThickness="1">
                     <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#FF1C2C44" Offset="0" />
-                            <GradientStop Color="#FF2C7F80" Offset="0.5" />
-                            <GradientStop Color="#FF3B2442" Offset="1" />
-                        </LinearGradientBrush>
+                        <SolidColorBrush Color="{DynamicResource LsPreviewTint}" />
                     </Border.Background>
                     <Border VerticalAlignment="Center" CornerRadius="12" Padding="14,12"
-                            Background="#8C0F171C" BorderBrush="#47FFFFFF" BorderThickness="1">
+                            Background="{DynamicResource LsCardBg}" BorderBrush="{DynamicResource LsCardBorder}" BorderThickness="1">
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -235,6 +231,17 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <Button x:Name="CustomAccentButton" Click="PickAccent_Click" Margin="3,7,3,2" Padding="10,6" Style="{StaticResource LsGhostButton}" Content="{x:Static resources:Strings.Shell_CustomAccent}" />
+                        <Grid x:Name="GlassTuning" Margin="3,8,3,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Center" Text="{x:Static resources:Strings.Shell_Tint}" />
+                            <Slider x:Name="TintStrength" Grid.Column="1" Margin="10,0" VerticalAlignment="Center" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="{x:Static resources:Strings.Shell_Tint}" ValueChanged="GlassChanged" />
+                            <TextBlock x:Name="TintValue" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" />
+                            <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{x:Static resources:Strings.Shell_Card}" />
+                            <Slider x:Name="CardOpacity" Grid.Row="1" Grid.Column="1" Margin="10,0" VerticalAlignment="Center" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="{x:Static resources:Strings.Shell_Card}" ValueChanged="GlassChanged" />
+                            <TextBlock x:Name="OpacityValue" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" />
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>

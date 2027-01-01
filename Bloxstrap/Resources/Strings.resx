@@ -3546,4 +3546,24 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Set_VersionRow" xml:space="preserve">
     <value>Current version</value>
   </data>
+  <data name="Shell_StartupError" xml:space="preserve"><value>Luckstrap could not start ({0}). See the log at {1}.</value></data>
+  <data name="Shell_QualityLevel" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Shell_ProtocolOff" xml:space="preserve"><value>Browser launch off</value></data>
+  <data name="Shell_ProtocolOK" xml:space="preserve"><value>Protocol linked</value></data>
+  <data name="Shell_ProtocolCheck" xml:space="preserve"><value>Check association</value></data>
+  <data name="Shell_ParamTotal" xml:space="preserve"><value>{0} parameters</value></data>
+  <data name="Shell_ManagerOff" xml:space="preserve"><value>Manager off</value></data>
+  <data name="Shell_ConfigPresent" xml:space="preserve"><value>File available</value></data>
+  <data name="Shell_NoConfig" xml:space="preserve"><value>Not written</value></data>
+  <data name="Shell_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Shell_NotVerified" xml:space="preserve"><value>Not verified</value></data>
+  <data name="Shell_NotListed" xml:space="preserve"><value>{0} not listed</value></data>
+  <data name="Shell_Cached" xml:space="preserve"><value> (cached)</value></data>
+  <data name="Shell_Online" xml:space="preserve"><value>{0} online</value></data>
+  <data name="Shell_Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Shell_Maximize" xml:space="preserve"><value>Maximize or restore</value></data>
+  <data name="Shell_GameTools" xml:space="preserve"><value>Games and servers</value></data>
+  <data name="Shell_Tint" xml:space="preserve"><value>Background tint</value></data>
+  <data name="Shell_Card" xml:space="preserve"><value>Card opacity</value></data>
+  <data name="Shell_CustomAccent" xml:space="preserve"><value>Choose accent color</value></data>
 </root>

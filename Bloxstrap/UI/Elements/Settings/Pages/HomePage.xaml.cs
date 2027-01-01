@@ -20,6 +20,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             Loaded += (_, _) =>
             {
                 RefreshHomeState();
+                InitializeAppearance();
+                _ = RefreshAllowlistAsync();
                 _ = LoadRecentAsync();
             };
         }
@@ -74,35 +76,90 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             string readyText = String.Format(Strings.Home_ReadySubtitle, matchedName);
             HomeSubtitle.Text = accountHandle is null ? readyText : accountHandle + " · " + readyText;
 
-            ActiveProfileLabel.Text = String.Format(Strings.Home_CurrentProfileFormat, matchedName);
+            ActiveProfileLabel.Text = Strings.Home_CurrentProfile;
             ActiveProfileName.Text = matchedName;
             ActiveProfileDesc.Text = matchedDesc;
 
             FpsValue.Text = fps;
-            QualityValue.Text = quality;
+            bool overrideOn = current.TryGetValue("DFFlagTextureQualityOverrideEnabled", out var flag) &&
+                Boolean.TryParse(flag?.ToString(), out bool enabled) && enabled;
+            QualityValue.Text = overrideOn && Int32.TryParse(quality, out int level) && level >= 0
+                ? String.Format(Strings.Shell_QualityLevel, level) : Strings.Home_QualityDefault;
             LaunchSub.Text = matchedName + " · " + fps;
 
             ConfigDesc.Text = matchedName + " · " + fps;
 
-            // 3. 官方白名单状态
-            var allowlist = global::Bloxstrap.Utility.RobloxFastFlagAllowlist.Current;
-            int allowed = current.Keys.Count(key => global::Bloxstrap.Utility.RobloxFastFlagAllowlist.IsAllowed(key, allowlist));
-            int blocked = current.Count - allowed;
-            bool allowlistKnown = allowlist is not null && allowlist.Count > 0;
-
-            string allowText = !allowlistKnown ? Strings.Perf_Unknown
-                : blocked == 0 ? Strings.Perf_Allowed
-                : Strings.Perf_Blocked + " (" + blocked + ")";
-
-            AllowlistPill.Text = allowText;
-            AllowlistValue.Text = allowText;
-            FlagSummary.Text = !allowlistKnown
-                ? $"{Strings.Perf_Allowlist}: {Strings.Perf_Unknown}"
-                : $"{Strings.Perf_Allowed}: {allowed}    {Strings.Perf_Blocked}: {blocked}";
-
-            ConfigBadge.Text = App.FastFlags.Changed ? Strings.Menu_UnsavedIndicator : Strings.Home_ConfigWritten;
-            ChannelPill.Text = fps;
+            ChannelPill.Text = App.Settings.Prop.BackdropMode switch
+            {
+                BackdropMode.Mica => Strings.Backdrop_Mica,
+                BackdropMode.Solid => Strings.Backdrop_Solid,
+                BackdropMode.Acrylic => Strings.Backdrop_Acrylic,
+                _ => Strings.Backdrop_LiquidGlass
+            };
+            bool associated = false;
+            try
+            {
+                using var key = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(@"roblox-player\shell\open\command");
+                associated = key?.GetValue("") is string cmd && cmd.TrimStart().StartsWith($"\"{Paths.Application}\" ", StringComparison.OrdinalIgnoreCase) && File.Exists(Paths.Application);
+            }
+            catch (UnauthorizedAccessException) { }
+            ProtocolStatus.Text = !App.Settings.Prop.InterceptBrowserLaunches ? Strings.Shell_ProtocolOff : associated ? Strings.Shell_ProtocolOK : Strings.Shell_ProtocolCheck;
+            ProtocolDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, associated && App.Settings.Prop.InterceptBrowserLaunches ? "LsOkFg" : "LsText3");
+            FlagSummary.Text = String.Format(Strings.Shell_ParamTotal,current.Count);
+            ConfigBadge.Text = !App.Settings.Prop.UseFastFlagManager ? Strings.Shell_ManagerOff : App.FastFlags.Changed ? Strings.Menu_UnsavedIndicator
+                : File.Exists(App.FastFlags.FileLocation) ? Strings.Shell_ConfigPresent : Strings.Shell_NoConfig;
         }
+
+        private async Task RefreshAllowlistAsync()
+        {
+            AllowlistValue.Text = Strings.Shell_Checking;
+            using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            var (live, _) = await RobloxFastFlagAllowlist.RefreshAsync(App.HttpClient,Path.Combine(Paths.Base,"Cache","FastFlagAllowlist.json"),ct:budget.Token);
+            if (!IsLoaded) return;
+            var list = RobloxFastFlagAllowlist.Current;
+            if (list is null || list.Count == 0) { AllowlistValue.Text = Strings.Shell_NotVerified; return; }
+            var keys = App.FastFlags.Prop.Keys;
+            int blocked = keys.Count(k => !RobloxFastFlagAllowlist.IsAllowed(k,list));
+            AllowlistValue.Text = (blocked == 0 ? Strings.Perf_Allowed : String.Format(Strings.Shell_NotListed,blocked)) + (live ? "" : Strings.Shell_Cached);
+        }
+
+        private bool _syncAppearance;
+        private void InitializeAppearance()
+        {
+            _syncAppearance = true;
+            HomeBackdropCombo.ItemsSource = new Dictionary<BackdropMode,string>
+            {
+                [BackdropMode.LiquidGlass] = Strings.Backdrop_LiquidGlass, [BackdropMode.Mica] = Strings.Backdrop_Mica,
+                [BackdropMode.Acrylic] = Strings.Backdrop_Acrylic, [BackdropMode.Solid] = Strings.Backdrop_Solid
+            };
+            HomeBackdropCombo.SelectedValue = App.Settings.Prop.BackdropMode;
+            HomeThemeSwatches.Children.Clear();
+            var appearance = new global::Bloxstrap.UI.ViewModels.Settings.AppearanceViewModel(this);
+            foreach (var theme in appearance.Themes)
+            {
+                var swatch = new Button { Width = 24, Height = 26, Padding = new Thickness(2), Style = (Style)FindResource("LsGhostButton"), ToolTip = theme.Name,
+                    Content = new System.Windows.Shapes.Ellipse { Width = 14, Height = 14, Fill = theme.PreviewAccent } };
+                System.Windows.Automation.AutomationProperties.SetName(swatch,theme.Name);
+                swatch.Click += (_, _) => { appearance.SelectedTheme = theme; App.Settings.Save(); };
+                HomeThemeSwatches.Children.Add(swatch);
+            }
+            _syncAppearance = false;
+        }
+
+        private void HomeBackdropChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_syncAppearance || HomeBackdropCombo.SelectedValue is not BackdropMode mode) return;
+            App.Settings.Prop.BackdropMode = mode;
+            ChannelPill.Text = HomeBackdropCombo.Text;
+            if (HomeBackdropCombo.SelectedItem is KeyValuePair<BackdropMode,string> item) ChannelPill.Text = item.Value;
+            App.Settings.Save();
+            global::Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
+        }
+
+        private void OpenCustomProfiles_Click(object sender, RoutedEventArgs e)
+            => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("ffprofiles");
+        private void OpenWorkshopLink_Click(object sender, RoutedEventArgs e)
+            => (Window.GetWindow(this) as MainWindow)?.NavigateToTag("workshop");
 
         private static bool IsSubsetMatch(Dictionary<string, string> preset, Dictionary<string, object> current)
         {

@@ -185,7 +185,16 @@ namespace Bloxstrap.UI
             }
         }
 
-        private static void AttachOrUpdateLayers(Window window, Enums.BackdropMode mode, Color baseColor, bool isDark)
+        internal static Color TintColor(Enums.BackdropMode mode, Color basis, Color accent)
+        {
+            if (mode == Enums.BackdropMode.Solid) return basis;
+            double strength = Math.Clamp(App.Settings.Prop.GlassTintPercent,0,100) / 100d;
+            double mix = strength * (mode == Enums.BackdropMode.Acrylic ? .36 : mode == Enums.BackdropMode.Mica ? .08 : .18);
+            byte Blend(byte a,byte b) => (byte)Math.Round(a + (b-a)*mix);
+            return Color.FromRgb(Blend(basis.R,accent.R),Blend(basis.G,accent.G),Blend(basis.B,accent.B));
+        }
+
+        internal static void AttachOrUpdateLayers(Window window, Enums.BackdropMode mode, Color baseColor, bool isDark)
         {
             if (window.Content is Grid root) MakeFramesTransparent(root);
 
@@ -217,7 +226,16 @@ namespace Bloxstrap.UI
                 Enums.BackdropMode.Mica => (byte)(isDark ? 222 : 231),
                 _ => (byte)255
             };
-            tint.Background = new SolidColorBrush(Color.FromArgb(tintAlpha, baseColor.R, baseColor.G, baseColor.B));
+            Color accent = (window.TryFindResource("SystemAccentColorPrimaryBrush") as SolidColorBrush)?.Color ?? baseColor;
+            Color wash = TintColor(mode,baseColor,accent);
+            wash.A = tintAlpha;
+            Color edge = Color.FromArgb(tintAlpha,baseColor.R,baseColor.G,baseColor.B);
+            tint.Background = mode switch
+            {
+                Enums.BackdropMode.LiquidGlass => new RadialGradientBrush(wash,edge) { Center = new Point(.12,.12), GradientOrigin = new Point(.12,.12), RadiusX = .85, RadiusY = 1.1 },
+                Enums.BackdropMode.Acrylic => new LinearGradientBrush(wash,edge,45),
+                _ => new SolidColorBrush(wash)
+            };
             Panel.SetZIndex(tint, -10);
 
             // 2. 液态玻璃高光折射描边层（最上层，不拦截鼠标）
@@ -246,7 +264,7 @@ namespace Bloxstrap.UI
                     EndPoint = new Point(1, 1),
                     GradientStops = new GradientStopCollection
                     {
-                        new GradientStop(Color.FromArgb(165, 255, 255, 255), 0.0),
+                        new GradientStop(Color.FromArgb(48, 255, 255, 255), 0.0),
                         new GradientStop(Color.FromArgb(28, 255, 255, 255), 0.35),
                         new GradientStop(Color.FromArgb(14, 255, 255, 255), 0.7),
                         new GradientStop(Color.FromArgb(60, 255, 255, 255), 1.0)
@@ -255,7 +273,7 @@ namespace Bloxstrap.UI
                 if (!SystemParameters.ClientAreaAnimation) brush.Freeze();
                 glint.Background = null;
                 glint.BorderBrush = brush;
-                glint.BorderThickness = new Thickness(1);
+                glint.BorderThickness = new Thickness(0,1,0,0);
             }
             else
             {

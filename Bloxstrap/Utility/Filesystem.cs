@@ -89,66 +89,122 @@ namespace Bloxstrap.Utility
         /// </summary>
         internal static void CopyPayloadFolder(string sourceDir, string targetDir)
         {
-            if (String.IsNullOrEmpty(sourceDir) || String.IsNullOrEmpty(targetDir))
-                return;
-
-            if (String.Equals(Path.GetFullPath(sourceDir), Path.GetFullPath(targetDir), StringComparison.OrdinalIgnoreCase))
-                return;
-
-            Directory.CreateDirectory(targetDir);
-
-            string[] files;
-
+            string source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceDir));
+            string destination = Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetDir));
+            if (String.Equals(source, destination, StringComparison.OrdinalIgnoreCase)) return;
+            var files = GetPayload(source).OrderBy(name => name.Equals("Luckstrap.exe", StringComparison.OrdinalIgnoreCase)).ToArray();
+            Directory.CreateDirectory(destination);
+            var staged = Directory.CreateTempSubdirectory("luckstrap-copy-");
+            var changed = new Stack<(string File, string? Backup)>();
+            bool keepBackup = false;
             try
             {
-                // 递归取全部文件，保留子目录
-                files = Directory.GetFiles(sourceDir, "*", SearchOption.AllDirectories);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                App.Logger.WriteLine("Filesystem::CopyPayloadFolder", $"Failed to enumerate {sourceDir}");
-                App.Logger.WriteException("Filesystem::CopyPayloadFolder", ex);
-
-                return;
-            }
-
-            foreach (string file in files)
-            {
-                string fileName = Path.GetFileName(file);
-
-                bool isPayload =
-                    fileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
-                    || fileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
-                    || fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
-                    || (fileName.StartsWith(App.ProjectName, StringComparison.OrdinalIgnoreCase)
-                        && fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
-
-                if (!isPayload)
-                    continue;
-
-                // 保留相对路径，子目录里的依赖才能落到同一个位置
-                string target = Path.Combine(targetDir, Path.GetRelativePath(sourceDir, file));
-
-                if (String.Equals(file, target, StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                try
+                foreach (var relative in files)
                 {
+                    string target = Path.Combine(destination, relative);
+                    string file = Path.Combine(source, relative);
+                    string? backup = null;
+                    if (File.Exists(target))
+                    {
+                        if (SameContent(file, target)) continue;
+                        backup = Path.Combine(staged.FullName, relative);
+                        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+                        File.Copy(target, backup);
+                    }
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-
-                    FileInfo targetInfo = new(target);
-
-                    if (targetInfo.Exists && targetInfo.IsReadOnly)
-                        targetInfo.IsReadOnly = false;
-
-                    File.Copy(file, target, true);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    App.Logger.WriteLine("Filesystem::CopyPayloadFolder", $"Failed to copy {file} to {target}");
-                    App.Logger.WriteException("Filesystem::CopyPayloadFolder", ex);
+                    string pending = target + "." + Guid.NewGuid().ToString("N") + ".new";
+                    try
+                    {
+                        File.Copy(file, pending);
+                        if (!SameContent(pending, file)) throw new IOException(relative);
+                        File.Move(pending, target, true);
+                        changed.Push((target, backup));
+                    }
+                    finally { if (File.Exists(pending)) File.Delete(pending); }
                 }
             }
+            catch
+            {
+                while (changed.TryPop(out var change))
+                {
+                    try
+                    {
+                        if (change.Backup is null) File.Delete(change.File);
+                        else File.Copy(change.Backup, change.File, true);
+                    }
+                    catch (Exception ex)
+                    {
+                        keepBackup = true;
+                        App.Logger.WriteLine("Payload", $"Recovery files: {staged.FullName} ({ex.GetType().Name})");
+                    }
+                }
+                throw;
+            }
+            finally
+            {
+                if (!keepBackup) try { staged.Delete(true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        }
+
+        private static bool SameContent(string a, string b)
+        {
+            using var left = File.OpenRead(a);
+            using var right = File.OpenRead(b);
+            return left.Length == right.Length && System.Security.Cryptography.SHA256.HashData(left)
+                .SequenceEqual(System.Security.Cryptography.SHA256.HashData(right));
+        }
+
+        internal static bool PayloadMatches(string source, string destination)
+        {
+            try { return GetPayload(source).All(f => File.Exists(Path.Combine(destination, f)) && SameContent(Path.Combine(source, f), Path.Combine(destination, f))); }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
+        private static IEnumerable<string> GetPayload(string dir)
+        {
+            const string manifest = "Luckstrap.payload";
+            string index = Path.Combine(dir, manifest);
+            var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (File.Exists(index))
+            {
+                foreach (var row in File.ReadLines(index))
+                {
+                    if (row.Length < 67 || row.Substring(64,2) != "  ") throw new IOException("Invalid package manifest");
+                    string name = row[66..].Replace('/', Path.DirectorySeparatorChar);
+                    string file = Path.Combine(dir, name);
+                    if (!Allowed(name) || !files.Add(name) || !File.Exists(file) ||
+                        !String.Equals(Integrations.UpdateService.ComputeSha256(file), row[..64], StringComparison.OrdinalIgnoreCase))
+                        throw new IOException($"Invalid or missing component: {name}");
+                }
+                files.Add(manifest);
+            }
+            else
+            {
+                // Legacy folder builds do not have a manifest. Never copy settings, user data or logs.
+                if (App.Variant == "full-folder") throw new IOException("Missing Luckstrap.payload");
+                foreach (string file in Directory.EnumerateFiles(dir,"*",new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 1, AttributesToSkip = FileAttributes.ReparsePoint }))
+                {
+                    string relative = Path.GetRelativePath(dir, file);
+                    if (Allowed(relative)) files.Add(relative);
+                }
+            }
+            foreach (string name in new[] { "Luckstrap.exe", "Luckstrap.dll", "Luckstrap.runtimeconfig.json", "Luckstrap.deps.json", "System.Security.Cryptography.ProtectedData.dll" })
+                if (!files.Contains(name)) throw new IOException($"Missing component: {name}");
+            if (App.Variant == "full-folder")
+                foreach (string name in new[] { "coreclr.dll", "hostpolicy.dll", "hostfxr.dll", "PresentationNative_cor3.dll", "wpfgfx_cor3.dll" })
+                    if (!files.Contains(name)) throw new IOException($"Missing runtime: {name}");
+            return files;
+        }
+
+        private static bool Allowed(string relative)
+        {
+            if (Path.IsPathRooted(relative) || relative.Contains(':') || relative.Split(Path.DirectorySeparatorChar).Any(s => s == ".." || s == "." || s.Length == 0 || s.EndsWith('.') || s.EndsWith(' '))) return false;
+            string file = Path.GetFileName(relative);
+            if (file != relative) return relative.Split(Path.DirectorySeparatorChar).Length == 2 && file.EndsWith(".resources.dll",StringComparison.OrdinalIgnoreCase);
+            return file.EndsWith(".dll",StringComparison.OrdinalIgnoreCase) ||
+                (file.StartsWith("License", StringComparison.OrdinalIgnoreCase) && file.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) ||
+                file is "Luckstrap.exe" or "Luckstrap.deps.json" or "Luckstrap.runtimeconfig.json" or "createdump.exe" or "ThirdPartyNotices.txt" or "THIRD-PARTY-NOTICES.TXT" or "THIRD-PARTY-NOTICES.txt";
         }
     }
 }

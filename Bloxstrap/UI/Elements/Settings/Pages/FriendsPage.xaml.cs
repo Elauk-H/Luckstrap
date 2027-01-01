@@ -21,6 +21,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         public int Rank { get; set; }
         public string Title { get; set; } = "";
         public string Status { get; set; } = "";
+        public string Game { get; set; } = "";
         public string Initial { get; set; } = "?";
         public Brush StatusBrush { get; set; } = Brushes.Gray;
         public Visibility JoinVisibility { get; set; } = Visibility.Collapsed;
@@ -131,7 +132,10 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 SortBox.Visibility = Visibility.Collapsed;
                 CountText.Visibility = Visibility.Collapsed;
                 CompactSearchBox.Visibility = Visibility.Visible;
-                CompactSearchBox.Width = 150;
+                CompactSearchBox.Width = 136;
+                ToolbarCard.BorderThickness = new Thickness(0);
+                ToolbarCard.Background = Brushes.Transparent;
+                ToolbarCard.Padding = new Thickness(3,5,3,2);
             }
 
             _timer.Tick += async (_, _) => await ReloadAsync(true);
@@ -146,6 +150,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             {
                 _timer.Stop();
                 _cts?.Cancel();
+                _avatarWork?.Cancel();
                 _countAnim?.Stop();
                 _countAnim = null;
             };
@@ -165,6 +170,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _reloadPending = false;
             _pendingSilent = true;
 
+            _avatarWork?.Cancel();
             _cts?.Cancel();
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
@@ -283,17 +289,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 SetPollInterval(true);
                 if (!silent && (presenceFallback || !_presenceLoaded))
                     Info(Strings.Friends_Title, Strings.Friends_PresenceFailed, InfoBarSeverity.Warning);
-                budget.CancelAfter(TimeSpan.FromSeconds(8));
-                var headshots = await FriendsService.GetHeadshotsAsync(ids, token);
-                await LoadAvatarsAsync(headshots, token);
-
-                // 头像下完之后只补图，不重建卡片
-                foreach (FriendItem item in _rendered)
-                {
-                    if (item.Avatar is null && _avatars.TryGetValue(item.UserId, out ImageSource? image))
-                        item.Avatar = image;
-                }
-
+                // Only the list and presence use this budget. The first visible rows should never wait for every CDN request.
+                budget.CancelAfter(Timeout.InfiniteTimeSpan);
+                StartAvatars(lifetime);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -361,6 +359,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             var items = _friends.Select(MakeItem).ToList();
             _rendered = items;
 
+            if (IsCompact && Window.GetWindow(this) is MainWindow shell)
+                shell.SetOnlineCount(_presenceLoaded ? items.Count(x => x.Rank is 0 or 1) : null);
             var view = String.IsNullOrWhiteSpace(_searchText)
                 ? items
                 : items.Where(x => x.Title.Contains(_searchText, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -378,12 +378,12 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             if (_sort == SortMode.Status)
             {
                 sections = view
-                    .GroupBy(x => x.Rank)
-                    .OrderBy(g => g.Key)
+                    .GroupBy(x => (x.Rank, Game: IsCompact && x.Rank == 0 ? x.Game : ""))
+                    .OrderBy(g => g.Key.Rank).ThenByDescending(g => g.Count()).ThenBy(g => g.Key.Game)
                     .Select(g => new FriendSection
                     {
-                        Title = $"{SectionTitle(g.Key)}  {g.Count()}",
-                        Columns = g.Key == 1 ? 3 : 2,
+                        Title = $"{(String.IsNullOrWhiteSpace(g.Key.Game) ? SectionTitle(g.Key.Rank) : g.Key.Game)}  ({g.Count()})",
+                        Columns = IsCompact ? 1 : g.Key.Rank == 1 ? 3 : 2,
                         Members = g.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).ToList()
                     })
                     .ToList();
@@ -405,6 +405,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 };
             }
 
+            _rendered = sections.SelectMany(section => section.Members).ToList();
             SectionList.ItemsSource = sections;
             StatePanel.Visibility = Visibility.Collapsed;
 
@@ -481,7 +482,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 Rank = _presenceLoaded ? Rank(presence) : UnknownRank,
                 Title = friend.Title,
                 Initial = InitialOf(friend.Title),
-                Status = BuildStatus(presence, _presenceLoaded),
+                Game = inGame ? presence!.LastLocation ?? "" : "",
+                Status = IsCompact && inGame && !String.IsNullOrWhiteSpace(presence!.LastLocation) ? presence.LastLocation : BuildStatus(presence, _presenceLoaded),
                 StatusBrush = StatusBrushFor(presence),
                 JoinVisibility = inGame ? Visibility.Visible : Visibility.Collapsed,
                 JoinLink = inGame ? FriendsService.BuildJoinLink(presence!) : null,
@@ -498,58 +500,93 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _ => ex.Message
         };
 
-        private async Task LoadAvatarsAsync(Dictionary<long, string> headshots, CancellationToken token)
+        private CancellationTokenSource? _avatarWork;
+
+        private async void StartAvatars(CancellationToken lifetime)
         {
-            var missing = headshots
-                .Where(x => !_avatars.ContainsKey(x.Key))
-                .ToList();
+            _avatarWork?.Cancel();
+            using var work = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+            _avatarWork = work;
+            work.CancelAfter(TimeSpan.FromSeconds(52));
+            var token = work.Token;
+            var order = _rendered.Concat(_friends.Select(MakeItem)).Select(x => x.UserId)
+                .Where(id => id > 0 && !_avatars.ContainsKey(id)).Distinct().ToArray();
+            try
+            {
+                var retry = new List<long>();
+                // Keep the first batch small. A slow or failed late batch cannot discard earlier successes.
+                foreach (var ids in order.Take(12).Chunk(12).Concat(order.Skip(12).Chunk(40)))
+                {
+                    await LoadBatch(ids,token);
+                    retry.AddRange(ids.Where(id => !_avatars.ContainsKey(id)));
+                }
+                if (retry.Count > 0)
+                {
+                    await Task.Delay(750, token);
+                    foreach (var ids in retry.Chunk(40)) await LoadBatch(ids,token);
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception ex) { App.Logger.WriteLine(LOG_IDENT, $"Avatar refresh: {ex.GetType().Name}"); }
+            finally
+            {
+                if (ReferenceEquals(_avatarWork,work)) _avatarWork = null;
+                App.Logger.WriteLine(LOG_IDENT, $"Avatars loaded: {order.Count(id => _avatars.ContainsKey(id))}/{order.Length}");
+            }
+        }
 
-            if (missing.Count == 0)
-                return;
+        private async Task LoadBatch(long[] ids, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            Dictionary<long,string> urls;
+            try
+            {
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+                deadline.CancelAfter(TimeSpan.FromSeconds(7));
+                urls = await FriendsService.GetHeadshotsAsync(ids,deadline.Token);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+            catch (Exception e) { App.Logger.WriteLine(LOG_IDENT, $"Thumbnail metadata: {e.GetType().Name}"); return; }
+            await DeliverAvatarsAsync(ids.Where(urls.ContainsKey), async (id, ct) =>
+            {
+                if (!Uri.TryCreate(urls[id], UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+                    !(uri.Host.EndsWith(".rbxcdn.com", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".roblox.com", StringComparison.OrdinalIgnoreCase))) return null;
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                deadline.CancelAfter(TimeSpan.FromSeconds(6));
+                byte[] bytes = await App.ImageHttpClient.GetByteArrayAsync(uri,deadline.Token);
+                using var stream = new MemoryStream(bytes);
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = 96;
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }, (id,image) =>
+            {
+                _avatars[id] = image;
+                foreach (var item in _rendered.Where(row => row.UserId == id)) item.Avatar = image;
+            },token);
+        }
 
+        internal static async Task DeliverAvatarsAsync(IEnumerable<long> ids,
+            Func<long,CancellationToken,Task<ImageSource?>> fetch, Action<long,ImageSource> apply, CancellationToken token)
+        {
             using var gate = new SemaphoreSlim(6);
-
-            var tasks = missing.Select(async pair =>
+            await Task.WhenAll(ids.Select(async id =>
             {
                 await gate.WaitAsync(token);
-
                 try
                 {
-                    byte[] bytes = await App.ImageHttpClient.GetByteArrayAsync(pair.Value, token);
-
-                    using var stream = new MemoryStream(bytes);
-
-                    var image = new BitmapImage();
-                    image.BeginInit();
-                    image.CacheOption = BitmapCacheOption.OnLoad;
-                    image.StreamSource = stream;
-                    image.EndInit();
-                    image.Freeze();
-
-                    return (Id: pair.Key, Image: (ImageSource?)image);
+                    ImageSource? image = await fetch(id,token);
+                    token.ThrowIfCancellationRequested();
+                    if (image is not null) apply(id,image);
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    App.Logger.WriteLine(LOG_IDENT, $"头像下载失败 {pair.Key}：{ex.Message}");
-                    return (Id: pair.Key, Image: (ImageSource?)null);
-                }
-                finally
-                {
-                    gate.Release();
-                }
-            });
-
-            var results = await Task.WhenAll(tasks);
-
-            foreach (var (id, image) in results)
-            {
-                if (image is not null)
-                    _avatars[id] = image;
-            }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+                catch (Exception ex) { App.Logger.WriteLine(LOG_IDENT, $"Avatar: {ex.GetType().Name}"); }
+                finally { gate.Release(); }
+            }));
         }
 
         private static int Rank(FriendPresence? presence) => presence?.PresenceType switch
@@ -631,7 +668,10 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _searchText = (sender as System.Windows.Controls.TextBox)?.Text?.Trim() ?? "";
 
             if (SectionList is not null && _friends.Count > 0)
+            {
                 Render();
+                if (_avatarWork is null && _cts is { IsCancellationRequested: false }) StartAvatars(_cts.Token);
+            }
         }
 
         private void OnSortChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

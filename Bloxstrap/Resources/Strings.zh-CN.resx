@@ -3556,4 +3556,24 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Set_VersionRow" xml:space="preserve">
     <value>当前版本</value>
   </data>
+  <data name="Shell_StartupError" xml:space="preserve"><value>Luckstrap 启动失败（{0}）。日志位置：{1}。</value></data>
+  <data name="Shell_QualityLevel" xml:space="preserve"><value>第 {0} 档</value></data>
+  <data name="Shell_ProtocolOff" xml:space="preserve"><value>网页启动未接管</value></data>
+  <data name="Shell_ProtocolOK" xml:space="preserve"><value>协议已关联</value></data>
+  <data name="Shell_ProtocolCheck" xml:space="preserve"><value>协议待检查</value></data>
+  <data name="Shell_ParamTotal" xml:space="preserve"><value>共 {0} 项参数</value></data>
+  <data name="Shell_ManagerOff" xml:space="preserve"><value>管理已关闭</value></data>
+  <data name="Shell_ConfigPresent" xml:space="preserve"><value>配置文件已就绪</value></data>
+  <data name="Shell_NoConfig" xml:space="preserve"><value>尚未写入</value></data>
+  <data name="Shell_Checking" xml:space="preserve"><value>正在核对…</value></data>
+  <data name="Shell_NotVerified" xml:space="preserve"><value>暂未核实</value></data>
+  <data name="Shell_NotListed" xml:space="preserve"><value>{0} 项不在名单内</value></data>
+  <data name="Shell_Cached" xml:space="preserve"><value>（缓存）</value></data>
+  <data name="Shell_Online" xml:space="preserve"><value>{0} 人在线</value></data>
+  <data name="Shell_Minimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="Shell_Maximize" xml:space="preserve"><value>最大化或还原</value></data>
+  <data name="Shell_GameTools" xml:space="preserve"><value>游戏与服务器</value></data>
+  <data name="Shell_Tint" xml:space="preserve"><value>背景染色浓度</value></data>
+  <data name="Shell_Card" xml:space="preserve"><value>卡片不透明度</value></data>
+  <data name="Shell_CustomAccent" xml:space="preserve"><value>自定义强调色</value></data>
 </root>

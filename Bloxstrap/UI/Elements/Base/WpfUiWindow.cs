@@ -81,8 +81,7 @@ namespace Bloxstrap.UI.Elements.Base
             SetBrush("LsText1",isDark ? Color.FromRgb(241,245,247) : Color.FromRgb(24,33,39));
             SetBrush("LsText2",isDark ? Color.FromRgb(206,215,222) : Color.FromRgb(48,63,75));
             SetBrush("LsText3",isDark ? Color.FromRgb(182,196,205) : Color.FromRgb(65,80,91));
-            SetBrush("LsCardBg",isDark ? Color.FromArgb(86,19,25,31) : Color.FromArgb(130,222,229,234));
-            SetBrush("LsInsetBg",isDark ? Color.FromArgb(80,7,12,16) : Color.FromArgb(116,198,211,221));
+            ApplyGlassBrushes(isDark,highlight);
             SetBrush("LsCardBorder",isDark ? Color.FromArgb(34,255,255,255) : Color.FromArgb(42,31,46,60));
             SetBrush("LsDivider",isDark ? Color.FromArgb(29,255,255,255) : Color.FromArgb(36,31,46,60));
             SetBrush("LsOkFg",isDark ? Color.FromRgb(94,214,155) : Color.FromRgb(15,98,64));
@@ -105,6 +104,33 @@ namespace Bloxstrap.UI.Elements.Base
             BorderBrush = System.Windows.Media.Brushes.Red;
             BorderThickness = new Thickness(4);
 #endif
+        }
+
+        private static void ApplyGlassBrushes(bool dark, Color accent)
+        {
+            var res = Application.Current.Resources;
+            bool solid = App.Settings.Prop.BackdropMode == Enums.BackdropMode.Solid;
+            byte alpha = (byte)Math.Round(Math.Clamp(App.Settings.Prop.GlassCardPercent,0,100) * 2.55);
+            void Set(string key, Color c)
+            {
+                var brush = new SolidColorBrush(c);
+                brush.Freeze();
+                res[key] = brush;
+            }
+            Set("LsCardBg",solid ? (dark ? Color.FromRgb(32,38,46) : Color.FromRgb(222,228,233)) :
+                dark ? Color.FromArgb(alpha,57,63,70) : Color.FromArgb(alpha,203,214,224));
+            Set("LsInsetBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)85,14,20,26) : Color.FromArgb(solid ? (byte)255 : (byte)110,200,211,221));
+            Set("LsRailBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)65,19,25,31) : Color.FromArgb(solid ? (byte)255 : (byte)100,205,215,225));
+            res["LsPreviewTint"] = WindowBackdropHelper.TintColor(App.Settings.Prop.BackdropMode, dark ? Color.FromRgb(23,27,33) : Color.FromRgb(216,224,231), accent);
+        }
+
+        public static void RefreshGlassLayers()
+        {
+            var (bg,dark) = ResolveCurrentBackgroundColor();
+            var accent = ((SolidColorBrush)Application.Current.Resources["SystemAccentColorPrimaryBrush"]).Color;
+            ApplyGlassBrushes(dark,accent);
+            foreach (var window in Application.Current.Windows.OfType<WpfUiWindow>())
+                if (window.IsLoaded) WindowBackdropHelper.AttachOrUpdateLayers(window, App.Settings.Prop.BackdropMode, bg, dark);
         }
 
         private static (Color Color, bool IsDark) ResolveCurrentBackgroundColor()

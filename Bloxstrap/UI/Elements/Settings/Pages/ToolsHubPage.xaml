@@ -88,5 +88,19 @@
                         Click="OpenLogs_Click" Content="{x:Static resources:Strings.Tools_Open}" />
             </Grid>
         </Border>
+        <Border Style="{StaticResource LsCard}" Padding="16,12" Margin="0,8,0,0">
+            <StackPanel>
+                <TextBlock Text="{x:Static resources:Strings.Shell_GameTools}" FontSize="14" FontWeight="SemiBold" />
+                <WrapPanel Margin="0,6,0,0">
+                    <Button Style="{StaticResource LsGhostButton}" Margin="0,4,6,0" Padding="10,6" Click="OpenHub_Click" Tag="games:0" Content="{x:Static resources:Strings.Hub_Games_QuickLaunch}" />
+                    <Button Style="{StaticResource LsGhostButton}" Margin="0,4,6,0" Padding="10,6" Click="OpenHub_Click" Tag="games:1" Content="{x:Static resources:Strings.Favorites_Title}" />
+                    <Button Style="{StaticResource LsGhostButton}" Margin="0,4,6,0" Padding="10,6" Click="OpenHub_Click" Tag="games:2" Content="{x:Static resources:Strings.Shortcut_Title}" />
+                    <Button Style="{StaticResource LsGhostButton}" Margin="0,4,6,0" Padding="10,6" Click="OpenHub_Click" Tag="games:3" Content="{x:Static resources:Strings.Hub_Games_Shortcuts}" />
+                    <Button Style="{StaticResource LsGhostButton}" Margin="0,4,6,0" Padding="10,6" Click="OpenHub_Click" Tag="games:4" Content="{x:Static resources:Strings.Hub_Games_Studio}" />
+                    <Button Style="{StaticResource LsGhostButton}" Margin="0,4,6,0" Padding="10,6" Click="OpenHub_Click" Tag="servers:0" Content="{x:Static resources:Strings.Region_Title}" />
+                    <Button Style="{StaticResource LsGhostButton}" Margin="0,4,6,0" Padding="10,6" Click="OpenHub_Click" Tag="servers:1" Content="{x:Static resources:Strings.Recent_Title}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
     </StackPanel>
 </ui:UiPage>

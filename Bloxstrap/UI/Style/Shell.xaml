@@ -67,6 +67,19 @@
     </Style>
 
     <!-- 左侧窄栏入口：图标在上、文字在下，选中项用强调色底 + 左侧竖条 -->
+    <SolidColorBrush x:Key="LsRailBg" Color="#380A1014" />
+    <Style x:Key="LsRailVector" TargetType="{x:Type Path}">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Stroke" Value="{Binding Foreground,RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" />
+        <Setter Property="StrokeThickness" Value="1.7" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Stretch" Value="None" />
+    </Style>
     <Style x:Key="LsRailItem" TargetType="{x:Type RadioButton}">
         <Setter Property="Foreground" Value="{DynamicResource LsText2}" />
         <Setter Property="Cursor" Value="Hand" />
@@ -76,11 +89,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RadioButton}">
                     <Grid Width="70" Height="64">
-                        <Border x:Name="Tint" CornerRadius="13" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Opacity="0" />
+                        <Border x:Name="Tint" CornerRadius="13" Background="{DynamicResource LsText1}" Opacity="0" />
                         <Border x:Name="Bg" CornerRadius="13" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border x:Name="Bar" Width="3" Height="24" CornerRadius="0,3,3,0" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                Margin="-10,0,0,0" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Visibility="Collapsed" />
+                        <Border x:Name="Bar" Width="2" Height="24" CornerRadius="0,3,3,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Margin="-7,0,0,0" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -88,8 +101,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Tint" Property="Opacity" Value="0.14" />
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                            <Setter TargetName="Tint" Property="Opacity" Value="0.08" />
                             <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
                             <Setter Property="Foreground" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
                         </Trigger>
