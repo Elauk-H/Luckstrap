@@ -24,7 +24,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <TextBlock Text="{x:Static resources:Strings.Nav_Accounts}" FontSize="23" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static resources:Strings.Rail_Accounts}" FontSize="23" FontWeight="SemiBold" />
                 <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12.5" MaxWidth="640"
                            Foreground="{StaticResource LsText2}" Text="{x:Static resources:Strings.Accounts_Help}" />
             </StackPanel>

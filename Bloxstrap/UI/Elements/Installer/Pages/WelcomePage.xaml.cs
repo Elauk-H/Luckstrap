@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using Bloxstrap.UI.ViewModels.Installer;
 
 namespace Bloxstrap.UI.Elements.Installer.Pages
@@ -15,6 +15,7 @@ namespace Bloxstrap.UI.Elements.Installer.Pages
         {
             DataContext = _viewModel;
             InitializeComponent();
+            WelcomeVersionText.Text = $"Luckstrap {App.DisplayVersion}";
 
             LanguagePicker.ItemsSource = Locale.SupportedLocales
                 .Select(entry => new KeyValuePair<string, string>(entry.Key,

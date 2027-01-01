@@ -8762,5 +8762,149 @@ namespace Bloxstrap.Resources {
                 return ResourceManager.GetString("Accounts_OverwriteShort", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to The lite build is smaller; the full build includes the .NET runtime and needs no extra setup..
+        /// </summary>
+        public static string Installer_Welcome_Note1 {
+            get {
+                return ResourceManager.GetString("Installer_Welcome_Note1", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to An existing Luckstrap installation is upgraded in place, keeping current settings and accounts..
+        /// </summary>
+        public static string Installer_Welcome_Note2 {
+            get {
+                return ResourceManager.GetString("Installer_Welcome_Note2", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Install directory.
+        /// </summary>
+        public static string Installer_PathLabel {
+            get {
+                return ResourceManager.GetString("Installer_PathLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Installation complete.
+        /// </summary>
+        public static string Installer_InstallDone {
+            get {
+                return ResourceManager.GetString("Installer_InstallDone", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Luckstrap is open source · MIT License · Not an official Roblox product.
+        /// </summary>
+        public static string Installer_FooterNote {
+            get {
+                return ResourceManager.GetString("Installer_FooterNote", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to One-click migration.
+        /// </summary>
+        public static string Installer_Feat1Title {
+            get {
+                return ResourceManager.GetString("Installer_Feat1Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Import settings and mod files from Bloxstrap.
+        /// </summary>
+        public static string Installer_Feat1Desc {
+            get {
+                return ResourceManager.GetString("Installer_Feat1Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Custom themes.
+        /// </summary>
+        public static string Installer_Feat2Title {
+            get {
+                return ResourceManager.GetString("Installer_Feat2Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Liquid glass, mica and multiple color palettes.
+        /// </summary>
+        public static string Installer_Feat2Desc {
+            get {
+                return ResourceManager.GetString("Installer_Feat2Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to China mirrors.
+        /// </summary>
+        public static string Installer_Feat3Title {
+            get {
+                return ResourceManager.GetString("Installer_Feat3Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Download and update via China mirrors with SHA-256 checks.
+        /// </summary>
+        public static string Installer_Feat3Desc {
+            get {
+                return ResourceManager.GetString("Installer_Feat3Desc", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Location & options.
+        /// </summary>
+        public static string Installer_StepLocation {
+            get {
+                return ResourceManager.GetString("Installer_StepLocation", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Backing up settings and copying program files. Keep this window open..
+        /// </summary>
+        public static string Installer_ProgressNote {
+            get {
+                return ResourceManager.GetString("Installer_ProgressNote", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to New version {0}.
+        /// </summary>
+        public static string Update_AvailableTitle {
+            get {
+                return ResourceManager.GetString("Update_AvailableTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Current version.
+        /// </summary>
+        public static string Update_CurrentLabel {
+            get {
+                return ResourceManager.GetString("Update_CurrentLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to New version.
+        /// </summary>
+        public static string Update_NewLabel {
+            get {
+                return ResourceManager.GetString("Update_NewLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Main window.
+        /// </summary>
+        public static string Overlay_MainWindow {
+            get {
+                return ResourceManager.GetString("Overlay_MainWindow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+Shift+L to show / hide overlay.
+        /// </summary>
+        public static string Overlay_HotkeyHint {
+            get {
+                return ResourceManager.GetString("Overlay_HotkeyHint", resourceCulture);
+            }
+        }
     }
 }

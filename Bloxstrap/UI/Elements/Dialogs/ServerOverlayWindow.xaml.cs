@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -139,6 +140,23 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 System.Windows.Automation.AutomationProperties.SetName(GameVolume, Strings.Overlay_Volume);
             }
             finally { _readingVolume = false; }
+        }
+
+        private void OpenMain_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = Paths.Process,
+                    Arguments = "-menu",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException(nameof(ServerOverlayWindow), ex);
+            }
         }
 
         private void Rejoin_Click(object sender, RoutedEventArgs e)

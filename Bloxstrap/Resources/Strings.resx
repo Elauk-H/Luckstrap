@@ -3324,4 +3324,58 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Accounts_OverwriteShort" xml:space="preserve">
     <value>Overwrite login</value>
   </data>
+  <data name="Installer_Welcome_Note1" xml:space="preserve">
+    <value>The lite build is smaller; the full build includes the .NET runtime and needs no extra setup.</value>
+  </data>
+  <data name="Installer_Welcome_Note2" xml:space="preserve">
+    <value>An existing Luckstrap installation is upgraded in place, keeping current settings and accounts.</value>
+  </data>
+  <data name="Installer_PathLabel" xml:space="preserve">
+    <value>Install directory</value>
+  </data>
+  <data name="Installer_InstallDone" xml:space="preserve">
+    <value>Installation complete</value>
+  </data>
+  <data name="Installer_FooterNote" xml:space="preserve">
+    <value>Luckstrap is open source · MIT License · Not an official Roblox product</value>
+  </data>
+  <data name="Installer_Feat1Title" xml:space="preserve">
+    <value>One-click migration</value>
+  </data>
+  <data name="Installer_Feat1Desc" xml:space="preserve">
+    <value>Import settings and mod files from Bloxstrap</value>
+  </data>
+  <data name="Installer_Feat2Title" xml:space="preserve">
+    <value>Custom themes</value>
+  </data>
+  <data name="Installer_Feat2Desc" xml:space="preserve">
+    <value>Liquid glass, mica and multiple color palettes</value>
+  </data>
+  <data name="Installer_Feat3Title" xml:space="preserve">
+    <value>China mirrors</value>
+  </data>
+  <data name="Installer_Feat3Desc" xml:space="preserve">
+    <value>Download and update via China mirrors with SHA-256 checks</value>
+  </data>
+  <data name="Installer_StepLocation" xml:space="preserve">
+    <value>Location &amp; options</value>
+  </data>
+  <data name="Installer_ProgressNote" xml:space="preserve">
+    <value>Backing up settings and copying program files. Keep this window open.</value>
+  </data>
+  <data name="Update_AvailableTitle" xml:space="preserve">
+    <value>New version {0}</value>
+  </data>
+  <data name="Update_CurrentLabel" xml:space="preserve">
+    <value>Current version</value>
+  </data>
+  <data name="Update_NewLabel" xml:space="preserve">
+    <value>New version</value>
+  </data>
+  <data name="Overlay_MainWindow" xml:space="preserve">
+    <value>Main window</value>
+  </data>
+  <data name="Overlay_HotkeyHint" xml:space="preserve">
+    <value>Ctrl+Shift+L to show / hide overlay</value>
+  </data>
 </root>

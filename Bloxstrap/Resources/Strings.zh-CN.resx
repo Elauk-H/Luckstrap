@@ -3334,4 +3334,58 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
   <data name="Accounts_OverwriteShort" xml:space="preserve">
     <value>覆盖登录态</value>
   </data>
+  <data name="Installer_Welcome_Note1" xml:space="preserve">
+    <value>轻量版体积更小；完整版自带运行时，无需额外安装 .NET。</value>
+  </data>
+  <data name="Installer_Welcome_Note2" xml:space="preserve">
+    <value>检测到本机已安装 Luckstrap 时，将覆盖升级并保留现有设置与账号。</value>
+  </data>
+  <data name="Installer_PathLabel" xml:space="preserve">
+    <value>安装目录</value>
+  </data>
+  <data name="Installer_InstallDone" xml:space="preserve">
+    <value>安装完成</value>
+  </data>
+  <data name="Installer_FooterNote" xml:space="preserve">
+    <value>Luckstrap 开源免费 · MIT License · 非 Roblox 官方产品</value>
+  </data>
+  <data name="Installer_Feat1Title" xml:space="preserve">
+    <value>一键搬家</value>
+  </data>
+  <data name="Installer_Feat1Desc" xml:space="preserve">
+    <value>从 Bloxstrap 导入配置与模组文件</value>
+  </data>
+  <data name="Installer_Feat2Title" xml:space="preserve">
+    <value>自由主题</value>
+  </data>
+  <data name="Installer_Feat2Desc" xml:space="preserve">
+    <value>液态玻璃、毛玻璃与多组配色随心换</value>
+  </data>
+  <data name="Installer_Feat3Title" xml:space="preserve">
+    <value>国内直连</value>
+  </data>
+  <data name="Installer_Feat3Desc" xml:space="preserve">
+    <value>国内镜像下载与更新，装前校验 SHA-256</value>
+  </data>
+  <data name="Installer_StepLocation" xml:space="preserve">
+    <value>位置与选项</value>
+  </data>
+  <data name="Installer_ProgressNote" xml:space="preserve">
+    <value>正在备份现有配置并复制程序文件，请勿关闭窗口。</value>
+  </data>
+  <data name="Update_AvailableTitle" xml:space="preserve">
+    <value>发现新版本 {0}</value>
+  </data>
+  <data name="Update_CurrentLabel" xml:space="preserve">
+    <value>当前版本</value>
+  </data>
+  <data name="Update_NewLabel" xml:space="preserve">
+    <value>新版本</value>
+  </data>
+  <data name="Overlay_MainWindow" xml:space="preserve">
+    <value>主界面</value>
+  </data>
+  <data name="Overlay_HotkeyHint" xml:space="preserve">
+    <value>Ctrl+Shift+L 显示 / 隐藏悬浮窗</value>
+  </data>
 </root>

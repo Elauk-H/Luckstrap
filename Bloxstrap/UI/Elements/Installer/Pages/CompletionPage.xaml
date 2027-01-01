@@ -1,40 +1,48 @@
-﻿<ui:UiPage x:Class="Bloxstrap.UI.Elements.Installer.Pages.CompletionPage"
+<ui:UiPage x:Class="Bloxstrap.UI.Elements.Installer.Pages.CompletionPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:resources="clr-namespace:Bloxstrap.Resources"
       xmlns:local="clr-namespace:Bloxstrap.UI.Elements.Installer.Pages"
-      mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="620"
+      mc:Ignorable="d"
+      d:DesignHeight="480" d:DesignWidth="880"
       Title="CompletionPage"
       Scrollable="True"
       Loaded="UiPage_Loaded">
 
-    <StackPanel Margin="0,0,8,8">
-        <StackPanel Orientation="Horizontal">
-            <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="36" VerticalAlignment="Center" Margin="0,0,14,0"
-                           Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock FontSize="28" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Completion_Title}" />
-            </StackPanel>
-        </StackPanel>
-        <TextBlock FontSize="14" Text="{x:Static resources:Strings.Installer_Completion_Text}" TextWrapping="Wrap" Margin="0,14,0,0"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <StackPanel Margin="0,8,0,8">
+        <Border Width="58" Height="58" CornerRadius="29" HorizontalAlignment="Left"
+                Background="#1A5ED69B" BorderBrush="#385ED69B" BorderThickness="1.5" Margin="0,0,0,16">
+            <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{StaticResource LsOkFg}" />
+        </Border>
 
-        <ui:CardAction Margin="0,24,0,0" Padding="18,14" Icon="Play24" Command="{Binding LaunchRobloxCommand, Mode=OneTime}">
-            <StackPanel>
-                <TextBlock FontSize="15" FontWeight="Medium" Text="{x:Static resources:Strings.Installer_Completion_Launch_Title}" />
-                <TextBlock Margin="0,3,0,0" FontSize="12.5" Text="{x:Static resources:Strings.Installer_Completion_Launch_Description}" Padding="0,0,16,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-        </ui:CardAction>
+        <TextBlock FontSize="26" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_InstallDone}" />
+        <TextBlock FontSize="12.5" Text="{x:Static resources:Strings.Installer_Completion_Text}" TextWrapping="Wrap" Margin="0,10,0,0"
+                   Foreground="{StaticResource LsText2}" LineHeight="20" />
 
-        <ui:CardAction Margin="0,10,0,0" Padding="18,14" Icon="Settings24" Command="{Binding LaunchSettingsCommand, Mode=OneTime}">
-            <StackPanel>
-                <TextBlock FontSize="15" FontWeight="Medium" Text="{x:Static resources:Strings.Installer_Completion_Settings_Title}" />
-                <TextBlock Margin="0,3,0,0" FontSize="12.5" Text="{x:Static resources:Strings.Installer_Completion_Settings_Description}" Padding="0,0,16,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-        </ui:CardAction>
+        <UniformGrid Columns="2" Margin="0,22,0,0">
+            <Button Margin="0,0,10,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Style="{StaticResource LsGhostButton}" Padding="18,14"
+                    Command="{Binding LaunchRobloxCommand, Mode=OneTime}">
+                <StackPanel>
+                    <TextBlock FontSize="14.5" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Completion_Launch_Title}" />
+                    <TextBlock Margin="0,5,0,0" FontSize="12" TextWrapping="Wrap"
+                               Text="{x:Static resources:Strings.Installer_Completion_Launch_Description}" Foreground="{StaticResource LsText2}" />
+                </StackPanel>
+            </Button>
+
+            <Button Margin="10,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Style="{StaticResource LsGhostButton}" Padding="18,14"
+                    Command="{Binding LaunchSettingsCommand, Mode=OneTime}">
+                <StackPanel>
+                    <TextBlock FontSize="14.5" FontWeight="SemiBold" Text="{x:Static resources:Strings.Installer_Completion_Settings_Title}" />
+                    <TextBlock Margin="0,5,0,0" FontSize="12" TextWrapping="Wrap"
+                               Text="{x:Static resources:Strings.Installer_Completion_Settings_Description}" Foreground="{StaticResource LsText2}" />
+                </StackPanel>
+            </Button>
+        </UniformGrid>
     </StackPanel>
 </ui:UiPage>

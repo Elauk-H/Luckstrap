@@ -3,6 +3,7 @@ using Wpf.Ui.Controls.Interfaces;
 using Wpf.Ui.Mvvm.Contracts;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Media;
 
 using Bloxstrap.UI.ViewModels.Installer;
 using Bloxstrap.UI.Elements.Installer.Pages;
@@ -87,6 +88,12 @@ namespace Bloxstrap.UI.Elements.Installer
             DataContext = _viewModel;
             InitializeComponent();
 
+            Loaded += (_, _) =>
+            {
+                UpdateLangButtons();
+                UpdateSteps();
+            };
+
             App.Logger.WriteLine("MainWindow", "Initializing installer window");
 
             Closing += new CancelEventHandler(MainWindow_Closing);
@@ -100,6 +107,7 @@ namespace Bloxstrap.UI.Elements.Installer
                 RootFrame.IsEnabled = false;
                 RootStatusBar.IsEnabled = false;
                 InstallProgress.Visibility = Visibility.Visible;
+                UpdateSteps();
                 InstallStage.Text = Strings.Installer_Install_Title;
                 var progress = new Progress<int>(stage =>
                 {
@@ -121,6 +129,7 @@ namespace Bloxstrap.UI.Elements.Installer
                 {
                     _installing = false;
                     InstallProgress.Visibility = Visibility.Collapsed;
+                    UpdateSteps();
                     RootFrame.IsEnabled = true;
                     RootStatusBar.IsEnabled = true;
                 }
@@ -181,7 +190,109 @@ namespace Bloxstrap.UI.Elements.Installer
         {
             _currentPage = pageType;
             NextPageCallback = null;
-            return RootNavigation.Navigate(pageType);
+            bool navigated = RootNavigation.Navigate(pageType);
+            UpdateSteps();
+            return navigated;
+        }
+
+        private static Brush HexBrush(string hex) => (Brush)new BrushConverter().ConvertFromString(hex)!;
+
+        private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                WindowState = WindowState == System.Windows.WindowState.Maximized
+                    ? System.Windows.WindowState.Normal
+                    : System.Windows.WindowState.Maximized;
+                return;
+            }
+
+            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
+            {
+                try { DragMove(); } catch (System.InvalidOperationException) { }
+            }
+        }
+
+        private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = System.Windows.WindowState.Minimized;
+
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void ZhLang_Click(object sender, RoutedEventArgs e)
+        {
+            ChangeLanguage("zh-CN");
+            UpdateLangButtons();
+        }
+
+        private void EnLang_Click(object sender, RoutedEventArgs e)
+        {
+            ChangeLanguage("en");
+            UpdateLangButtons();
+        }
+
+        private void UpdateLangButtons()
+        {
+            if (ZhLangBtn is null || EnLangBtn is null)
+                return;
+
+            string loc = App.Settings.Prop.Locale ?? "";
+            bool zh = loc.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+
+            ZhLangBtn.Background = zh ? HexBrush("#2E5ED6C4") : Brushes.Transparent;
+            ZhLangBtn.Foreground = zh ? HexBrush("#5ED6C4") : HexBrush("#B0FFFFFF");
+            ZhLangBtn.FontWeight = zh ? FontWeights.SemiBold : FontWeights.Normal;
+
+            EnLangBtn.Background = !zh ? HexBrush("#2E5ED6C4") : Brushes.Transparent;
+            EnLangBtn.Foreground = !zh ? HexBrush("#5ED6C4") : HexBrush("#B0FFFFFF");
+            EnLangBtn.FontWeight = !zh ? FontWeights.SemiBold : FontWeights.Normal;
+        }
+
+        private void UpdateSteps()
+        {
+            if (StepCircle1 is null)
+                return;
+
+            int active = _installing ? 2
+                : _currentPage == typeof(CompletionPage) ? 3
+                : _currentPage == typeof(InstallPage) ? 1 : 0;
+
+            var circles = new[] { StepCircle1, StepCircle2, StepCircle3, StepCircle4 };
+            var nums = new[] { StepNum1, StepNum2, StepNum3, StepNum4 };
+            var labels = new[] { StepText1, StepText2, StepText3, StepText4 };
+            var lines = new[] { StepLine1, StepLine2, StepLine3 };
+
+            Brush accent = (Brush)FindResource("SystemAccentColorPrimaryBrush");
+            Brush onAccent = (Brush)FindResource("TextOnAccentFillColorPrimaryBrush");
+
+            for (int i = 0; i < circles.Length; i++)
+            {
+                if (i < active)
+                {
+                    circles[i].Background = HexBrush("#225ED69B");
+                    circles[i].BorderBrush = HexBrush("#555ED69B");
+                    nums[i].Text = "\u2713";
+                    nums[i].Foreground = HexBrush("#5ED69B");
+                    labels[i].Foreground = HexBrush("#D6FFFFFF");
+                }
+                else if (i == active)
+                {
+                    circles[i].Background = accent;
+                    circles[i].BorderBrush = accent;
+                    nums[i].Text = (i + 1).ToString();
+                    nums[i].Foreground = onAccent;
+                    labels[i].Foreground = Brushes.White;
+                }
+                else
+                {
+                    circles[i].Background = Brushes.Transparent;
+                    circles[i].BorderBrush = HexBrush("#33FFFFFF");
+                    nums[i].Text = (i + 1).ToString();
+                    nums[i].Foreground = HexBrush("#8CFFFFFF");
+                    labels[i].Foreground = HexBrush("#99FFFFFF");
+                }
+            }
+
+            for (int i = 0; i < lines.Length; i++)
+                lines[i].Background = i < active ? accent : HexBrush("#26FFFFFF");
         }
 
         public void SetPageService(IPageService pageService) => RootNavigation.PageService = pageService;

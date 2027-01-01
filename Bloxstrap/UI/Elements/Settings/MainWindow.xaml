@@ -50,10 +50,8 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
-                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource SystemAccentColorPrimaryBrush}">
-                    <TextBlock Text="L" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                </Border>
+                <Image Width="26" Height="26" Source="pack://application:,,,/Luckstrap.ico"
+                       RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
                 <TextBlock Text="Luckstrap" FontSize="14.5" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
                 <Border Style="{StaticResource LsAccentPill}" Margin="10,0,0,0" VerticalAlignment="Center" Padding="8,2">
                     <TextBlock x:Name="VersionTag" Text="1.1 Beta" FontSize="11" FontWeight="SemiBold" />
