@@ -1,0 +1,20 @@
+<UserControl x:Class="Bloxstrap.UI.Elements.Dialogs.OverlayTimeControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource LsText1}" UseLayoutRounding="True">
+    <Grid Margin="4,0">
+        <StackPanel x:Name="ClockFace" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock x:Name="OverlayClock" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="33" FontWeight="SemiBold"
+                       Foreground="{DynamicResource LsText1}" Typography.NumeralAlignment="Tabular" TextAlignment="Center" />
+            <TextBlock x:Name="OverlayDate" Foreground="{DynamicResource LsText2}" FontSize="12.5" TextAlignment="Center" />
+        </StackPanel>
+        <StackPanel x:Name="StopwatchFace" Visibility="Collapsed" VerticalAlignment="Center">
+            <TextBlock x:Name="TimerValue" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,9" TextAlignment="Center"
+                       Foreground="{DynamicResource LsText1}" Typography.NumeralAlignment="Tabular" />
+            <UniformGrid Columns="2">
+                <Button x:Name="TimerStart" Style="{StaticResource LsPrimaryButton}" Padding="6,6" Margin="0,0,4,0" Click="ToggleTimer" />
+                <Button x:Name="TimerReset" Style="{StaticResource LsGhostButton}" Padding="6,6" Margin="4,0,0,0" Click="ResetTimer" />
+            </UniformGrid>
+        </StackPanel>
+    </Grid>
+</UserControl>

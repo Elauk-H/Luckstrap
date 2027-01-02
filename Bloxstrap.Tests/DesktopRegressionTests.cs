@@ -222,6 +222,34 @@ public class DesktopRegressionTests
     }
 
     [Fact]
+    public void FloatingToolsUseTheGameClientBoundsAndNeverEscapeWhenTheGameMoves()
+    {
+        var work = new System.Windows.Rect(200, 100, 800, 600);
+        var partial = new System.Windows.Rect(-100, 118, 850, 525);
+        Assert.Equal(new System.Windows.Rect(200, 118, 550, 525), UI.Elements.Dialogs.GameOverlayWindow.VisibleGameArea(work, partial));
+        Assert.Equal(work, UI.Elements.Dialogs.GameOverlayWindow.VisibleGameArea(work, System.Windows.Rect.Empty));
+        Assert.Equal(work, UI.Elements.Dialogs.GameOverlayWindow.VisibleGameArea(work, new System.Windows.Rect(0,0,50,60)));
+    }
+
+    [Fact]
+    public void MismatchedLauncherIsDetectedOnlyForDesktopPayloads()
+    {
+        using var temp = new TestFolder();
+        var folder = temp.Sub("mixed");
+        string exe = Path.Combine(folder, "Luckstrap.exe"), fxr = Path.Combine(folder, "hostfxr.dll");
+        File.WriteAllText(exe, "desktop");
+        File.WriteAllText(fxr, "runtime");
+        Assert.False(Filesystem.HasMismatchedDesktopHost(folder));
+        File.WriteAllLines(Path.Combine(folder, "Luckstrap.payload"), new[] {
+            Integrations.UpdateService.ComputeSha256(exe) + "  Luckstrap.exe",
+            Integrations.UpdateService.ComputeSha256(fxr) + "  hostfxr.dll" });
+        Assert.False(Filesystem.HasMismatchedDesktopHost(folder));
+        File.WriteAllText(exe, "lite");
+        Assert.True(Filesystem.HasMismatchedDesktopHost(folder));
+        Assert.Equal("lite", File.ReadAllText(exe));
+    }
+
+    [Fact]
     public void MixedLiteOverDesktopRetiresOnlyMatchingPayloadAndKeepsSettings()
     {
         using var temp = new TestFolder();

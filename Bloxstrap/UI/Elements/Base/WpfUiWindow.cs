@@ -14,7 +14,12 @@ namespace Bloxstrap.UI.Elements.Base
 
         public WpfUiWindow()
         {
-            ApplyTheme();
+            // Tool windows share the toolbar's palette. Do not reload all application
+            // dictionaries every time another widget becomes visible.
+            if (this is Dialogs.OverlayWidgetWindow && Application.Current.Windows.OfType<Dialogs.GameOverlayWindow>().Any())
+                ApplyWindowMaterial();
+            else
+                ApplyTheme();
         }
 
         /// <summary>
@@ -23,11 +28,9 @@ namespace Bloxstrap.UI.Elements.Base
         /// </summary>
         public static void ApplyThemeToAllWindows()
         {
-            foreach (Window window in System.Windows.Application.Current.Windows)
-            {
-                if (window is WpfUiWindow themed)
-                    themed.ApplyTheme();
-            }
+            RefreshThemeResources();
+            foreach (var window in Application.Current.Windows.OfType<WpfUiWindow>().ToArray())
+                window.ApplyWindowMaterial();
         }
 
         /// <summary>
@@ -93,6 +96,11 @@ namespace Bloxstrap.UI.Elements.Base
         public void ApplyTheme()
         {
             ApplyThemeResources(_themeService);
+            ApplyWindowMaterial();
+        }
+
+        private void ApplyWindowMaterial()
+        {
             var (bgColor, isDark) = ResolveCurrentBackgroundColor();
             Enums.BackdropMode mode = App.Settings.Prop.BackdropMode;
 

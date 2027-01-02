@@ -5,63 +5,66 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Bloxstrap.Integrations;
 
 namespace Bloxstrap.UI.Elements.Dialogs;
 
+// The toolbar owns the session, not the other HWNDs. A hidden WPF owner would also
+// hide its locked tools, so each tool has its own top-level window and lifetime.
 public partial class GameOverlayWindow
 {
     private const int PanelKey = 2;
-    private const uint TildeKey = 0xC0;
-    private const uint ShiftNoRepeat = 0x4004;
+    private const uint TildeKey = 0xC0, ShiftNoRepeat = 0x4004;
     private const int WmHotKey = 0x0312;
     private static GameOverlayWindow? _preview;
     private readonly int _gameId;
     private readonly ActivityWatcher? _activity;
-    private readonly Stopwatch _stopwatch = new();
+    private readonly OverlayLayoutStore _layout;
     private readonly DispatcherTimer _focus = new() { Interval = TimeSpan.FromMilliseconds(150) };
-    private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly DispatcherTimer _save = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(240) };
+    private readonly List<Widget> _widgets = new();
+    private readonly Widget _ballTool, _browserTool;
     private HwndSource? _source;
     private ServerOverlayWindow? _ball;
-    private OverlayBrowserControl? _browser;
     private IntPtr _gameWindow;
-    private bool _registered, _ending, _updating, _hubOpen, _foreground;
+    private bool _registered, _ending, _updating, _hubOpen, _foreground, _dragging;
     private long _retryAt;
+    private int _saveFailures;
     private Rect _area = SystemParameters.WorkArea;
-    private readonly List<Widget> _widgets = new();
     private static string Local(string zh, string en) => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? zh : en;
 
-    private sealed record Widget(string Id, CheckBox Switch, CheckBox Pin, ContentControl? Slot, FrameworkElement? Control, Size Size)
+    private sealed class Widget(string id, CheckBox button, string title, Size size)
     {
-        public OverlayWidgetWindow? Host { get; set; }
-        public bool Enabled => Switch.IsChecked == true;
-        public bool Pinned => Pin.IsChecked == true;
+        internal readonly string Id = id;
+        internal readonly CheckBox Button = button;
+        internal readonly string Title = title;
+        internal readonly Size Size = size;
+        internal bool Enabled => Button.IsChecked == true;
+        internal bool Locked;
+        internal OverlayWidgetWindow? Host;
     }
 
     internal GameOverlayWindow(int gameId, ActivityWatcher? activity = null)
     {
         _gameId = gameId;
         _activity = activity;
+        // Preview and gameplay never overwrite one another's choices or register duplicate shortcuts.
+        _layout = new OverlayLayoutStore(Path.Combine(Paths.Base, gameId == 0 ? "OverlayLayout.preview.json" : "OverlayLayout.json"));
         InitializeComponent();
-        Title = "Luckstrap · " + Local("游戏主控", "Game controls");
-        WindowLabel.Text = gameId == 0 ? Local("游戏主控预览", "Game controls preview") : Local("游戏主控", "Game controls");
-        HideHub.Content = Local("收起", "Hide") + (gameId == 0 ? "   Esc" : "   Shift + ~");
-        WidgetLabel.Text = Local("显示组件", "Widgets");
-        PinLabel.Text = Local("常驻", "Pin");
-        ShowMusic.Content = Local("显示音乐", "Show music");
-        TimerReset.Content = Local("重置", "Reset");
+        Title = "Luckstrap · " + (gameId == 0 ? Local("工具条预览", "Toolbar preview") : Local("游戏工具条", "Game toolbar"));
         Describe(ResetLayout, Local("重置窗口位置", "Reset window positions"));
-        Describe(CloseGameOverlay, gameId == 0 ? Local("结束预览", "End preview") : Local("收起主控，保留常驻组件", "Hide controls and keep pinned widgets"));
-        BallWidget.IsChecked = PinBall.IsChecked = gameId > 0 && App.Settings.Prop.ShowServerOverlay;
-        Add(new("Music", MusicWidget, PinMusic, MusicSlot, Music, new Size(510, 410)), Local("音乐", "Music"));
-        Add(new("Browser", BrowserWidget, PinBrowser, null, null, new Size(780, 540)), Local("浏览器", "Browser"));
-        Add(new("Ball", BallWidget, PinBall, null, null, default), Local("性能悬浮球", "Performance ball"));
-        Add(new("Clock", ClockWidget, PinClock, ClockSlot, ClockBody, new Size(216, 128)), Local("时钟", "Clock"));
-        Add(new("Timer", TimerWidget, PinTimer, TimerSlot, TimerBody, new Size(230, 148)), Local("秒表", "Stopwatch"));
-        Music.OpenInBrowser += OpenSong;
-        _clock.Tick += (_, _) => RefreshTime();
-        RefreshTime();
+        Describe(HideHub, Local("收起工具条，保留锁定窗口", "Hide toolbar and keep locked windows") + "  (Shift + ~ / Esc)");
+        Describe(CloseGameOverlay, Local("结束预览", "End preview"));
+        if (gameId != 0) CloseGameOverlay.Visibility = Visibility.Collapsed;
+        Add("Music", MusicWidget, Local("音乐", "Music"), 470, 380);
+        _browserTool = Add("Browser", BrowserWidget, Local("浏览器", "Browser"), 780, 540);
+        _ballTool = Add("Ball", BallWidget, Local("性能球", "Stats"), 72, 72);
+        Add("Clock", ClockWidget, Local("时钟", "Clock"), 216, 128);
+        Add("Timer", TimerWidget, Local("秒表", "Timer"), 230, 148);
+        _save.Tick += (_, _) => FlushLayout();
+        ArrangeArea(_area);
     }
 
     private static void Describe(FrameworkElement element, string label)
@@ -69,36 +72,38 @@ public partial class GameOverlayWindow
         element.ToolTip = label;
         AutomationProperties.SetName(element, label);
     }
-    private void Add(Widget item, string name)
+
+    private Widget Add(string id, CheckBox button, string title, double width, double height)
     {
+        var item = new Widget(id, button, title, new Size(width, height));
         _widgets.Add(item);
-        item.Switch.Content = name;
-        Describe(item.Switch, name);
-        Describe(item.Pin, Local("常驻", "Pin ") + name + Local("，收起主控后继续显示", " after hiding the controls"));
-        item.Pin.IsEnabled = item.Enabled;
-        item.Switch.Checked += WidgetChanged;
-        item.Switch.Unchecked += WidgetChanged;
-        item.Pin.Checked += WidgetChanged;
-        item.Pin.Unchecked += WidgetChanged;
-    }
-    private void WidgetChanged(object sender, RoutedEventArgs e)
-    {
-        if (_ending || _updating) return;
-        ShowWidgets();
-        if (sender == BrowserWidget && BrowserWidget.IsChecked == true)
-            _widgets.First(w => w.Switch == BrowserWidget).Host?.Activate();
+        button.Content = title;
+        Describe(button, title);
+        var saved = _layout.Get(id);
+        bool defaultBall = id == "Ball" && _gameId > 0 && App.Settings.Prop.ShowServerOverlay;
+        button.IsChecked = saved?.Enabled ?? defaultBall;
+        item.Locked = saved?.Locked ?? defaultBall;
+        button.Checked += (_, _) => ChangeSelection(item);
+        button.Unchecked += (_, _) => ChangeSelection(item);
+        return item;
     }
 
     internal static void ShowPreview(Window? owner)
     {
         if (owner is null) return;
         if (_preview is { } current) { current.OpenHub(); return; }
-        var window = new GameOverlayWindow(0) { Owner = owner };
+        var window = new GameOverlayWindow(0) { Owner = owner, _foreground = true };
         _preview = window;
-        window.Closed += (_, _) => _preview = null;
-        window._foreground = true;
-        window.ArrangeArea(SystemParameters.WorkArea);
+        owner.PreviewKeyDown += window.OnPreviewShortcut;
+        window.Closed += (_, _) => { owner.PreviewKeyDown -= window.OnPreviewShortcut; _preview = null; };
         window.OpenHub();
+    }
+
+    private void OnPreviewShortcut(object sender, KeyEventArgs e)
+    {
+        if (_ending || _gameId != 0 || e.Key != Key.Oem3 || Keyboard.Modifiers != ModifierKeys.Shift) return;
+        e.Handled = true;
+        if (!e.IsRepeat) ToggleHub();
     }
 
     internal void Listen()
@@ -107,8 +112,7 @@ public partial class GameOverlayWindow
         _source = HwndSource.FromHwnd(new WindowInteropHelper(this).EnsureHandle());
         if (_source is null) return;
         _source.AddHook(HandleMessage);
-        ArrangeArea(SystemParameters.WorkArea);
-        // The server ball owns its own shortcut even when it starts hidden.
+        // Ctrl+Shift+L must work even when no tools have been opened yet.
         new WindowInteropHelper(GetBall()).EnsureHandle();
         _focus.Tick += SyncHotkey;
         SyncHotkey(null, EventArgs.Empty);
@@ -121,58 +125,122 @@ public partial class GameOverlayWindow
         var ball = _gameId == 0 ? ServerOverlayWindow.CreateBallPreview() : new ServerOverlayWindow(_activity, _gameId);
         _ball = ball;
         ball.SetGameArea(_area);
+        if (_layout.Get("Ball") is { } saved) ball.BallOffset = new Vector(saved.X, saved.Y);
+        ball.AttachHub(() => BallWidget.IsChecked = false);
+        BindLock(_ballTool, ball.KeepBall);
+        ball.PositionCommitted += () => Remember(_ballTool);
+        ball.KeyDown += OnKey;
         ball.ToggleRequested += () =>
         {
-            if (!_foreground || _ending) return;
-            bool show = !ball.IsVisible;
-            _updating = true;
-            BallWidget.IsChecked = show;
-            PinBall.IsChecked = show && (!_hubOpen || PinBall.IsChecked == true);
-            _updating = false;
-            ShowWidgets();
+            if (_ending || !_foreground) return;
+            if (ball.IsVisible) BallWidget.IsChecked = false;
+            else Enable(_ballTool, lockIfHidden: true);
         };
-        ball.Closed += (_, _) => { _ball = null; if (!_ending) BallWidget.IsChecked = false; };
+        ball.Closed += (_, _) =>
+        {
+            _ball = null;
+            if (!_ending) BallWidget.IsChecked = false;
+        };
         return ball;
+    }
+
+    private void BindLock(Widget item, CheckBox control)
+    {
+        control.IsChecked = item.Locked;
+        void Changed(object sender, RoutedEventArgs e)
+        {
+            if (_updating || _ending || !item.Enabled) return;
+            item.Locked = control.IsChecked == true;
+            Remember(item);
+            ShowWidgets();
+        }
+        control.Checked += Changed;
+        control.Unchecked += Changed;
     }
 
     private OverlayWidgetWindow GetHost(Widget item)
     {
         if (item.Host is { } existing) return existing;
-        var host = new OverlayWidgetWindow(item.Switch.Content.ToString()!, item.Id, () => item.Switch.IsChecked = false);
-        item.Host = host;
-        host.Keep.IsChecked = item.Pinned;
-        host.Keep.Checked += (_, _) => { if (!_updating) item.Pin.IsChecked = true; };
-        host.Keep.Unchecked += (_, _) => { if (!_updating) item.Pin.IsChecked = false; };
-        host.KeyDown += OnKey;
-        if (item.Switch == BrowserWidget) host.Body.Content = _browser = new OverlayBrowserControl();
-        PlaceHost(item);
-        return host;
-    }
-
-    private void PlaceHost(Widget item)
-    {
-        var point = item.Id switch
+        var host = new OverlayWidgetWindow(item.Title, item.Id, () => item.Button.IsChecked = false);
+        try
         {
-            "Clock" => new Point(_area.Right - item.Size.Width - 18, _area.Top + 24),
-            "Timer" => new Point(_area.Right - item.Size.Width - 18, _area.Bottom - item.Size.Height - 24),
-            "Music" => new Point(_area.Left + 22, _area.Bottom - item.Size.Height - 22),
-            _ => new Point(_area.Left + 18, _area.Top + 32)
-        };
-        item.Host?.Place(_area, point, item.Size);
+            host.Body.Content = item.Id switch
+            {
+                "Music" => new OverlayMusicControl(),
+                "Browser" => new OverlayBrowserControl(),
+                "Clock" => new OverlayTimeControl(false),
+                "Timer" => new OverlayTimeControl(true),
+                _ => throw new ArgumentOutOfRangeException(nameof(item))
+            };
+            if (host.Body.Content is OverlayMusicControl music) music.OpenInBrowser += OpenSong;
+            BindLock(item, host.Keep);
+            host.PositionCommitted += () => Remember(item);
+            host.KeyDown += OnKey;
+            PlaceHost(item, host);
+            item.Host = host;
+            return host;
+        }
+        catch
+        {
+            (host.Body.Content as IDisposable)?.Dispose();
+            host.EndSession();
+            throw;
+        }
     }
 
-    internal static Point Fit(Rect area, double left, double top, double width, double height) =>
-        new(Math.Clamp(left, area.Left, Math.Max(area.Left, area.Right - width)),
-            Math.Clamp(top, area.Top, Math.Max(area.Top, area.Bottom - height)));
-    private void ArrangeArea(Rect area)
+    private void CloseTool(Widget item)
     {
-        _area = area;
-        Width = Math.Min(820, Math.Max(1, area.Width - 16));
-        Height = Math.Min(480, Math.Max(1, area.Height - 16));
-        Left = area.Left + (area.Width - Width) / 2;
-        Top = area.Top + (area.Height - Height) / 2;
-        foreach (var item in _widgets) PlaceHost(item);
-        _ball?.SetGameArea(area);
+        if (item == _ballTool)
+        {
+            _ball?.CollapseToBall();
+            if (_ball is not null) _ball.KeepBall.IsChecked = false;
+            return;
+        }
+        if (item.Host is not { } host) return;
+        item.Host = null;
+        if (host.Body.Content is OverlayMusicControl music) music.OpenInBrowser -= OpenSong;
+        (host.Body.Content as IDisposable)?.Dispose();
+        host.EndSession();
+    }
+
+    private void ChangeSelection(Widget item)
+    {
+        if (_ending || _updating) return;
+        if (!item.Enabled)
+        {
+            // × is an explicit close: save the final position before destroying its content.
+            item.Locked = false;
+            Remember(item);
+            CloseTool(item);
+        }
+        ShowWidgets();
+        if (!item.Enabled) return;
+        Remember(item);
+        if (item.Host is { IsVisible: true } host)
+        {
+            host.Activate();
+            if (host.Body.Content is OverlayMusicControl music) music.CloudQuery.Focus();
+            if (host.Body.Content is OverlayBrowserControl browser) browser.BrowserAddress.Focus();
+        }
+    }
+
+    private void Enable(Widget item, bool lockIfHidden)
+    {
+        if (lockIfHidden && !_hubOpen) item.Locked = true;
+        if (!item.Enabled) item.Button.IsChecked = true;
+        else { ShowWidgets(); Remember(item); }
+    }
+
+    private void OpenSong(Uri address)
+    {
+        if (_ending || !address.IsAbsoluteUri || address.Scheme != Uri.UriSchemeHttps ||
+            address.Host != "music.163.com" || !address.IsDefaultPort || address.UserInfo.Length != 0) return;
+        Enable(_browserTool, lockIfHidden: true);
+        if (_browserTool.Host is { } host && host.Body.Content is OverlayBrowserControl browser)
+        {
+            host.Activate();
+            browser.OpenAddress(address);
+        }
     }
 
     internal static bool ShouldShow(bool hub, bool enabled, bool pinned, bool foreground) =>
@@ -181,11 +249,17 @@ public partial class GameOverlayWindow
     private static void SetVisible(Window? window, bool show)
     {
         if (window is null || window.IsVisible == show) return;
-        if (show) window.Show(); else window.Hide();
+        if (!show) { window.Hide(); return; }
+        window.Show();
+        // Animate only WPF content, not the native surface or the WebView2 child HWND.
+        if (window is Base.WpfUiWindow && window.Content is Grid root &&
+            SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && !App.Settings.Prop.WPFSoftwareRender)
+        {
+            root.BeginAnimation(OpacityProperty, new DoubleAnimation(.80, 1, TimeSpan.FromMilliseconds(115))
+            { FillBehavior = FillBehavior.Stop, EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+        }
     }
 
-    // Transfer the same controls instead of constructing duplicate players or timers. Floating
-    // windows have no WPF Owner: hiding an owner would also hide its pinned child windows.
     private void ShowWidgets()
     {
         if (_updating || _ending) return;
@@ -194,73 +268,147 @@ public partial class GameOverlayWindow
         {
             foreach (var item in _widgets)
             {
-                item.Pin.IsEnabled = item.Enabled;
-                if (!item.Enabled) item.Pin.IsChecked = false;
-                bool visible = ShouldShow(_hubOpen, item.Enabled, item.Pinned, _foreground);
-                if (item.Switch == BallWidget)
+                bool visible = ShouldShow(_hubOpen, item.Enabled, item.Locked, _foreground);
+                try
                 {
-                    SetVisible(visible ? GetBall() : _ball, visible);
-                    continue;
-                }
-                bool floating = item.Slot is null || item.Pinned;
-                if (item.Slot is { } slot)
-                {
-                    if (floating)
+                    if (item == _ballTool)
                     {
-                        if (slot.Content is not null) slot.Content = null;
-                        var host = GetHost(item);
-                        if (host.Body.Content is null) host.Body.Content = item.Control;
+                        if (visible) GetBall().KeepBall.IsChecked = item.Locked;
+                        SetVisible(_ball, visible);
                     }
                     else
                     {
-                        if (item.Host is { } old && old.Body.Content is not null) old.Body.Content = null;
-                        if (slot.Content is null) slot.Content = item.Control;
+                        if (visible) GetHost(item).Keep.IsChecked = item.Locked;
+                        SetVisible(item.Host, visible);
                     }
-                    slot.Visibility = !floating && item.Enabled ? Visibility.Visible : Visibility.Collapsed;
                 }
-                if (visible && floating) GetHost(item);
-                if (item.Host is { } existing)
+                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or System.Windows.Markup.XamlParseException)
                 {
-                    existing.Keep.IsChecked = item.Pinned;
-                    SetVisible(existing, visible && floating);
+                    App.Logger.WriteException("Overlay::" + item.Id, ex);
+                    item.Button.IsChecked = false;
+                    item.Locked = false;
+                    item.Button.ToolTip = Local("窗口打开失败，请重试。", "Unable to show this window. Try again.");
                 }
             }
-            bool detached = PinMusic.IsChecked == true;
-            ShowMusic.Visibility = MusicSlot.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-            ShowMusic.Content = detached ? Local("将音乐收回主控", "Dock music here") : Local("显示音乐", "Show music");
-            if (_foreground && (_hubOpen || PinTimer.IsChecked == true || PinClock.IsChecked == true))
-            { RefreshTime(); _clock.Start(); }
-            else _clock.Stop();
         }
         finally { _updating = false; }
     }
 
-    private void OpenSong(Uri address)
+    // Save offsets relative to the game, not global desktop coordinates. The ball is
+    // right-anchored so it stays on the right after moving to a different monitor.
+    private void Remember(Widget item)
     {
-        if (_ending || !address.IsAbsoluteUri || address.Scheme != Uri.UriSchemeHttps || address.Host != "music.163.com" || !address.IsDefaultPort) return;
-        BrowserWidget.IsChecked = true;
-        if (!_hubOpen) PinBrowser.IsChecked = true;
-        ShowWidgets();
-        _browser?.OpenAddress(address);
-        _widgets.First(w => w.Switch == BrowserWidget).Host?.Activate();
+        if (_ending) return;
+        if (item == _ballTool && _ball is { } ball)
+            _layout.Set(item.Id, new(item.Enabled, item.Locked, ball.BallOffset.X, ball.BallOffset.Y));
+        else if (item.Host is { } host)
+            _layout.Set(item.Id, new(item.Enabled, item.Locked, host.Left - _area.Left, host.Top - _area.Top));
+        else return;
+        ScheduleSave();
     }
+    private void RememberToolbar()
+    {
+        _layout.Set("Hub", new(true, false, Left - _area.Left, Top - _area.Top));
+        ScheduleSave();
+    }
+    private void ScheduleSave()
+    {
+        _saveFailures = 0;
+        _save.Stop();
+        _save.Start();
+    }
+    private void FlushLayout()
+    {
+        _save.Stop();
+        if (_layout.Save()) return;
+        if (!_ending && ++_saveFailures <= 3) _save.Start();
+        else App.Logger.WriteLine(nameof(GameOverlayWindow), "Overlay layout could not be saved.");
+    }
+
+    internal static Point Fit(Rect area, double left, double top, double width, double height) =>
+        new(Math.Clamp(left, area.Left, Math.Max(area.Left, area.Right - width)),
+            Math.Clamp(top, area.Top, Math.Max(area.Top, area.Bottom - height)));
+
+    private Point DefaultPoint(Widget item) => item.Id switch
+    {
+        "Clock" => new(_area.Right - item.Size.Width - 18, _area.Top + 24),
+        "Timer" => new(_area.Right - item.Size.Width - 18, _area.Bottom - item.Size.Height - 20),
+        "Music" => new(_area.Left + 20, _area.Top + 94),
+        _ => new(_area.Left + Math.Max(18, (_area.Width - item.Size.Width) / 2), _area.Top + 118)
+    };
+    private void PlaceHost(Widget item, OverlayWidgetWindow host)
+    {
+        var point = _layout.Get(item.Id) is { } saved ? new Point(_area.Left + saved.X, _area.Top + saved.Y) : DefaultPoint(item);
+        host.Place(_area, point, new Size(item.Size.Width, Math.Min(item.Size.Height, Math.Max(100, _area.Height - 100))));
+    }
+    private void ArrangeArea(Rect area, bool reset = false)
+    {
+        _area = area;
+        Width = Math.Min(480, area.Width);
+        Height = Math.Min(60, area.Height);
+        var saved = reset ? null : _layout.Get("Hub");
+        var pos = Fit(area, area.Left + (saved?.X ?? (area.Width - Width) / 2), area.Top + (saved?.Y ?? 16), Width, Height);
+        Left = pos.X;
+        Top = pos.Y;
+        if (reset) RememberToolbar();
+        foreach (var item in _widgets)
+        {
+            if (item == _ballTool) continue;
+            if (reset)
+            {
+                var point = DefaultPoint(item);
+                _layout.Set(item.Id, new(item.Enabled, item.Locked, point.X - area.Left, point.Y - area.Top));
+            }
+            if (item.Host is { } host) PlaceHost(item, host);
+        }
+        _ball?.SetGameArea(area);
+        if (reset)
+        {
+            _ball?.ResetBallPosition();
+            _layout.Set("Ball", new(_ballTool.Enabled, _ballTool.Locked, 18, 172));
+            ScheduleSave();
+        }
+    }
+
+    private void ToggleHub() { if (_hubOpen) CollapseHub(); else OpenHub(); }
     private void OpenHub()
     {
+        if (_ending) return;
         _hubOpen = true;
-        Show();
+        SetVisible(this, true);
         ShowWidgets();
         Activate();
     }
     private void CollapseHub()
     {
+        if (_ending || !_hubOpen) return;
         _hubOpen = false;
-        Hide();
+        SetVisible(this, false);
         ShowWidgets();
         if (_gameId == 0 || _gameWindow == IntPtr.Zero) return;
         GetWindowThreadProcessId(_gameWindow, out int pid);
         if (pid == _gameId) SetForegroundWindow(_gameWindow);
     }
+
     internal static bool AllowPanelKey(int game, int foreground, bool panel) => game > 0 && (foreground == game || panel);
+    internal static Rect VisibleGameArea(Rect work, Rect client)
+    {
+        var visible = Rect.Intersect(work, client);
+        return visible.Width >= 320 && visible.Height >= 180 ? visible : work;
+    }
+
+    private Rect GetGameArea(IntPtr hwnd)
+    {
+        if (_source?.CompositionTarget is not { } target) return SystemParameters.WorkArea;
+        var bounds = System.Windows.Forms.Screen.FromHandle(hwnd).WorkingArea;
+        var scale = target.TransformFromDevice;
+        var work = new Rect(scale.Transform(new Point(bounds.Left, bounds.Top)), scale.Transform(new Point(bounds.Right, bounds.Bottom)));
+        NativePoint origin = default;
+        if (!GetClientRect(hwnd, out var client) || !ClientToScreen(hwnd, ref origin)) return work;
+        var topLeft = scale.Transform(new Point(origin.X, origin.Y));
+        var bottomRight = scale.Transform(new Point(origin.X + client.Right, origin.Y + client.Bottom));
+        return VisibleGameArea(work, new Rect(topLeft, bottomRight));
+    }
     private bool InForeground()
     {
         if (_source is null || _ending) return false;
@@ -270,13 +418,8 @@ public partial class GameOverlayWindow
         if (pid == _gameId)
         {
             _gameWindow = hwnd;
-            if (_source.CompositionTarget is { } target)
-            {
-                var bounds = System.Windows.Forms.Screen.FromHandle(hwnd).WorkingArea;
-                var scale = target.TransformFromDevice;
-                var work = new Rect(scale.Transform(new Point(bounds.Left, bounds.Top)), scale.Transform(new Point(bounds.Right, bounds.Bottom)));
-                if (_area != work) ArrangeArea(work);
-            }
+            var area = GetGameArea(hwnd);
+            if (_area != area) ArrangeArea(area);
         }
         bool ours = pid == Environment.ProcessId && (hwnd == _source.Handle || _ball?.IsActive == true || _widgets.Any(w => w.Host?.IsActive == true));
         return AllowPanelKey(_gameId, pid, ours);
@@ -284,19 +427,16 @@ public partial class GameOverlayWindow
     private void SyncHotkey(object? sender, EventArgs e)
     {
         if (_source is null || _ending) return;
-        bool current = InForeground();
-        if (!current)
+        if (!InForeground())
         {
             if (_registered) UnregisterHotKey(_source.Handle, PanelKey);
             _registered = false;
             var hwnd = GetForegroundWindow();
             GetWindowThreadProcessId(hwnd, out int pid);
-            // A native file picker belongs to this process. Leave its owner where it is.
             if (_foreground && hwnd != IntPtr.Zero && pid != Environment.ProcessId)
             {
-                _foreground = false;
-                _hubOpen = false;
-                Hide();
+                _foreground = _hubOpen = false;
+                SetVisible(this, false);
                 ShowWidgets();
             }
             return;
@@ -314,76 +454,66 @@ public partial class GameOverlayWindow
     {
         if (message != WmHotKey || wParam.ToInt64() != PanelKey || !_registered || !InForeground()) return IntPtr.Zero;
         handled = true;
-        if (_hubOpen) CollapseHub(); else OpenHub();
+        ToggleHub();
         return IntPtr.Zero;
     }
     private void OnKey(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || !_hubOpen) return;
+        OnPreviewShortcut(sender, e);
+        if (e.Handled || e.Key != Key.Escape || !_hubOpen) return;
         e.Handled = true;
         CollapseHub();
     }
     private void MoveWindow(object sender, MouseButtonEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed) return;
-        DragMove();
+        if (_ending || _dragging || e.LeftButton != MouseButtonState.Pressed) return;
+        e.Handled = true;
+        _dragging = true;
+        try { DragMove(); }
+        catch (InvalidOperationException) { return; }
+        finally { _dragging = false; if (_ending && IsLoaded) Close(); }
+        if (_ending) return;
         var point = Fit(_area, Left, Top, Width, Height);
         Left = point.X; Top = point.Y;
+        RememberToolbar();
     }
-    private void ShowMusic_Click(object sender, RoutedEventArgs e) { PinMusic.IsChecked = false; MusicWidget.IsChecked = true; }
     private void Hide_Click(object sender, RoutedEventArgs e) => CollapseHub();
-    private void Dismiss_Click(object sender, RoutedEventArgs e)
-    {
-        if (_gameId == 0) EndSession(); else CollapseHub();
-    }
-    private void ResetLayout_Click(object sender, RoutedEventArgs e)
-    {
-        ArrangeArea(_area);
-        _ball?.ResetBallPosition();
-    }
-    private void RefreshTime()
-    {
-        var now = DateTime.Now;
-        OverlayClock.Text = now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        OverlayDate.Text = now.ToString(Local("M月d日 dddd", "ddd, MMM d"), CultureInfo.CurrentUICulture);
-        var t = _stopwatch.Elapsed;
-        TimerValue.Text = $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
-        TimerStart.Content = _stopwatch.IsRunning ? Local("暂停", "Pause") : t == TimeSpan.Zero ? Local("开始", "Start") : Local("继续", "Resume");
-    }
-    private void ToggleTimer(object sender, RoutedEventArgs e)
-    {
-        if (_stopwatch.IsRunning) _stopwatch.Stop(); else _stopwatch.Start();
-        RefreshTime();
-    }
-    private void ResetTimer(object sender, RoutedEventArgs e) { _stopwatch.Reset(); RefreshTime(); }
+    private void Dismiss_Click(object sender, RoutedEventArgs e) { if (_gameId == 0) EndSession(); else CollapseHub(); }
+    private void ResetLayout_Click(object sender, RoutedEventArgs e) => ArrangeArea(_area, true);
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (_gameId > 0 && !_ending) { e.Cancel = true; CollapseHub(); }
+        if (_gameId > 0 && !_ending)
+        {
+            e.Cancel = true;
+            Dispatcher.InvokeAsync(CollapseHub);
+        }
         base.OnClosing(e);
     }
     internal void EndSession()
     {
         if (_ending) return;
         _ending = true;
-        Close();
+        if (!_dragging) Close();
     }
     protected override void OnClosed(EventArgs e)
     {
         _ending = true;
-        _focus.Stop(); _clock.Stop(); _stopwatch.Stop();
-        if (_source is not null)
+        _focus.Stop();
+        FlushLayout();
+        if (_source is { IsDisposed: false })
         {
             if (_registered) UnregisterHotKey(_source.Handle, PanelKey);
             _source.RemoveHook(HandleMessage);
-            _source = null;
         }
-        Music.OpenInBrowser -= OpenSong;
-        Music.Dispose();
-        _browser?.Dispose();
-        foreach (var item in _widgets) item.Host?.EndSession();
+        _source = null;
+        foreach (var item in _widgets) if (item.Host is not null) CloseTool(item);
         _ball?.Close();
         base.OnClosed(e);
     }
+    [StructLayout(LayoutKind.Sequential)] private struct NativePoint { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)] private struct NativeRect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr hwnd, out NativeRect rect);
+    [DllImport("user32.dll")] private static extern bool ClientToScreen(IntPtr hwnd, ref NativePoint point);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);

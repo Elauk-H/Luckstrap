@@ -122,8 +122,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             new("update", "SettingsStudioUpdate", $"Roblox Studio · {Strings.Studio_CheckUpdates}", Strings.Studio_CheckUpdates_Description,
                 () => App.Settings.Prop.StudioCheckForUpdates, v => App.Settings.Prop.StudioCheckForUpdates = (bool)v),
 
-            new("integration", "SettingsGameOverlay", Local("游戏主控面板", "Game controls"),
-                Local("下次进入游戏后按 Shift + ~。选择要常驻的音乐、时钟、秒表、浏览器或悬浮球。", "Press Shift + ~ next game to pin music, clock, stopwatch, browser or the performance ball."),
+            new("integration", "SettingsGameOverlay", Local("游戏悬浮工具条", "Game toolbar"),
+                Local("按 Shift + ~ 打开。拖动标题可移动小窗，点锁可常驻，点 × 可关闭。下次进入游戏生效。", "Shift + ~ toggles the toolbar. Drag a title to move, lock to keep visible, or use × to close. Applies next game."),
                 () => App.Settings.Prop.ShowGameOverlay, v => App.Settings.Prop.ShowGameOverlay = (bool)v,
                 ActionLabel: Strings.Set_PreviewBtn, ActionClick: () => global::Bloxstrap.UI.Elements.Dialogs.GameOverlayWindow.ShowPreview(Window.GetWindow(this))),
             new("integration", "SettingsActivityTracking", Strings.Set_ActivityTracking, Strings.Set_ActivityTrackingDesc,

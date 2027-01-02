@@ -25,7 +25,31 @@ namespace Bloxstrap.UI.Elements.Dialogs
         // Keep the initial right-hand lane below the clock (24 + 128), with a 20 DIP gap.
         private static readonly Vector DefaultBallOffset = new(18, 172);
         private Vector _ballOffset = DefaultBallOffset;
+        private Action? _removeBall;
         internal event Action? ToggleRequested;
+        internal event Action? PositionCommitted;
+
+        internal void AttachHub(Action remove)
+        {
+            _removeBall = remove;
+            string hint = Local("锁定后，收起主控仍会显示性能球", "Keep the performance ball visible when the toolbar is hidden");
+            KeepBall.ToolTip = hint;
+            System.Windows.Automation.AutomationProperties.SetName(KeepBall, hint);
+            KeepBall.Visibility = RemoveBall.Visibility = Visibility.Visible;
+            DismissOverlay.Visibility = Visibility.Collapsed;
+        }
+
+        internal Vector BallOffset
+        {
+            get => _ballOffset;
+            set
+            {
+                _ballOffset = new Vector(
+                    double.IsFinite(value.X) ? Math.Max(0, value.X) : DefaultBallOffset.X,
+                    double.IsFinite(value.Y) ? Math.Max(0, value.Y) : DefaultBallOffset.Y);
+                PositionWindow();
+            }
+        }
 
         private void BallDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
@@ -41,16 +65,24 @@ namespace Bloxstrap.UI.Elements.Dialogs
             _dragged = true;
             Left = Math.Clamp(Left + delta.X, _gameArea.Left, Math.Max(_gameArea.Left, _gameArea.Right - ActualWidth));
             Top = Math.Clamp(Top + delta.Y, _gameArea.Top, Math.Max(_gameArea.Top, _gameArea.Bottom - ActualHeight));
-            _ballOffset = new Vector(_gameArea.Right - Left - ActualWidth, Top - _gameArea.Top);
+            _ballOffset = new Vector(Math.Max(0, _gameArea.Right - Left - ActualWidth), Math.Max(0, Top - _gameArea.Top));
         }
 
         private void BallUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             _dragStart = null;
             if (!_dragged) return;
-            LatencyBall.ReleaseMouseCapture();
-            _dragged = false;
             e.Handled = true;
+            LatencyBall.ReleaseMouseCapture();
+        }
+
+        private void BallLostCapture(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            // 正常松手和中途切换窗口都在此结束拖动；普通点击仍交给按钮处理。
+            _dragStart = null;
+            if (!_dragged) return;
+            _dragged = false;
+            if (!_closed) PositionCommitted?.Invoke();
         }
 
         private readonly ActivityWatcher? _watcher;
@@ -117,17 +149,24 @@ namespace Bloxstrap.UI.Elements.Dialogs
             System.Windows.Automation.AutomationProperties.SetName(GameVolume, Strings.Overlay_Volume);
             GameVolume.Value = 64;
             SetExpanded(expanded);
-            PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(); };
         }
 
         private void InitializeControls()
         {
             SetGameArea(SystemParameters.WorkArea);
             SizeChanged += (_, _) => PositionWindow();
-            if (!_preview) KeyDown += (_, args) =>
+            PreviewKeyDown += (_, args) =>
             {
-                if (args.Key != System.Windows.Input.Key.Escape || !_expanded || OverlayProfile.IsDropDownOpen) return;
-                TogglePanel_Click(this, args);
+                if (_removeBall is not null && args.SystemKey == System.Windows.Input.Key.F4)
+                {
+                    args.Handled = true;
+                    Dismiss_Click(this, args);
+                    return;
+                }
+                if (args.Key != System.Windows.Input.Key.Escape || OverlayProfile.IsDropDownOpen) return;
+                if (_preview && _removeBall is null) Close();
+                else if (_expanded) TogglePanel_Click(this, args);
+                else return;
                 args.Handled = true;
             };
             ProfileTitle.Text = Local("快速旗帜 · 性能方案", "FastFlags · Performance profile");
@@ -247,8 +286,14 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void Dismiss_Click(object sender, RoutedEventArgs e)
         {
-            if (_preview) Close();
-            else TogglePanel_Click(sender,e);
+            if (_closed) return;
+            if (_removeBall is { } remove)
+            {
+                SetExpanded(false);
+                remove();
+            }
+            else if (_preview) Close();
+            else TogglePanel_Click(sender, e);
         }
 
         public ServerOverlayWindow(ActivityWatcher? watcher, int processId)
@@ -316,7 +361,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 _watcher.OnGameLeave -= GameChanged;
             }
 
-            if (_source is not null)
+            if (_source is { IsDisposed: false })
             {
                 if (_hotkeyRegistered)
                     UnregisterHotKey(_source.Handle, HotkeyId);
@@ -352,6 +397,11 @@ namespace Bloxstrap.UI.Elements.Dialogs
         }
 
         // 区域采用 WPF 屏幕坐标（DIP），副屏的原点可以为负。
+        internal void CollapseToBall()
+        {
+            if (!_closed && _expanded) SetExpanded(false);
+        }
+
         internal void ResetBallPosition()
         {
             _ballOffset = DefaultBallOffset;
@@ -373,6 +423,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void PositionWindow()
         {
+            if (_closed) return;
             double right = Math.Max(_gameArea.Left, _gameArea.Right - ActualWidth);
             double bottom = Math.Max(_gameArea.Top, _gameArea.Bottom - ActualHeight);
             Left = Math.Clamp(right - _ballOffset.X, _gameArea.Left, right);
@@ -450,7 +501,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void OpenMain_Click(object sender, RoutedEventArgs e)
         {
-            if (_preview) { Close(); return; }
+            if (_preview) { Dismiss_Click(sender, e); return; }
             try
             {
                 Process.Start(new ProcessStartInfo

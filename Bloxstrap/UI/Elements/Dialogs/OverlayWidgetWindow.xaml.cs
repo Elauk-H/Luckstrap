@@ -8,22 +8,44 @@ namespace Bloxstrap.UI.Elements.Dialogs;
 public partial class OverlayWidgetWindow
 {
     private bool _ending;
+    private bool _dragging;
     private readonly Action _remove;
+
+    internal event Action? PositionCommitted;
+    internal Rect Area { get; set; } = SystemParameters.WorkArea;
+
     internal OverlayWidgetWindow(string name, string key, Action remove)
     {
         InitializeComponent();
         _remove = remove;
         Heading.Text = name;
         Title = $"Luckstrap · {name}";
-        Keep.Content = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "常驻" : "Pin";
+
+        bool zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
         AutomationProperties.SetAutomationId(Keep, "Keep" + key);
+        AutomationProperties.SetName(Keep, (zh ? "收起主控时保持显示" : "Keep visible when the toolbar is hidden") + " · " + name);
+        Keep.ToolTip = zh ? "锁定后，收起主控仍会显示此窗口" : "Locked windows stay visible when the toolbar is hidden";
         AutomationProperties.SetAutomationId(Remove, "Remove" + key);
         AutomationProperties.SetName(Remove, Strings.Common_Close + " · " + name);
         Remove.ToolTip = Strings.Common_Close;
+        PreviewKeyDown += (_, e) =>
+        {
+            if (_ending || Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Alt)) return;
+            var delta = e.Key switch
+            {
+                Key.Left => new Vector(-12, 0), Key.Right => new Vector(12, 0),
+                Key.Up => new Vector(0, -12), Key.Down => new Vector(0, 12), _ => default
+            };
+            if (delta.LengthSquared == 0) return;
+            e.Handled = true;
+            Place(Area, new Point(Left, Top) + delta, new Size(Width, Height));
+            PositionCommitted?.Invoke();
+        };
     }
-    internal Rect Area { get; set; } = SystemParameters.WorkArea;
+
     internal void Place(Rect bounds, Point desired, Size size)
     {
+        if (_ending) return;
         Area = bounds;
         Width = Math.Min(bounds.Width, size.Width);
         Height = Math.Min(bounds.Height, size.Height);
@@ -31,22 +53,57 @@ public partial class OverlayWidgetWindow
         Left = pt.X;
         Top = pt.Y;
     }
+
     private void DragHeader(object sender, MouseButtonEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed) return;
-        DragMove();
+        if (_ending || _dragging || !IsVisible || e.LeftButton != MouseButtonState.Pressed) return;
+        e.Handled = true;
+        _dragging = true;
+        try
+        {
+            DragMove();
+        }
+        catch (InvalidOperationException)
+        {
+            // WPF 在进入原生移动循环前会再次检查左键状态。
+            return;
+        }
+        finally
+        {
+            _dragging = false;
+            if (_ending) Close();
+        }
+
+        if (_ending || !IsVisible) return;
         Place(Area, new Point(Left, Top), new Size(Width, Height));
+        PositionCommitted?.Invoke();
     }
-    private void Remove_Click(object sender, RoutedEventArgs e) => _remove();
+
+    private void Remove_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_ending) _remove();
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_ending) { e.Cancel = true; _remove(); }
+        if (!_ending)
+        {
+            e.Cancel = true;
+            // 等 WPF 退出 Closing 后再通知主控隐藏窗口，避免同步调用 Hide/Close。
+            _ = Dispatcher.InvokeAsync(() =>
+            {
+                if (!_ending && IsVisible) _remove();
+            });
+        }
         base.OnClosing(e);
     }
+
     internal void EndSession()
     {
+        if (_ending) return;
         _ending = true;
         Body.Content = null;
-        Close();
+        // DragMove 会泵送消息，结束会话时等它返回后再销毁窗口句柄。
+        if (!_dragging) Close();
     }
 }
