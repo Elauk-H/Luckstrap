@@ -40,6 +40,7 @@
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid>
@@ -68,7 +69,37 @@
                           Data="M0,3 H16 M5,3 V1 H11 V3 M2,3 L3,15 H13 L14,3 M6,6 V12 M10,6 V12" />
                 </Button>
             </Grid>
-            <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid Grid.Row="1" Margin="0,14,0,13">
+                <Border Background="#101C26" CornerRadius="11" Padding="6">
+                    <ListBox x:Name="MusicQueueList" Background="Transparent" Foreground="#D9E8F2" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="ChooseTrack">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Foreground" Value="#D4E3ED" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Row" CornerRadius="7" Background="Transparent" Padding="12,7">
+                                                <TextBlock Text="{Binding}" Foreground="{TemplateBinding Foreground}" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#203644" /></Trigger>
+                                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#1F4240" /><Setter Property="Foreground" Value="#8BEFD3" /></Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                </Border>
+                <StackPanel x:Name="EmptyQueue" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                    <Path HorizontalAlignment="Center" Stroke="#80DCC1" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0,14 V24 M7,8 V30 M14,13 V25 M21,1 V37 M28,10 V28 M35,6 V32 M42,13 V25 M49,10 V28 M56,15 V23" />
+                    <TextBlock x:Name="QueueHint" FontSize="13" Margin="0,10,0,5" TextAlignment="Center" Foreground="#D6E5ED" />
+                    <TextBlock Text="MP3   ·   WAV   ·   FLAC   ·   M4A" Foreground="#9EB4C1" TextAlignment="Center" FontSize="11" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="2" Margin="0,2,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />

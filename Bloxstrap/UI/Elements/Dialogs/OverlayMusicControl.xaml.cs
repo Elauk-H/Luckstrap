@@ -10,7 +10,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
     {
         private readonly OverlayMusicQueue _queue = new();
         private MediaPlayer? _player;
-        private bool _disposed;
+        private bool _disposed, _syncingQueue;
 
         private static string Local(string zh, string en) => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? zh : en;
 
@@ -18,6 +18,8 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             InitializeComponent();
             AddLabel.Text = Local("添加", "Add");
+            QueueHint.Text = Local("添加本地歌曲，开始播放", "Add local tracks to get started");
+            LabelControl(MusicQueueList, Local("播放列表", "Playlist"));
             LabelControl(AddButton, Local("添加本地音乐文件", "Add local music files"));
             LabelControl(ClearButton, Local("清空播放列表", "Clear queue"));
             LabelControl(PreviousButton, Local("上一首", "Previous track"));
@@ -37,7 +39,16 @@ namespace Bloxstrap.UI.Elements.Dialogs
             bool empty = _queue.Count == 0;
             Heading.Text = notice ?? (_queue.Failed ? Local("无法播放，请重试或切歌", "Can't play. Retry or skip.")
                 : Local("本地音乐", "Local music") + (empty ? "" : $"   {_queue.Index + 1} / {_queue.Count}"));
-            TrackTitle.Text = empty ? Local("添加歌曲后点击播放", "Add tracks, then press play")
+            EmptyQueue.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+            _syncingQueue = true;
+            try
+            {
+                if (MusicQueueList.Items.Count != _queue.Count) MusicQueueList.ItemsSource = _queue.Titles;
+                MusicQueueList.SelectedIndex = empty ? -1 : _queue.Index;
+                if (!empty) MusicQueueList.ScrollIntoView(MusicQueueList.SelectedItem);
+            }
+            finally { _syncingQueue = false; }
+            TrackTitle.Text = empty ? Local("播放列表为空", "Empty playlist")
                 : Path.GetFileNameWithoutExtension(_queue.Current!);
             TrackTitle.ToolTip = empty ? null : TrackTitle.Text;
             ClearButton.IsEnabled = ToggleButton.IsEnabled = !empty;
@@ -72,6 +83,14 @@ namespace Bloxstrap.UI.Elements.Dialogs
             {
                 if (!_disposed) Refresh(Local("无法选择文件", "Cannot select files"));
             }
+        }
+
+        private void ChooseTrack(object sender, SelectionChangedEventArgs e)
+        {
+            if (_disposed || _syncingQueue || MusicQueueList.SelectedIndex < 0 || MusicQueueList.SelectedIndex == _queue.Index) return;
+            ClosePlayer();
+            _queue.Select(MusicQueueList.SelectedIndex);
+            ApplyPlayback();
         }
 
         private void Toggle_Click(object sender, RoutedEventArgs e)
@@ -174,6 +193,13 @@ namespace Bloxstrap.UI.Elements.Dialogs
     {
         private readonly List<string> _files = new();
         public int Count => _files.Count;
+        public string[] Titles => _files.Select(p => Path.GetFileNameWithoutExtension(p)).ToArray();
+        public void Select(int index)
+        {
+            if (index < 0 || index >= Count) return;
+            Index = index;
+            CheckCurrent();
+        }
         public int Index { get; private set; }
         public string? Current => Count == 0 ? null : _files[Index];
         public bool Playing { get; private set; }

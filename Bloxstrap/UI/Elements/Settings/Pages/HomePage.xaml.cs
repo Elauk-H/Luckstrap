@@ -16,6 +16,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         public HomePage()
         {
             InitializeComponent();
+            PreviewGameOverlay.Content = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "游戏悬浮窗" : "Game overlay";
             StudioPage.ObserveInstallation(this, RefreshStudio);
             Unloaded += (_, _) => ++_recentGeneration;
             Loaded += (_, _) =>
@@ -257,6 +258,9 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             }
             catch (Exception ex) { Frontend.ShowMessageBox(ex.Message, MessageBoxImage.Error); }
         }
+
+        private void PreviewGameOverlay_Click(object sender, RoutedEventArgs e)
+            => global::Bloxstrap.UI.Elements.Dialogs.GameOverlayWindow.ShowPreview(Window.GetWindow(this));
 
         private void PreviewOverlay_Click(object sender, RoutedEventArgs e)
             => global::Bloxstrap.UI.Elements.Dialogs.ServerOverlayWindow.ShowPreview(Window.GetWindow(this));

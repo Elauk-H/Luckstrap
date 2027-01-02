@@ -122,6 +122,10 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             new("update", "SettingsStudioUpdate", $"Roblox Studio · {Strings.Studio_CheckUpdates}", Strings.Studio_CheckUpdates_Description,
                 () => App.Settings.Prop.StudioCheckForUpdates, v => App.Settings.Prop.StudioCheckForUpdates = (bool)v),
 
+            new("integration", "SettingsGameOverlay", Local("游戏内悬浮窗", "Game overlay"),
+                Local("Shift + ~ 打开音乐、时钟和秒表。无需开启悬浮球或活动跟踪，下次启动游戏生效。", "Shift + ~ opens music, clock and stopwatch. Independent of the performance ball and activity tracking. Applies on the next game launch."),
+                () => App.Settings.Prop.ShowGameOverlay, v => App.Settings.Prop.ShowGameOverlay = (bool)v,
+                ActionLabel: Strings.Set_PreviewBtn, ActionClick: () => global::Bloxstrap.UI.Elements.Dialogs.GameOverlayWindow.ShowPreview(Window.GetWindow(this))),
             new("integration", "SettingsActivityTracking", Strings.Set_ActivityTracking, Strings.Set_ActivityTrackingDesc,
                 () => App.Settings.Prop.EnableActivityTracking, v =>
                 {

@@ -33,6 +33,21 @@ namespace Bloxstrap.Tests
         }
 
         [Fact]
+        public void QueueSelectionTracksTheChosenSongWithoutAutoplay()
+        {
+            _queue.Add(Track("first.wav"));
+            _queue.Add(Track("second.wav"));
+            Assert.Equal(new[] { "first", "second" }, _queue.Titles);
+            _queue.Select(1);
+            Assert.Equal("second.wav", Path.GetFileName(_queue.Current));
+            Assert.False(_queue.Playing);
+            _queue.Select(10);
+            Assert.Equal(1, _queue.Index);
+            _queue.Clear();
+            Assert.Empty(_queue.Titles);
+        }
+
+        [Fact]
         public void ManualNavigationWrapsWithoutStartingPausedMusic()
         {
             string first = Track("a.wav"), second = Track("b.wav");

@@ -3100,7 +3100,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Server overlay</value>
   </data>
   <data name="Overlay_SettingDescription" xml:space="preserve">
-    <value>Press Shift + ~ to open the panel after starting Roblox. Ctrl + Shift + L hides or shows it. Use windowed mode if fullscreen covers it.</value>
+    <value>See FPS, latency and server info. Ctrl + Shift + L toggles the ball independently from the music overlay.</value>
   </data>
   <data name="Overlay_Source" xml:space="preserve">
     <value>ICMP round-trip time to the server endpoint from the Roblox client log.</value>
@@ -3376,7 +3376,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Main window</value>
   </data>
   <data name="Overlay_HotkeyHint" xml:space="preserve">
-    <value>Shift + ~ to expand or collapse · Ctrl + Shift + L to hide or show</value>
+    <value>Ctrl + Shift + L to hide or show the performance ball</value>
   </data>
   <data name="Theme_Glacier" xml:space="preserve">
     <value>Glacier</value>
@@ -3421,7 +3421,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Click to launch</value>
   </data>
   <data name="Home_PreviewOverlay" xml:space="preserve">
-    <value>Preview overlay</value>
+    <value>Preview ball</value>
   </data>
   <data name="Home_RecentEmpty" xml:space="preserve">
     <value>No recent game records yet. Launch Roblox once to see them here.</value>

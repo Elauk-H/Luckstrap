@@ -61,6 +61,9 @@ namespace Bloxstrap.Models.Persistable
 
         public bool ShowServerOverlay { get; set; }
 
+        // The music workspace is independent of server monitoring and never opens unprompted.
+        public bool ShowGameOverlay { get; set; } = true;
+
         /// <summary>
         /// 侧边栏是否显示好友列表。默认开
         /// </summary>

@@ -290,6 +290,12 @@ namespace Bloxstrap
             // - watcher task: runs activity watcher + waiting for roblox to close, terminates when it has
 
             var watcher = new Watcher();
+            GameOverlayWindow? workspace = null;
+            if (App.Settings.Prop.ShowGameOverlay && watcher.GameProcessId > 0)
+            {
+                workspace = new GameOverlayWindow(watcher.GameProcessId);
+                workspace.Listen();
+            }
             UI.Elements.Dialogs.ServerOverlayWindow? overlay = null;
             if (App.Settings.Prop.ShowServerOverlay && watcher.ActivityWatcher is { } activityWatcher)
             {
@@ -301,6 +307,8 @@ namespace Bloxstrap
             {
                 App.Logger.WriteLine(LOG_IDENT, "Watcher task has finished");
 
+                if (workspace is not null)
+                    workspace.Dispatcher.Invoke(workspace.EndSession);
                 if (overlay is not null)
                     overlay.Dispatcher.Invoke(overlay.Close);
 

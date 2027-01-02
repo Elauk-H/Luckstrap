@@ -12,7 +12,7 @@ namespace Bloxstrap
         
         private readonly NotifyIconWrapper? _notifyIcon;
 
-        internal int GameProcessId => _watcherData!.ProcessId;
+        internal int GameProcessId => _watcherData?.ProcessId ?? 0;
         public readonly ActivityWatcher? ActivityWatcher;
 
         public readonly DiscordRichPresence? RichPresence;

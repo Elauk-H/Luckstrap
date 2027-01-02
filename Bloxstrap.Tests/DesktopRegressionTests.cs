@@ -199,7 +199,7 @@ public class DesktopRegressionTests
     [InlineData(42, 99, false, false)]
     [InlineData(0, 0, false, false)]
     public void BacktickShortcutOnlyClaimsTheActiveGameOrItsPanel(int game, int foreground, bool panel, bool expected)
-        => Assert.Equal(expected, UI.Elements.Dialogs.ServerOverlayWindow.AllowPanelKey(game, foreground, panel));
+        => Assert.Equal(expected, UI.Elements.Dialogs.GameOverlayWindow.AllowPanelKey(game, foreground, panel));
 
     [Fact]
     public void MixedLiteOverDesktopRetiresOnlyMatchingPayloadAndKeepsSettings()

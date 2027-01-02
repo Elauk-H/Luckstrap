@@ -621,7 +621,7 @@ namespace Bloxstrap
             }
 
             // 优先级和 Discord 状态都要 Watcher 才生效，不只看游戏跟踪
-            bool needsWatcher = App.Settings.Prop.EnableActivityTracking
+            bool needsWatcher = App.Settings.Prop.ShowGameOverlay || App.Settings.Prop.EnableActivityTracking
                 || App.Settings.Prop.UseDiscordRichPresence
                 || App.Settings.Prop.ProcessPriority != ProcessPriorityOption.Normal
                 || App.LaunchSettings.TestModeFlag.Active

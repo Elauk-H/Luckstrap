@@ -18,75 +18,8 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private const int HotkeyMessage = 0x0312;
         private const uint ControlShiftNoRepeat = 0x4006;
         private const uint KeyL = 0x4C;
-        private const int PanelKeyId = 2;
-        private const uint TildeKey = 0xC0; // VK_OEM_3 (the key below Esc on US layouts)
-        private const uint ShiftNoRepeat = 0x4004;
-        private readonly DispatcherTimer _foreground = new() { Interval = TimeSpan.FromMilliseconds(250) };
-        private readonly Stopwatch _stopwatch = new();
-        private bool _panelKeyRegistered, _dragged;
+        private bool _dragged;
         private Point? _dragStart, _anchor;
-        private IntPtr _lastGameWindow;
-        private long _nextRegistration;
-
-        internal static bool AllowPanelKey(int game, int foreground, bool panel) =>
-            game > 0 && (foreground == game || panel);
-
-        private bool CanUsePanelKey()
-        {
-            if (_closed || _preview || _source is null || !IsEnabled) return false;
-            var hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return false;
-            GetWindowThreadProcessId(hwnd, out uint pid);
-            if (pid == _processId) _lastGameWindow = hwnd;
-            return AllowPanelKey(_processId, (int)pid, hwnd == _source.Handle);
-        }
-
-        private void SyncPanelKey()
-        {
-            if (_source is null || _closed) return;
-            bool enabled = CanUsePanelKey();
-            if (!enabled && _panelKeyRegistered)
-            {
-                UnregisterHotKey(_source.Handle, PanelKeyId);
-                _panelKeyRegistered = false;
-            }
-            if (!enabled || _panelKeyRegistered || Environment.TickCount64 < _nextRegistration) return;
-            _panelKeyRegistered = RegisterHotKey(_source.Handle, PanelKeyId, ShiftNoRepeat, TildeKey);
-            _nextRegistration = _panelKeyRegistered ? 0 : Environment.TickCount64 + 5000;
-            ShortcutNote.Text = _panelKeyRegistered ? Strings.Overlay_HotkeyHint :
-                Local("Shift + ~ 已被占用，请点击悬浮球。", "Shift + ~ is busy. Click the floating button.");
-            if (!_hotkeyRegistered && _panelKeyRegistered)
-                ShortcutNote.Text = Local("Shift + ~ 展开或收起面板", "Shift + ~ to expand or collapse");
-        }
-
-        private void SelectTab(object sender, RoutedEventArgs e)
-        {
-            bool tools = sender == ToolsTab;
-            ToolsTab.Tag = tools ? "active" : null;
-            GameTab.Tag = tools ? null : "active";
-            ToolsPanel.Visibility = tools ? Visibility.Visible : Visibility.Collapsed;
-            GamePanel.Visibility = tools ? Visibility.Collapsed : Visibility.Visible;
-            PanelScroll.ScrollToTop();
-            RefreshTime();
-        }
-
-        private void RefreshTime()
-        {
-            var now = DateTime.Now;
-            OverlayClock.Text = now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-            OverlayDate.Text = now.ToString(Local("M月d日 dddd", "dddd, MMMM d"), CultureInfo.CurrentUICulture);
-            var t = _stopwatch.Elapsed;
-            TimerValue.Text = $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
-            TimerStart.Content = _stopwatch.IsRunning ? Local("暂停", "Pause") : t == TimeSpan.Zero ? Local("开始", "Start") : Local("继续", "Resume");
-        }
-
-        private void ToggleTimer(object sender, RoutedEventArgs e)
-        {
-            if (_stopwatch.IsRunning) _stopwatch.Stop(); else _stopwatch.Start();
-            RefreshTime();
-        }
-
-        private void ResetTimer(object sender, RoutedEventArgs e) { _stopwatch.Reset(); RefreshTime(); }
 
         private void BallDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
@@ -188,15 +121,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             DetailsPanel.MaxHeight = Math.Max(220, SystemParameters.WorkArea.Height - 50);
             DetailsPanel.MaxWidth = Math.Max(240, SystemParameters.WorkArea.Width - 24);
-            GameTab.Content = Local("游戏", "Game");
-            ToolsTab.Content = Local("音乐与时间", "Music & time");
-            TimerTitle.Text = Local("秒表", "Stopwatch");
-            TimerReset.Content = Local("重置", "Reset");
-            ToolsHint.Text = Local("收起面板后继续播放和计时。关闭窗口后清空队列。", "Playback and the stopwatch continue when collapsed. Closing clears the queue.");
-            RefreshTime();
-            _fpsTimer.Tick += (_, _) => { if (_expanded && ToolsPanel.IsVisible) RefreshTime(); };
-            if (_preview) _fpsTimer.Start();
-            else KeyDown += (_, args) =>
+            if (!_preview) KeyDown += (_, args) =>
             {
                 if (args.Key != System.Windows.Input.Key.Escape || !_expanded || OverlayProfile.IsDropDownOpen) return;
                 TogglePanel_Click(this, args);
@@ -366,8 +291,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 return;
 
             _source.AddHook(HandleMessage);
-            _foreground.Tick += (_, _) => SyncPanelKey();
-            _foreground.Start();
+            // This window owns only the performance-ball shortcut.
             _hotkeyRegistered = RegisterHotKey(_source.Handle, HotkeyId, ControlShiftNoRepeat, KeyL);
             if (!_hotkeyRegistered)
                 App.Logger.WriteLine(nameof(ServerOverlayWindow), "Could not register Ctrl+Shift+L for the server overlay");
@@ -376,10 +300,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         protected override void OnClosed(EventArgs e)
         {
             _closed = true;
-            _foreground.Stop();
             _fpsTimer.Stop();
-            _stopwatch.Stop();
-            Music.Dispose();
             if (_preview) { base.OnClosed(e); return; }
             StopMonitoring();
             _watcher.OnGameJoin -= GameChanged;
@@ -389,7 +310,6 @@ namespace Bloxstrap.UI.Elements.Dialogs
             {
                 if (_hotkeyRegistered)
                     UnregisterHotKey(_source.Handle, HotkeyId);
-                if (_panelKeyRegistered) UnregisterHotKey(_source.Handle, PanelKeyId);
                 _source.RemoveHook(HandleMessage);
             }
 
@@ -431,18 +351,6 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
-            if (message == HotkeyMessage && wParam.ToInt64() == PanelKeyId && CanUsePanelKey())
-            {
-                handled = true;
-                if (!IsVisible)
-                {
-                    Show();
-                    if (!_expanded) TogglePanel_Click(this, new RoutedEventArgs());
-                }
-                else TogglePanel_Click(this, new RoutedEventArgs());
-                if (_expanded) { Activate(); (ToolsPanel.IsVisible ? ToolsTab : GameTab).Focus(); }
-                return IntPtr.Zero;
-            }
             if (message == HotkeyMessage && wParam.ToInt64() == HotkeyId && IsEnabled)
             {
                 if (IsVisible)
@@ -463,13 +371,16 @@ namespace Bloxstrap.UI.Elements.Dialogs
             if (_expanded)
             {
                 if (!_preview) LoadPreferences();
-                RefreshTime();
                 PanelScroll.ScrollToTop();
             }
-            else if (!_preview && _source?.Handle == GetForegroundWindow() && _lastGameWindow != IntPtr.Zero)
+            else if (!_preview && IsActive)
             {
-                GetWindowThreadProcessId(_lastGameWindow, out uint pid);
-                if (pid == _processId) SetForegroundWindow(_lastGameWindow);
+                try
+                {
+                    using var game = Process.GetProcessById(_processId);
+                    if (game.MainWindowHandle != IntPtr.Zero) SetForegroundWindow(game.MainWindowHandle);
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
             }
             Refresh();
         }
@@ -663,8 +574,6 @@ namespace Bloxstrap.UI.Elements.Dialogs
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
-        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
     }
 }
