@@ -1,395 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Luckstrap 是 Roblox 的替代启动器：改帧率和画质、换主题、看好友、切多账号，启动时自动更新。免费开源（MIT）。">
-<meta name="theme-color" content="#0b0e0c">
-<title>Luckstrap — 给 Roblox 换个启动器</title>
-<link rel="canonical" href="https://luckstrap.elauk.top/">
-<link rel="alternate" hreflang="zh-CN" href="https://luckstrap.elauk.top/">
-<link rel="alternate" hreflang="en" href="https://luckstrap.elauk.top/en/">
-<link rel="icon" href="assets/logo.png">
-<meta property="og:title" content="Luckstrap — 给 Roblox 换个启动器">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://luckstrap.elauk.top/">
-<meta property="og:description" content="Roblox 的替代启动器：改帧率和画质、换主题、看好友、切多账号，启动时自动更新。">
-<meta property="og:image" content="https://luckstrap.elauk.top/assets/og.png?v=8">
-<style>
-  :root {
-    --bg: #0b0e0c;
-    --panel: #121713;
-    --panel-2: #171d18;
-    --line: #232b25;
-    --line-2: #2e3831;
-    --fg: #f0f4f1;
-    --fg-2: #b9c6bd;
-    --fg-3: #7f8f84;
-    --green: #3ddc5a;
-    --green-2: #2fbf4a;
-    --ink: #04170a;
-    --yellow: #ffc83d;
-    --sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-    --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--fg); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden;
-  }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: var(--green); color: var(--ink); }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
-
-  /* ---------- top ---------- */
-  header { display: flex; align-items: center; gap: 12px; padding: 22px 0; }
-  .logo-link { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: .2px; }
-  .logo-link img { width: 30px; height: 30px; border-radius: 6px; display: block; }
-  .ver { font-family: var(--mono); font-size: 12px; color: var(--fg-3); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; margin-left: 2px; }
-  header nav { margin-left: auto; display: flex; align-items: center; gap: 24px; font-size: 14.5px; color: var(--fg-2); }
-  header nav a:hover { color: #fff; }
-  .lang { color: var(--fg-3); }
-  .btn-top { background: var(--green); color: var(--ink) !important; font-weight: 700; padding: 8px 16px; border-radius: 8px; }
-  .btn-top:hover { background: #57e470; }
-
-  /* ---------- hero ---------- */
-  .hero { position: relative; display: grid; grid-template-columns: .93fr 1.07fr; gap: 44px; align-items: center; padding: 46px 0 70px; }
-  .hero::before {
-    /* 方块母题：logo 的绿色方块放大散落在右边当装饰，不做渐变 */
-    content: ""; position: absolute; right: -40px; top: 10px; width: 280px; height: 280px; border-radius: 52px;
-    background: var(--green); opacity: .12; transform: rotate(12deg); pointer-events: none;
-  }
-  .hero-copy { position: relative; z-index: 2; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; margin-bottom: 24px; }
-  .eyebrow b { color: var(--green); font-weight: 700; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
-  h1 { font-size: clamp(46px, 5.8vw, 74px); font-weight: 800; line-height: 1.04; letter-spacing: -2px; margin-bottom: 22px; }
-  h1 em { font-style: normal; color: var(--green); display: inline-block; position: relative; }
-  h1 em::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 4px; height: 8px; background: var(--yellow); opacity: .85; z-index: -1; border-radius: 3px; }
-  .lead { font-size: 17.5px; color: var(--fg-2); max-width: 480px; margin-bottom: 30px; text-wrap: pretty; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px; border-radius: 10px;
-    font-size: 16px; font-weight: 700; transition: transform .15s, background .15s, border-color .15s;
-  }
-  .btn:hover { transform: translateY(-1px); }
-  .btn svg { width: 16px; height: 16px; fill: currentColor; }
-  .btn-solid { background: var(--green); color: var(--ink); }
-  .btn-solid:hover { background: #57e470; }
-  .btn-ghost { border: 1px solid var(--line-2); color: var(--fg); font-weight: 600; }
-  .btn-ghost:hover { border-color: #4a574d; background: var(--panel); }
-  .meta { font-size: 13px; color: var(--fg-3); }
-  .meta a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
-
-  /* ---------- hero art: real app screenshots ---------- */
-  .art { position: relative; z-index: 2; height: 440px; }
-  .shot, .shot-sm {
-    position: absolute; display: block; height: auto; border-radius: 12px; border: 1px solid var(--line-2);
-    box-shadow: 0 30px 70px rgba(0,0,0,.6); transition: transform .35s ease; background: var(--panel);
-  }
-  .shot { width: 94%; right: 0; top: 4px; transform: rotate(-1.2deg); }
-  .shot-sm { width: 58%; left: -2%; bottom: -18px; transform: rotate(2.4deg); z-index: 2; box-shadow: 0 24px 60px rgba(0,0,0,.7); }
-  .art:hover .shot { transform: rotate(-1.2deg) translateY(-4px); }
-  .art:hover .shot-sm { transform: rotate(2.4deg) translateY(-4px); }
-
-  /* ---------- video ---------- */
-  .video-card { margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  .video-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .video-head b { font-size: 15px; font-weight: 700; color: var(--fg); }
-  .video-head span.sub { font-size: 12.5px; color: var(--fg-3); margin-left: 8px; font-weight: 400; }
-  .video-head a { font-size: 13px; font-weight: 700; color: var(--green); }
-  .video-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #050706; max-height: 640px; margin: 0 auto; }
-  .video-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  .video-poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #050706 url('/assets/bili-cover-v371.jpg') center/cover no-repeat; display: flex; align-items: center; justify-content: center; transition: filter .2s; }
-  .video-poster:hover { filter: brightness(1.12); }
-  .video-play-btn { width: 78px; height: 78px; border-radius: 50%; background: rgba(61,220,90,.92); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 32px rgba(0,0,0,.55); }
-  .video-play-btn svg { width: 34px; height: 34px; fill: #04170a; margin-left: 5px; }
-  .video-poster-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 22px 18px; background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; font-size: 15px; font-weight: 600; text-align: left; }
-
-  /* ---------- features ---------- */
-  .features { padding: 52px 0 0; }
-  .sec-title { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; }
-  .sec-title h2 { font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
-  .sec-title span { font-size: 13.5px; color: var(--fg-3); }
-  .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .fcard { display: grid; grid-template-columns: 38px 1fr; column-gap: 16px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 22px 20px; transition: border-color .2s; }
-  .fcard:hover { border-color: var(--line-2); }
-  .ficon { grid-row: 1 / span 2; width: 38px; height: 38px; border-radius: 9px; background: #1a241d; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-  .ficon svg { width: 20px; height: 20px; }
-  .fcard h3 { grid-column: 2; font-size: 16.5px; font-weight: 700; margin-bottom: 5px; }
-  .fcard p { grid-column: 2; font-size: 14px; color: var(--fg-2); text-wrap: pretty; }
-
-  /* ---------- download ---------- */
-  .download { padding: 52px 0 0; }
-  .dl-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 24px; }
-  .dl-row { display: grid; grid-template-columns: 1.15fr 1.5fr auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .dl-row:last-child { border-bottom: 0; }
-  .dl-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .dl-name small { font-size: 12px; font-weight: 400; color: var(--fg-3); }
-  .pill { font-size: 10.5px; font-weight: 800; color: var(--ink); background: var(--green); padding: 2px 8px; border-radius: 5px; }
-  .dl-desc { font-size: 13.5px; color: var(--fg-2); }
-  .dl-desc a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
-  .dl-links { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
-  .dl-alt { font-size: 12.5px; color: var(--fg-3); }
-  .dl-alt:hover { color: var(--fg); }
-  .dl-go { font-size: 13.5px; font-weight: 700; color: var(--green); white-space: nowrap; }
-  .dl-go:hover { text-decoration: underline; }
-  .fine { font-size: 12.5px; color: var(--fg-3); margin-top: 12px; }
-
-  /* ---------- changelog ---------- */
-  .changelog { padding: 52px 0 0; }
-  .lrow { display: grid; grid-template-columns: 76px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .lrow:last-of-type { border-bottom: 0; }
-  .lrow .v { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--green); }
-  .lrow p { color: var(--fg-2); }
-  .lmore { display: inline-block; margin-top: 10px; font-size: 13.5px; font-weight: 600; color: var(--green); }
-
-  /* ---------- faq ---------- */
-  .faq { padding: 52px 0 0; }
-  details { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; background: var(--panel); }
-  summary { font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; color: var(--green); font-size: 20px; line-height: 1; transition: transform .2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { font-size: 14px; color: var(--fg-2); margin-top: 10px; }
-  details p a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
-
-  /* ---------- footer ---------- */
-  footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 26px 0 46px; font-size: 13px; color: var(--fg-3); }
-  .foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .foot-links { display: flex; gap: 20px; color: var(--fg-2); }
-  .foot-credit { margin-top: 8px; }
-  .foot-credit a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
-
-  @media (max-width: 980px) {
-    .hero { grid-template-columns: 1fr; padding-bottom: 40px; }
-    .art { height: 380px; max-width: 620px; }
-    .fgrid { grid-template-columns: 1fr; }
-    header nav a:not(.btn-top):not(.lang) { display: none; }
-  }
-  @media (max-width: 600px) {
-    .fgrid { grid-template-columns: 1fr; }
-    .dl-row { grid-template-columns: 1fr; gap: 4px; }
-    .art { height: 300px; }
-  }
-</style>
-</head>
-<body>
-
-<div class="wrap">
-  <header>
-    <a class="logo-link" href="/"><img src="assets/logo.png" alt="">Luckstrap</a>
-    <span class="ver">1.1 Beta</span>
-    <nav>
-      <a href="#features">功能</a>
-      <a href="screenshots/">截图</a>
-      <a href="#changelog">更新</a>
-      <a href="#faq">常见问题</a>
-      <a href="https://github.com/Elauk-H/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
-      <a href="https://github.com/Elauk-H/Luckstrap" target="_blank" rel="noopener">GitHub</a>
-      <a class="lang" href="en/">EN</a>
-      <a class="btn-top" href="https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-lite.exe" download>下载</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="dot"></span><b>1.1 Beta</b> · Windows 10 / 11 · MIT 开源</div>
-        <h1>给 Roblox<br><em>换个启动器</em></h1>
-        <p class="lead">Luckstrap 是 Roblox 的替代启动器。1.1 Beta 全新液态玻璃界面，支持 13 款配色主题、6 套卡片化性能方案，也能看好友在线状态、切换多个账号。</p>
-        <div class="actions">
-          <a class="btn btn-solid" href="https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-lite.exe" download>
-            <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M169.4 502.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7 224 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 370.7-105.4-105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>
-            下载 Windows 版
-          </a>
-          <a class="btn btn-ghost" href="https://github.com/Elauk-H/Luckstrap" target="_blank" rel="noopener">查看源码</a>
-        </div>
-        <p class="meta">1.1 Beta 新界面（右图：液态玻璃 + 森林，前景：亚克力 + 紫罗兰） · 推荐 lite 版 6.7 MB（国内镜像直连），缺 <a href="https://luckstrap.elauk.top/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>.NET 10 桌面运行时</a> 会自动引导安装 · <span style="white-space:nowrap">灵感来自 <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap（原 Bloxstrap）</a></span></p>
-      </div>
-
-      <div class="art">
-        <img class="shot" src="assets/screens/v11-home-liquid-forest.png" width="1160" height="740" alt="Luckstrap 1.1 Beta 新首页：液态玻璃材质与森林主题">
-        <img class="shot-sm" src="assets/screens/v11-home-acrylic-violet.png" width="1160" height="740" alt="Luckstrap 1.1 Beta 新首页：亚克力材质与紫罗兰主题">
-      </div>
-    </section>
-
-    <div class="video-card">
-      <div class="video-head">
-        <div><b>Luckstrap 实机演示</b><span class="sub">旧版 v3.7.1 演示 · 68 秒 · 画面为旧版界面，非 1.1 Beta 新界面 · B站同步</span></div>
-        <a href="https://www.bilibili.com/video/BV1L92pztEQ5/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
-      </div>
-      <div class="video-stage">
-        <button type="button" class="video-poster" onclick="loadBiliVideo(this)" aria-label="Luckstrap 旧版 v3.7.1 实机演示">
-          <span class="video-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-          <span class="video-poster-cap">点击播放旧版 v3.7.1 演示视频</span>
-        </button>
-      </div>
-    </div>
-
-    <section class="features" id="features">
-      <div class="sec-title"><h2>功能</h2><span>Luckstrap 在原生启动器之外加的东西</span></div>
-      <div class="fgrid">
-        <div class="fcard">
-          <div class="ficon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="4" rx="1" fill="#3ddc5a"/><rect x="3" y="10" width="12" height="4" rx="1" fill="#3ddc5a" opacity=".55"/><rect x="3" y="16" width="16" height="4" rx="1" fill="#3ddc5a" opacity=".3"/></svg></div>
-          <h3>帧率和画质</h3>
-          <p>6 套卡片化性能方案一键套用，细调参数折叠收纳。同步 Roblox 官方 FastFlag 白名单（非白名单项不保证生效，可按需解锁），也可直接改原始 FastFlags。</p>
-        </div>
-        <div class="fcard">
-          <div class="ficon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="#3ddc5a"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="#3ddc5a" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#3ddc5a" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="#ffc83d"/></svg></div>
-          <h3>玻璃材质、主题和模组</h3>
-          <p>液态玻璃、毛玻璃、亚克力、纯色 4 种材质，搭配 13 款配色主题（Midnight、Forest、Violet、Amber、Paper、Glacier、Rose Noir、Sakura、Aurora、Mint、Sunset、OLED Black、Deep Ocean）与 Dark / Light / System。外观工坊集中调整字体、光标和老版音效，本地模组支持一键还原。</p>
-        </div>
-        <div class="fcard">
-          <div class="ficon"><svg viewBox="0 0 24 24"><rect x="3" y="2" width="7" height="7" rx="2" fill="#3ddc5a"/><rect x="14" y="2" width="7" height="7" rx="2" fill="#3ddc5a" opacity=".55"/><rect x="3" y="12" width="7" height="7" rx="2" fill="#3ddc5a" opacity=".55"/><rect x="14" y="12" width="7" height="7" rx="2" fill="#3ddc5a" opacity=".3"/></svg></div>
-          <h3>好友和多账号</h3>
-          <p>好友按游戏中、在线、离线分组，点「加入」直接进服。多个账号存在本机，切换不用重新登录。</p>
-        </div>
-        <div class="fcard">
-          <div class="ficon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="8" rx="2" fill="#3ddc5a"/><rect x="8" y="12" width="14" height="8" rx="2" fill="#3ddc5a" opacity=".5"/></svg></div>
-          <h3>更新和崩溃报告</h3>
-          <p>启动时自动检查更新，走镜像下载，装之前校验 SHA-256。崩溃后本地留一份报告，可以一键提到 GitHub。</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="download" id="download">
-      <div class="sec-title"><h2>下载 1.1 Beta</h2><span>国内镜像直连，免翻墙秒下；旁边可切 GitHub</span></div>
-      <div class="dl-box">
-        <div class="dl-row">
-          <div class="dl-name">Luckstrap-lite.exe <span class="pill">推荐</span><small>6.7 MB · 国内镜像</small></div>
-          <div class="dl-desc">轻量版，国内下载快；没装 .NET 10 桌面运行时会弹窗引导自动下载安装</div>
-          <div class="dl-links"><span class="dl-alt">或 <a class="dl-alt" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0-beta.1/Luckstrap-lite.exe" target="_blank" rel="noopener">GitHub</a></span><a class="dl-go" href="https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-lite.exe" download>下载</a></div>
-        </div>
-        <div class="dl-row">
-          <div class="dl-name">.NET 10 桌面运行时 <small>国内镜像 · 约 57 MB</small></div>
-          <div class="dl-desc">lite 版缺运行时会自动安装；也可以在这里手动下载（版本 10.0.16）</div>
-          <div class="dl-links"><span class="dl-alt"><a class="dl-alt" href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" target="_blank" rel="noopener">微软官网</a></span><a class="dl-go" href="https://luckstrap.elauk.top/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>下载运行时</a></div>
-        </div>
-        <div class="dl-row">
-          <div class="dl-name">Luckstrap-full.exe <small>约 178 MB · 国内镜像</small></div>
-          <div class="dl-desc">完整版（177.97 MiB），自带运行时，不想装 .NET 就下这个</div>
-          <div class="dl-links"><span class="dl-alt"><a class="dl-alt" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0-beta.1/Luckstrap-full.exe" target="_blank" rel="noopener">GitHub</a></span><a class="dl-go" href="https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-full.exe" download>下载</a></div>
-        </div>
-        <div class="dl-row">
-          <div class="dl-name">zip 压缩包与其他历史版本 <small>免安装便携包</small></div>
-          <div class="dl-desc">zip 包和 SHA256SUMS.txt 都在 GitHub Releases，附全部校验值</div>
-          <div class="dl-links"><a class="dl-go" href="https://github.com/Elauk-H/Luckstrap/releases" target="_blank" rel="noopener">打开 Releases</a></div>
-        </div>
-      </div>
-      <p class="fine" style="color:var(--yellow)">3.7.x 老用户请注意：由于版本线调整，老版本的「自动检查更新」暂时不会从 3.7.x 跳到 1.1 Beta。请直接下载上面的新版安装包覆盖安装，即可正常升级并保留现有配置。</p>
-      <p class="fine">Luckstrap 不是 Roblox 官方工具。自定义字体/光标等模组替换本地资源可能受 Roblox 条款限制，可在「模组」页一键还原默认。</p>
-    </section>
-
-    <section class="changelog" id="changelog">
-      <div class="sec-title"><h2>最近更新</h2></div>
-      <div class="lrow"><span class="v">1.1 Beta</span><p>全新液态玻璃主界面与重做安装向导；液态玻璃 / 毛玻璃 / 亚克力 / 纯色 4 种材质；13 款配色主题 + Dark / Light / System 与外观工坊；首页一键启动；性能与画质改为 6 张方案卡片；版本线重映射（历史代表版本归为 1.0.0 = 原 v3.0.1、1.0.1 = 原 v3.4.0、1.0.2 = 原 v3.7.0）。注意：已安装的 3.7.x 需下载覆盖安装升级。</p></div>
-      <div class="lrow"><span class="v">1.0.2</span><p>原 v3.7.0：FastFlags 官方白名单同步与失效项一键清理；一键导入 Corestrap / Bloxstrap 配置与模组；Lite 缺 .NET 10 运行时自动引导安装；网络诊断新增 529 / Fleasion / hosts 冲突检查</p></div>
-      <div class="lrow"><span class="v">1.0.1</span><p>原 v3.4.0：好友页与多账号切换等中期代表功能（历史代表版本，对应旧 tag v3.4.0）</p></div>
-      <div class="lrow"><span class="v">1.0.0</span><p>原 v3.0.1：Luckstrap 初始发布版本（历史版本线收敛后的初始代表版本）</p></div>
-      <p class="fine">以下为旧版本线（v3.x）原始更新记录，保留作历史存档，不代表当前版本号：</p>
-      <div class="lrow"><span class="v">旧 v3.7.1</span><p>FFlags 预设警告条新增「仍要启用」按钮：可一键解锁不在官方白名单内的预设并正常保存，也可随时恢复白名单限制</p></div>
-      <div class="lrow"><span class="v">旧 v3.6.4</span><p>搜索设置项直接跳到那一项并高亮显示；账号列表显示头像、支持加备注；一键导出已脱敏的诊断包</p></div>
-      <div class="lrow"><span class="v">旧 v3.6.3</span><p>设置搜索能搜到具体设置项；修了 7 个问题：好友页超时卡加载、关窗丢输入、Ctrl+S 失效等</p></div>
-      <a class="lmore" href="https://github.com/Elauk-H/Luckstrap/releases" target="_blank" rel="noopener">全部更新日志</a>
-    </section>
-
-    <section class="faq" id="faq">
-      <div class="sec-title"><h2>常见问题</h2></div>
-      <details>
-        <summary>和 Corestrap / Bloxstrap 什么关系？</summary>
-        <p>灵感来自 Corestrap（原 Bloxstrap），代码是另写的，跟它们没有隶属关系。配置和日志放在 %LOCALAPPDATA%\Luckstrap，和 Bloxstrap 分开。</p>
-      </details>
-      <details>
-        <summary>下载哪个文件？</summary>
-        <p>一般选 Luckstrap-lite.exe（6.7 MB）。已装 .NET 10 桌面运行时直接打开；没装的话首次启动会弹窗引导自动下载安装（也可<a href="https://luckstrap.elauk.top/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe" download>手动下载运行时</a>，约 57 MB，装一次以后不用再装）。不想装运行时的话就下 Luckstrap-full.exe（178 MB），自带运行时。</p>
-      </details>
-      <details>
-        <summary>我已经装了 3.7.x，为什么不提示升级到 1.1 Beta？</summary>
-        <p>1.1 Beta 调整了版本号规则，旧版 3.7.x 的自动更新比较逻辑不会把 1.1 Beta 识别为新版本。请在本页直接下载 <a href="https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-lite.exe" download>Luckstrap-lite.exe</a> 或 <a href="https://luckstrap.elauk.top/dl/v1.1.0-beta.1/Luckstrap-full.exe" download>Luckstrap-full.exe</a> 覆盖安装，安装器已做版本映射，可以正常升级且不会丢配置。后续 1.1 Beta 系列内的 beta.2 等版本则可正常自动更新。</p>
-      </details>
-      <details>
-        <summary>用 Luckstrap 会被封号吗？</summary>
-        <p>没人能承诺「绝对不封号」。白名单外的 FastFlags 目前一般只是被 Roblox 忽略，但替换字体/光标等本地资源、多开等行为受 Roblox 官方条款约束，请自行评估。模组可在「模组」页一键还原默认。</p>
-      </details>
-      <details>
-        <summary>配置和日志存在哪？</summary>
-        <p>都在 %LOCALAPPDATA%\Luckstrap。日志在 Logs 子目录，崩溃报告在 Logs\Crashes。</p>
-      </details>
-      <details>
-        <summary>多账号怎么切？</summary>
-        <p>设置 → 账号切换，保存当前登录后随时切回，不用重新输密码。做法和限制见 <a href="https://github.com/Elauk-H/Luckstrap/wiki/Accounts" target="_blank" rel="noopener">Wiki</a>。</p>
-      </details>
-      <details>
-        <summary>遇到问题去哪反馈？</summary>
-        <p>去 GitHub Issues，附上 %LOCALAPPDATA%\Luckstrap\Logs 里最新的日志最快。也可以先翻 <a href="https://github.com/Elauk-H/Luckstrap/wiki/Troubleshooting" target="_blank" rel="noopener">Wiki 排查页</a>。</p>
-      </details>
-    </section>
-  </main>
-
-  <footer>
-    <div class="foot">
-      <div>
-        © 2026 Luckstrap · MIT 开源 · 社区项目，与 Roblox 公司无关
-        <div class="foot-credit">灵感来自 <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap</a>（原 Bloxstrap）。</div>
-      </div>
-      <div class="foot-links">
-        <a href="https://github.com/Elauk-H/Luckstrap" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/Elauk-H/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
-        <a href="https://github.com/Elauk-H/Luckstrap/issues" target="_blank" rel="noopener">Issues</a>
-        <a href="https://github.com/Elauk-H/Luckstrap/releases" target="_blank" rel="noopener">Releases</a>
-      </div>
-    </div>
-  </footer>
-</div>
-
-
-<script>
-function loadBiliVideo(btn) {
-  var stage = btn.parentElement;
-  var iframe = document.createElement('iframe');
-  iframe.src = 'https://player.bilibili.com/player.html?bvid=BV1L92pztEQ5&page=1&autoplay=1&danmaku=0';
-  iframe.setAttribute('scrolling', 'no');
-  iframe.setAttribute('frameborder', 'no');
-  iframe.setAttribute('allowfullscreen', 'true');
-  iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
-  stage.innerHTML = '';
-  stage.appendChild(iframe);
-}
-</script>
-
-<script>
-(function(){
-  function cls(u){
-    if(!u) return null;
-    try { u = new URL(u, location.href).href; } catch(e){ return null; }
-    if(u.indexOf('bilibili.com/video/BV1L92pztEQ5') !== -1) return 'bili_open';
-    if(u.indexOf('/dl/v') !== -1 && u.indexOf('Luckstrap-lite.exe') !== -1) return 'dl_lite';
-    if(u.indexOf('/dl/v') !== -1 && u.indexOf('Luckstrap-full.exe') !== -1) return 'dl_full';
-    if(u.indexOf('/dl/runtime/dotnet-') !== -1 || u.indexOf('aka.ms/dotnet/10.0/') !== -1) return 'dl_runtime';
-    if(u.indexOf('github.com/Elauk-H/Luckstrap/releases/download/') !== -1 && u.indexOf('Luckstrap-lite.exe') !== -1) return 'gh_lite';
-    if(u.indexOf('github.com/Elauk-H/Luckstrap/releases/download/') !== -1 && u.indexOf('Luckstrap-full.exe') !== -1) return 'gh_full';
-    if(u.indexOf('github.com/Elauk-H/Luckstrap/releases') !== -1) return 'gh_releases';
-    return null;
-  }
-  function send(e){
-    try {
-      var body = JSON.stringify({e:e, p:location.pathname, r:document.referrer||''});
-      if(navigator.sendBeacon) navigator.sendBeacon('/_t', body);
-      else fetch('/_t', {method:'POST', body:body, keepalive:true}).catch(function(){});
-    } catch(err){}
-  }
-  document.addEventListener('click', function(ev){
-    var t = ev.target;
-    if(t && t.closest){
-      var poster = t.closest('.video-poster');
-      if(poster) send('bili_play');
-      var a = t.closest('a[href]');
-      if(a){ var e = cls(a.getAttribute('href')); if(e) send(e); }
-    }
-  }, true);
-})();
-</script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>Luckstrap — 适用于 Windows 的 Roblox 启动器</title><meta name="description" content="下载 Luckstrap。为 Roblox 设置画质和帧率，在游戏中打开独立的音乐、音量与计时小窗。">
+<link rel="canonical" href="https://luckstrap.elauk.top/"><link rel="alternate" hreflang="zh-CN" href="https://luckstrap.elauk.top/"><link rel="alternate" hreflang="en" href="https://luckstrap.elauk.top/en/">
+<meta property="og:title" content="Luckstrap — 适用于 Windows 的 Roblox 启动器"><meta property="og:description" content="下载 Luckstrap。为 Roblox 设置画质和帧率，在游戏中打开独立的音乐、音量与计时小窗。"><meta property="og:type" content="website"><meta property="og:url" content="https://luckstrap.elauk.top/"><meta property="og:image" content="https://luckstrap.elauk.top/assets/v12/01-home.png">
+<link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/v12/font.css"><link rel="stylesheet" href="assets/site.css?v=1201">
+<script>try{const saved=localStorage.getItem('luckstrap-theme');document.documentElement.dataset.theme=['dark','light'].includes(saved)?saved:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch{}</script>
+<script defer src="assets/site.js?v=1201"></script><script defer src="assets/download.js?v=1201"></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="container topbar">
+<a class="brand" rel="home" href="index.html"><img src="assets/logo.png" width="34" height="34" alt="">Luckstrap</a>
+<button id="menu" class="iconbutton" aria-controls="navigation" aria-expanded="false" aria-label="菜单"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button>
+<nav id="navigation" aria-label="主导航"><a class="mobileget" href="#download">下载 Windows 版</a><a href="#features">功能</a><a href="screenshots/index.html" >截图</a><a href="#changelog">更新</a><a href="#faq">常见问题</a><a href="https://github.com/Elauk-H/Luckstrap">GitHub <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav>
+<div class="top-actions"><a class="language" href="en/index.html" lang="en">EN</a><button class="iconbutton" id="theme" aria-label="切换明暗"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14.6A9.2 9.2 0 0 1 9.4 3.2a9.2 9.2 0 1 0 11.4 11.4Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button><a class="topget" href="#download"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载</a></div></div></header>
+<main id="main" class="container">
+<section class="hero ts-exploded">
+ <div class="hero-copy"><a href="#changelog" class="release">v1.2.0 <span>·</span> 查看新版功能 <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+ <h1 class="title">给 Roblox<br>换个启动器<span>.</span></h1>
+ <p>选好画质方案，启动游戏。按下 <kbd>Shift</kbd> + <kbd>~</kbd>，音乐、音量和计时工具就在手边。</p>
+ <div class="actions"><a class="ts-button primary" data-event="dl_lite" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-lite.exe" data-mirror="https://luckstrap.elauk.top/dl/v1.2.0/Luckstrap-lite.exe" data-bytes="7687168"><svg class="ico windows" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l9-1v8H2zM13 2.8 22 1.7V11h-9zM2 13h9v8l-9-1zm11 0h9v9.3l-9-1.1z"/></svg><span>下载 Windows 版</span></a><a class="other" href="#download">其他版本 <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></a></div>
+ <div class="fileinfo">Lite · x64 · 7.69 MB <span>/</span> <a href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-lite.exe" data-event="gh_lite">GitHub 备用</a></div></div>
+ <div class="assembly"><div class="orbit" aria-hidden="true"></div>
+  <a href="assets/v12/14-home-light.png" data-view class="hero-home"> <img class="day" src="assets/v12/14-home-light.png" width="992" height="688" alt="Luckstrap 亮色主界面" fetchpriority="high"></a>
+  <a href="assets/v12/01-home.png" data-view class="hero-home night"><img src="assets/v12/01-home.png" width="992" height="688" alt="Luckstrap 深色主界面"></a>
+  <a data-view class="hero-bar" href="assets/v12/11-active-tools.png"><img width="330" height="38" src="assets/v12/11-active-tools.png" alt="游戏悬浮工具条"></a>
+  <a data-view class="hero-mini" href="assets/v12/11-music-mini-pinned-dark.png"><img width="332" height="176" src="assets/v12/11-music-mini-pinned-dark.png" alt="迷你播放器"></a>
+ </div>
+</section>
+<section id="download" class="block downloads"><div class="section-title"><h2>选择安装包</h2><span>v1.2.0 &nbsp;·&nbsp; Windows 10 / 11 &nbsp;·&nbsp; x64</span></div>
+ <article class="package">
+ <div class="package-head"><h3>Lite</h3><span>7.69 MB</span></div>
+ <div class="package-body"><p>体积最小。缺少 .NET 10 桌面运行时，首次启动会提示安装。</p><details class="checksum"><summary>Luckstrap-lite.exe · SHA-256</summary><div><code>9172ed586951025533791964f2ec8ddc748633387876868ec84aa9c1f9244147</code><button data-copy>复制校验值</button></div></details></div>
+ <div class="package-actions"><a class="ts-button primary small" data-event="dl_lite" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-lite.exe" data-mirror="https://luckstrap.elauk.top/dl/v1.2.0/Luckstrap-lite.exe" data-bytes="7687168"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载 Lite</span></a><a class="sub" data-event="gh_lite" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-lite.exe">GitHub 备用</a></div>
+</article>
+<article class="package">
+ <div class="package-head"><h3>Full</h3><span>188.04 MB</span></div>
+ <div class="package-body"><p>自带运行时，下载后直接运行一个 EXE。</p><details class="checksum"><summary>Luckstrap-full.exe · SHA-256</summary><div><code>b9d8a485c058a043370b2be4768feded1aeb7fc333924f5920d62ce989511cf4</code><button data-copy>复制校验值</button></div></details></div>
+ <div class="package-actions"><a class="ts-button small" data-event="dl_full" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-full.exe" data-mirror="https://luckstrap.elauk.top/dl/v1.2.0/Luckstrap-full.exe" data-bytes="188037508"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载 Full</span></a><a class="sub" data-event="gh_full" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-full.exe">GitHub 备用</a></div>
+</article>
+<article class="package">
+ <div class="package-head"><h3>Desktop ZIP</h3><span>79.81 MB</span></div>
+ <div class="package-body"><p>自带运行时。完整解压到新文件夹，再打开里面的 Luckstrap.exe。</p><details class="checksum"><summary>Luckstrap-Desktop-win-x64.zip · SHA-256</summary><div><code>65d2eb01caceb98544057a7d642bd3527a5923b85da773dfacd4d602ea12871e</code><button data-copy>复制校验值</button></div></details></div>
+ <div class="package-actions"><a class="ts-button small" data-event="gh_releases" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-Desktop-win-x64.zip" data-mirror="https://luckstrap.elauk.top/dl/v1.2.0/Luckstrap-Desktop-win-x64.zip" data-bytes="79810572"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载 ZIP</span></a><a class="sub" data-event="gh_releases" href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-Desktop-win-x64.zip">GitHub 备用</a></div>
+</article>
+ <div class="download-foot"><p>镜像不可用时自动改用 GitHub。下载结果只有几 KB？不要运行，请换用备用链接。</p><a href="https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/SHA256SUMS.txt">SHA256SUMS.txt <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+</section>
+<section id="features" class="block feature split"><div><h2>常用工具，<br>留在游戏里。</h2><p>按 <kbd>Shift</kbd> + <kbd>~</kbd> 打开工具条。拖动标题摆放小窗，点锁让它在收起工具条后继续显示。</p>
+ <ul class="features"><li><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>单独关闭的小窗不会自动弹回</li><li><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 9h18m-13 0v11"/></svg>预览与游戏分别记住位置</li><li><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V6l11-2v11M9 17a3 2.6 0 1 1-6 0 3 2.6 0 1 1 6 0m11-2a3 2.6 0 1 1-6 0 3 2.6 0 1 1 6 0"/></svg>游戏音量和音乐音量分开调节</li></ul></div>
+ <div class="demo tools"><img src="assets/v12/11-active-tools.png" width="330" height="38" loading="lazy" alt="单行工具条"><div><img src="assets/v12/11-stopwatch.png" width="230" height="148" loading="lazy" alt="秒表"><img src="assets/v12/16-pinned-clock.png" width="216" height="128" loading="lazy" alt="时钟"></div></div></section>
+<section class="block split player"><div class="demo"><a class="zoom" href="assets/v12/14-music-expanded-light.png" data-view><img loading="lazy" src="assets/v12/14-music-expanded-light.png" width="640" height="460" alt="完整音乐播放器"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><div><h2>听歌，不用切屏。</h2><p>在启动器顶部点「音乐」，导入自己的歌曲，双击就能播放。缩成迷你窗后，队列、进度和音量都保留。</p><p>搜歌结果在网易云官方页面打开。播放器关闭后，本次本地曲库和队列会清空。</p><a class="text-link" href="screenshots/index.html">看播放器截图 <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="block tour"><div class="section-title"><h2>看看实际界面</h2><a class="text-link" href="screenshots/index.html">全部截图 <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="tour-grid"><div class="tablist" role="group" aria-label="切换截图"><button data-shot="assets/v12/01-home.png" data-label="启动器深色首页" aria-pressed="true">首页<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button data-shot="assets/v12/05-appearance.png" data-label="外观工坊与玻璃材质" aria-pressed="false">外观<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button data-shot="assets/v12/06-settings.png" data-label="全部设置与分类搜索" aria-pressed="false">设置<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button data-shot="assets/v12/07-tools.png" data-label="启动与服务器工具" aria-pressed="false">工具箱<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p>首页并排启动 Roblox 与 Studio。外观工坊可选亮色、深色、玻璃材质和强调色。</p></div><figure><a class="zoom" data-view href="assets/v12/01-home.png"><img id="showcase" width="992" height="688" loading="lazy" src="assets/v12/01-home.png" alt="启动器深色首页"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a><figcaption id="shot-caption" aria-live="polite">启动器深色首页</figcaption></figure></div></section>
+<section class="block notes" id="changelog"><div class="section-title"><h2>最近更新</h2><a class="text-link" href="https://github.com/Elauk-H/Luckstrap/releases">全部更新日志 <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+ <article><a href="https://github.com/Elauk-H/Luckstrap/releases/tag/v1.2.0">v1.2.0</a><div><h3>独立浮窗、音乐播放器和自动昼夜</h3><p>工具条和时钟合为一行。界面按本机时间 07:00 切换白底、19:00 切换黑底。还修复了随机播放回退错误和切出游戏后快捷键占用的问题。</p></div></article>
+ <article><a href="https://github.com/Elauk-H/Luckstrap/releases/tag/v1.1.1">v1.1.1</a><div><h3>安装修复与设置改进</h3><p>安装后自动刷新 Studio 状态，改善好友名称显示和进阶设置页的主题一致性。</p></div></article></section>
+<section class="block split walkthrough"><div><h2>旧版操作演示</h2><p>68 秒了解启动器的基础操作。视频录制于 v3.7.1，当前界面请看上方实机截图。</p><a class="text-link" href="https://www.bilibili.com/video/BV1L92pztEQ5/" data-event="bili_open">在 B 站观看 <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div><div class="video"><button class="video-poster" data-event="bili_play" aria-label="播放旧版演示"><img src="assets/bili-cover-v371.jpg" loading="lazy" alt=""><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l12 8-12 8z"/></svg></button></div></section>
+<section class="block questions" id="faq"><h2>常见问题</h2><div><details><summary>下载的安装包只有几 KB，怎么办？<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary><p>不要运行。请回到下载区，点击对应版本旁的 GitHub 备用链接。Lite 应为 7.69 MB，Full 为 188.04 MB，桌面 ZIP 为 79.81 MB。可用 SHA-256 核对文件。 <a href="#download">前往下载区</a></p></details>
+<details><summary>启动时提示缺少 .NET，怎么选？<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary><p>Lite 会提示安装 .NET 10 桌面运行时。也可以改用 Full 或完整解压 Desktop ZIP。不要把不同版本的 EXE 和 DLL 混在一起。 <a href="https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" data-event="dl_runtime">微软官方下载</a></p></details>
+<details><summary>游戏里看不到工具条？<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary><p>在「全部设置 → 集成」中启用游戏悬浮工具条，重新通过 Luckstrap 进入游戏。切到游戏后按 Shift + ~。独占全屏可能遮住浮窗，请改用窗口或无边框模式。</p></details>
+<details><summary>旧版本可以直接升级吗？<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary><p>建议先备份自定义方案。3.7.x 用户需要手动下载新版；桌面版请解压到新文件夹后启动，按提示修复原安装。</p></details>
+<details><summary>网易云搜索和本地播放有什么区别？<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary><p>搜索结果在网易云官方歌曲页打开，能否播放由平台决定。本地播放器只播放你选择的文件，关掉播放器后，本次曲库与队列会清空。</p></details>
+<details><summary>配置、账号和日志放在哪里？<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary><p>配置和日志在 <code>%LOCALAPPDATA%\Luckstrap</code>，与 Bloxstrap 分开。账号切换由启动器在本机处理。反馈问题前请先移除日志中的个人信息。 <a href="https://github.com/Elauk-H/Luckstrap/wiki/Accounts">账号帮助</a> · <a href="https://github.com/Elauk-H/Luckstrap/issues">反馈问题</a></p></details>
+<details><summary>这是 Roblox 官方软件吗？<svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary><p>不是。Luckstrap 是基于 Bloxstrap 的社区项目。Roblox 可能忽略不支持的设置，使用模组前请确认平台规则。</p></details></div></section>
+<section class="closing"><h2>下载 Luckstrap</h2><a class="ts-button primary" href="#download"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>选择版本</span></a></section></main>
+<footer><div class="container foot"><div><a class="brand" href="index.html"><img src="assets/logo.png" width="28" height="28" alt="">Luckstrap</a><p>MIT 开源 · 非 Roblox 官方产品<br>基于 Bloxstrap，灵感来自 <a href="https://corestrap.app/">Corestrap</a></p></div><nav aria-label="更多链接"><a href="https://github.com/Elauk-H/Luckstrap/wiki">Wiki</a><a href="https://github.com/Elauk-H/Luckstrap/issues">问题反馈</a><a href="https://github.com/Elauk-H/Luckstrap/releases">全部版本</a><a href="en/index.html">English</a></nav></div></footer>
+<dialog aria-labelledby="zoom-label"><div><button aria-label="关闭大图" class="iconbutton"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button><img alt=""><p id="zoom-label"></p></div></dialog><div id="download-status" role="status" aria-live="polite" hidden></div>
+</body></html>

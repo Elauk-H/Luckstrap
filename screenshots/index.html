@@ -1,150 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>截图 — Luckstrap</title>
-<meta name="description" content="Luckstrap 的界面截图，中文和英文各一组。点图片可以看原图。">
-<meta name="theme-color" content="#0b0e0c">
-<link rel="icon" href="../assets/logo.png">
-<style>
-  :root {
-    --bg: #0b0e0c;
-    --panel: #121713;
-    --line: #232b25;
-    --line-2: #2e3831;
-    --fg: #f0f4f1;
-    --fg-2: #b9c6bd;
-    --fg-3: #7f8f84;
-    --green: #3ddc5a;
-    --ink: #04170a;
-    --sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-    --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg); color: var(--fg); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden;
-  }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: var(--green); color: var(--ink); }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
-
-  header { display: flex; align-items: center; gap: 12px; padding: 22px 0; }
-  .logo-link { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: .2px; }
-  .logo-link img { width: 30px; height: 30px; border-radius: 6px; display: block; }
-  header nav { margin-left: auto; display: flex; align-items: center; gap: 24px; font-size: 14.5px; color: var(--fg-2); }
-  header nav a:hover { color: #fff; }
-  .lang { color: var(--fg-3); }
-  .btn-top { background: var(--green); color: var(--ink) !important; font-weight: 700; padding: 8px 16px; border-radius: 8px; }
-  .btn-top:hover { background: #57e470; }
-
-  .page-head { padding: 34px 0 8px; }
-  .page-head h1 { font-size: clamp(36px, 4.4vw, 52px); font-weight: 800; line-height: 1.1; letter-spacing: -1.4px; }
-  .page-head p { margin-top: 10px; font-size: 15.5px; color: var(--fg-2); }
-
-  .group { padding: 34px 0 0; }
-  .group h2 { font-size: 20px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 4px; }
-  .group .hint { font-size: 13px; color: var(--fg-3); margin-bottom: 16px; }
-  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .sgrid figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); transition: border-color .2s; }
-  .sgrid figure:hover { border-color: var(--line-2); }
-  .sgrid figure.wide { grid-column: 1 / -1; }
-  .sgrid figure.wide img { max-width: 780px; margin: 0 auto; }
-  .sgrid a { display: block; }
-  .sgrid img { display: block; width: 100%; height: auto; }
-  .sgrid figcaption { font-size: 13px; color: var(--fg-2); padding: 10px 14px; border-top: 1px solid var(--line); }
-  .sgrid figcaption b { color: var(--fg); font-weight: 700; margin-right: 6px; }
-
-  footer { margin-top: 56px; border-top: 1px solid var(--line); padding: 26px 0 46px; font-size: 13px; color: var(--fg-3); }
-  .foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .foot-links { display: flex; gap: 20px; color: var(--fg-2); }
-  .foot-credit { margin-top: 8px; }
-  .foot-credit a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
-
-  @media (max-width: 700px) {
-    .sgrid { grid-template-columns: 1fr; }
-    header nav a:not(.btn-top):not(.lang) { display: none; }
-  }
-</style>
-</head>
-<body>
-
-<div class="wrap">
-  <header>
-    <a class="logo-link" href="../"><img src="../assets/logo.png" alt="">Luckstrap</a>
-    <nav>
-      <a href="../">首页</a>
-      <a href="https://github.com/Elauk-H/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
-      <a href="https://github.com/Elauk-H/Luckstrap" target="_blank" rel="noopener">GitHub</a>
-      <a class="lang" href="../en/screenshots/">English</a>
-      <a class="btn-top" href="https://github.com/Elauk-H/Luckstrap/releases/latest/download/Luckstrap-full.exe">下载</a>
-    </nav>
-  </header>
-
-  <main>
-    <div class="page-head">
-      <h1>截图</h1>
-      <p>Luckstrap 1.1 Beta 实机截图（当前版本为中文界面），下方同时保留旧版 v3.7.x 中文与英文子页面存档。点图片看原图。</p>
-    </div>
-
-    <section class="group">
-      <h2>1.1 Beta 新界面（实机截图）</h2>
-      <p class="hint">玻璃材质、13 款配色主题、卡片化性能方案与重做安装向导</p>
-      <div class="sgrid">
-        <figure><a href="../assets/screens/v11-home-liquid-forest.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/v11-home-liquid-forest.png" width="1160" height="740" alt="1.1 Beta 首页：液态玻璃与森林主题"></a><figcaption><b>新首页 · 液态玻璃 + 森林</b>一键启动 Roblox、方案切换、主题色板与快捷入口</figcaption></figure>
-        <figure><a href="../assets/screens/v11-home-acrylic-violet.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/v11-home-acrylic-violet.png" width="1160" height="740" alt="1.1 Beta 首页：亚克力与紫罗兰主题"></a><figcaption><b>新首页 · 亚克力 + 紫罗兰</b>材质与配色主题自由搭配</figcaption></figure>
-        <figure><a href="../assets/screens/v11-home-mica-deepblue.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/v11-home-mica-deepblue.png" width="1160" height="740" alt="1.1 Beta 首页：毛玻璃与深海蓝主题"></a><figcaption><b>新首页 · 毛玻璃 + 深海蓝</b>毛玻璃半透明质感</figcaption></figure>
-        <figure><a href="../assets/screens/v11-performance.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/v11-performance.png" width="1160" height="740" alt="性能与画质 6 套方案卡"></a><figcaption><b>性能与画质</b>6 套卡片化方案，官方 FastFlag 白名单说明</figcaption></figure>
-        <figure><a href="../assets/screens/v11-workshop.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/v11-workshop.png" width="1160" height="740" alt="外观工坊"></a><figcaption><b>外观工坊</b>13 款配色主题、4 种材质、光标、音效与字体</figcaption></figure>
-        <figure><a href="../assets/screens/v11-allsettings.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/v11-allsettings.png" width="1160" height="740" alt="全部设置"></a><figcaption><b>全部设置</b>保留全部原有设置入口并支持页内过滤</figcaption></figure>
-        <figure><a href="../assets/screens/v11-installer.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/v11-installer.png" width="940" height="620" alt="1.1 Beta 新安装向导"></a><figcaption><b>新安装向导</b>玻璃风格三步安装界面</figcaption></figure>
-      </div>
-    </section>
-
-    <section class="group">
-      <h2>旧版 v3.7.x 中文界面（历史存档）</h2>
-      <p class="hint">旧版本截图，非 1.1 Beta 界面</p>
-      <div class="sgrid">
-        <figure><a href="../assets/screens/zh-luckstrap.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/zh-luckstrap.png" width="1243" height="790" alt="设置 → Luckstrap"></a><figcaption><b>Luckstrap</b>更新检查、崩溃报告、进程优先级、导出诊断数据</figcaption></figure>
-        <figure><a href="../assets/screens/zh-fflags.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/zh-fflags.png" width="1243" height="790" alt="FFlags"></a><figcaption><b>FFlags</b>帧率上限、抗锯齿、光照、渲染模式</figcaption></figure>
-        <figure><a href="../assets/screens/zh-appearance.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/zh-appearance.png" width="1243" height="790" alt="个性化"></a><figcaption><b>个性化（旧版）</b>旧版配色、界面语言、启动器样式和图标</figcaption></figure>
-        <figure><a href="../assets/screens/zh-friends.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/zh-friends.png" width="1243" height="790" alt="好友"></a><figcaption><b>好友</b>按游戏中 / 在线 / 离线分组，点「加入」进服</figcaption></figure>
-        <figure><a href="../assets/screens/zh-accounts.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/zh-accounts.png" width="1243" height="790" alt="账号切换"></a><figcaption><b>账号切换</b>多个账号存在本机，随时切换</figcaption></figure>
-        <figure><a href="../assets/screens/zh-bootstrapper.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/zh-bootstrapper.png" width="1243" height="790" alt="启动器"></a><figcaption><b>启动器</b>多开提示、后台更新、重装 Roblox</figcaption></figure>
-        <figure class="wide"><a href="../assets/screens/zh-integrations.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/zh-integrations.png" width="1243" height="790" alt="附属功能"></a><figcaption><b>附属功能</b>游戏时长记录、Discord 状态、浏览器启动接管</figcaption></figure>
-      </div>
-    </section>
-
-    <section class="group" lang="en">
-      <h2>旧版英文界面截图（Legacy v3.7.x）</h2>
-      <p class="hint">Legacy English UI from v3.7.x, not the 1.1 Beta interface</p>
-      <div class="sgrid">
-        <figure><a href="../assets/screens/en-luckstrap.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/en-luckstrap.png" width="1243" height="790" alt="Settings → Luckstrap"></a><figcaption><b>Luckstrap</b>Update check, crash reports, process priority, diagnostic export</figcaption></figure>
-        <figure><a href="../assets/screens/en-fflags.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/en-fflags.png" width="1243" height="790" alt="Engine Settings"></a><figcaption><b>Engine Settings</b>Framerate limit, MSAA, lighting, rendering mode</figcaption></figure>
-        <figure><a href="../assets/screens/en-appearance.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/en-appearance.png" width="1243" height="790" alt="Appearance"></a><figcaption><b>Appearance</b>8 palettes, language, bootstrapper style and icon</figcaption></figure>
-        <figure><a href="../assets/screens/en-friends.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/en-friends.png" width="1243" height="790" alt="Friends"></a><figcaption><b>Friends</b>Grouped into In game / Online / Offline, one-click Join</figcaption></figure>
-        <figure><a href="../assets/screens/en-accounts.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/en-accounts.png" width="1243" height="790" alt="Accounts"></a><figcaption><b>Accounts</b>Multiple accounts stored locally, switch anytime</figcaption></figure>
-        <figure><a href="../assets/screens/en-bootstrapper.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/en-bootstrapper.png" width="1243" height="790" alt="Bootstrapper"></a><figcaption><b>Bootstrapper</b>Multi-instance prompt, background updates, force reinstall</figcaption></figure>
-        <figure class="wide"><a href="../assets/screens/en-integrations.png" target="_blank" rel="noopener"><img loading="lazy" src="../assets/screens/en-integrations.png" width="1243" height="790" alt="Integrations"></a><figcaption><b>Integrations</b>Playtime tracking, Discord presence, browser launch handling</figcaption></figure>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="foot">
-      <div>
-        © 2026 Luckstrap · MIT 开源 · 社区项目，与 Roblox 公司无关
-        <div class="foot-credit">灵感来自 <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap</a>（原 Bloxstrap）。</div>
-      </div>
-      <div class="foot-links">
-        <a href="../">首页</a>
-        <a href="https://github.com/Elauk-H/Luckstrap" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/Elauk-H/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
-      </div>
-    </div>
-  </footer>
-</div>
-
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>界面截图 · Luckstrap</title><meta name="description" content="下载 Luckstrap。为 Roblox 设置画质和帧率，在游戏中打开独立的音乐、音量与计时小窗。">
+<link rel="canonical" href="https://luckstrap.elauk.top/screenshots/"><link rel="alternate" hreflang="zh-CN" href="https://luckstrap.elauk.top/screenshots/"><link rel="alternate" hreflang="en" href="https://luckstrap.elauk.top/en/screenshots/">
+<meta property="og:title" content="界面截图 · Luckstrap"><meta property="og:description" content="下载 Luckstrap。为 Roblox 设置画质和帧率，在游戏中打开独立的音乐、音量与计时小窗。"><meta property="og:type" content="website"><meta property="og:url" content="https://luckstrap.elauk.top/screenshots/"><meta property="og:image" content="https://luckstrap.elauk.top/assets/v12/01-home.png">
+<link rel="icon" href="../assets/logo.png"><link rel="stylesheet" href="../assets/v12/font.css"><link rel="stylesheet" href="../assets/site.css?v=1201">
+<script>try{const saved=localStorage.getItem('luckstrap-theme');document.documentElement.dataset.theme=['dark','light'].includes(saved)?saved:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch{}</script>
+<script defer src="../assets/site.js?v=1201"></script><script defer src="../assets/download.js?v=1201"></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="container topbar">
+<a class="brand" rel="home" href="../index.html"><img src="../assets/logo.png" width="34" height="34" alt="">Luckstrap</a>
+<button id="menu" class="iconbutton" aria-controls="navigation" aria-expanded="false" aria-label="菜单"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button>
+<nav id="navigation" aria-label="主导航"><a class="mobileget" href="../index.html#download">下载 Windows 版</a><a href="../index.html#features">功能</a><a href="index.html" aria-current="page">截图</a><a href="../index.html#changelog">更新</a><a href="../index.html#faq">常见问题</a><a href="https://github.com/Elauk-H/Luckstrap">GitHub <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav>
+<div class="top-actions"><a class="language" href="../en/screenshots/index.html" lang="en">EN</a><button class="iconbutton" id="theme" aria-label="切换明暗"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14.6A9.2 9.2 0 0 1 9.4 3.2a9.2 9.2 0 1 0 11.4 11.4Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button><a class="topget" href="../index.html#download"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载</a></div></div></header>
+<main id="main" class="container"><div class="gallery-head"><a href="../index.html">返回首页</a><h1>界面截图</h1><p>v1.2.0 · Windows 中文界面。点击图片可放大。</p></div>
+<section class="gallery" aria-label="正式版截图"><figure><div class="frame"><a class="zoom" href="../assets/v12/14-home-light.png" data-view><img loading="lazy" src="../assets/v12/14-home-light.png" width="992" height="688" alt="启动器 · 浅色"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>启动器 · 浅色</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/01-home.png" data-view><img loading="lazy" src="../assets/v12/01-home.png" width="992" height="688" alt="启动器 · 深色"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>启动器 · 深色</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/05-appearance.png" data-view><img loading="lazy" src="../assets/v12/05-appearance.png" width="992" height="688" alt="外观工坊"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>外观工坊</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/06-settings.png" data-view><img loading="lazy" src="../assets/v12/06-settings.png" width="992" height="688" alt="全部设置"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>全部设置</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/14-music-expanded-light.png" data-view><img loading="lazy" src="../assets/v12/14-music-expanded-light.png" width="640" height="460" alt="音乐搜索"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>音乐搜索</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/13-local-music.png" data-view><img loading="lazy" src="../assets/v12/13-local-music.png" width="640" height="460" alt="本地曲库"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>本地曲库</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/07-tools.png" data-view><img loading="lazy" src="../assets/v12/07-tools.png" width="992" height="688" alt="工具箱"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>工具箱</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/11-music-expanded-dark.png" data-view><img loading="lazy" src="../assets/v12/11-music-expanded-dark.png" width="640" height="460" alt="音乐 · 深色"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>音乐 · 深色</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/11-active-tools.png" data-view><img loading="lazy" src="../assets/v12/11-active-tools.png" width="330" height="38" alt="单行工具条"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>单行工具条</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/11-music-mini-pinned-dark.png" data-view><img loading="lazy" src="../assets/v12/11-music-mini-pinned-dark.png" width="332" height="176" alt="锁定的迷你播放器"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>锁定的迷你播放器</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/11-game-volume-dark.png" data-view><img loading="lazy" src="../assets/v12/11-game-volume-dark.png" width="260" height="112" alt="游戏音量预览"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>游戏音量预览</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/11-stopwatch.png" data-view><img loading="lazy" src="../assets/v12/11-stopwatch.png" width="230" height="148" alt="秒表"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>秒表</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/16-pinned-clock.png" data-view><img loading="lazy" src="../assets/v12/16-pinned-clock.png" width="216" height="128" alt="时钟"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>时钟</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../assets/v12/14-toolbar-time-light.png" data-view><img loading="lazy" src="../assets/v12/14-toolbar-time-light.png" width="330" height="38" alt="工具条 · 浅色"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>工具条 · 浅色</figcaption></figure></section>
+<details class="archive"><summary>历史界面存档 · 1.1 Beta / 3.7.x</summary><div class="gallery"><figure><a data-view class="zoom" href="../assets/screens/v11-home-liquid-forest.png"><img loading="lazy" src="../assets/screens/v11-home-liquid-forest.png" alt="新首页 · 液态玻璃 + 森林"></a><figcaption><b>新首页 · 液态玻璃 + 森林</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/v11-home-acrylic-violet.png"><img loading="lazy" src="../assets/screens/v11-home-acrylic-violet.png" alt="新首页 · 亚克力 + 紫罗兰"></a><figcaption><b>新首页 · 亚克力 + 紫罗兰</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/v11-home-mica-deepblue.png"><img loading="lazy" src="../assets/screens/v11-home-mica-deepblue.png" alt="新首页 · 毛玻璃 + 深海蓝"></a><figcaption><b>新首页 · 毛玻璃 + 深海蓝</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/v11-performance.png"><img loading="lazy" src="../assets/screens/v11-performance.png" alt="性能与画质"></a><figcaption><b>性能与画质</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/v11-workshop.png"><img loading="lazy" src="../assets/screens/v11-workshop.png" alt="外观工坊"></a><figcaption><b>外观工坊</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/v11-allsettings.png"><img loading="lazy" src="../assets/screens/v11-allsettings.png" alt="全部设置"></a><figcaption><b>全部设置</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/v11-installer.png"><img loading="lazy" src="../assets/screens/v11-installer.png" alt="新安装向导"></a><figcaption><b>新安装向导</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/zh-luckstrap.png"><img loading="lazy" src="../assets/screens/zh-luckstrap.png" alt="Luckstrap"></a><figcaption><b>Luckstrap</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/zh-fflags.png"><img loading="lazy" src="../assets/screens/zh-fflags.png" alt="FFlags"></a><figcaption><b>FFlags</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/zh-appearance.png"><img loading="lazy" src="../assets/screens/zh-appearance.png" alt="个性化（旧版）"></a><figcaption><b>个性化（旧版）</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/zh-friends.png"><img loading="lazy" src="../assets/screens/zh-friends.png" alt="好友"></a><figcaption><b>好友</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/zh-accounts.png"><img loading="lazy" src="../assets/screens/zh-accounts.png" alt="账号切换"></a><figcaption><b>账号切换</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/zh-bootstrapper.png"><img loading="lazy" src="../assets/screens/zh-bootstrapper.png" alt="启动器"></a><figcaption><b>启动器</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/zh-integrations.png"><img loading="lazy" src="../assets/screens/zh-integrations.png" alt="附属功能"></a><figcaption><b>附属功能</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/en-luckstrap.png"><img loading="lazy" src="../assets/screens/en-luckstrap.png" alt="Luckstrap"></a><figcaption><b>Luckstrap</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/en-fflags.png"><img loading="lazy" src="../assets/screens/en-fflags.png" alt="Engine Settings"></a><figcaption><b>Engine Settings</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/en-appearance.png"><img loading="lazy" src="../assets/screens/en-appearance.png" alt="Appearance"></a><figcaption><b>Appearance</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/en-friends.png"><img loading="lazy" src="../assets/screens/en-friends.png" alt="Friends"></a><figcaption><b>Friends</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/en-accounts.png"><img loading="lazy" src="../assets/screens/en-accounts.png" alt="Accounts"></a><figcaption><b>Accounts</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/en-bootstrapper.png"><img loading="lazy" src="../assets/screens/en-bootstrapper.png" alt="Bootstrapper"></a><figcaption><b>Bootstrapper</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../assets/screens/en-integrations.png"><img loading="lazy" src="../assets/screens/en-integrations.png" alt="Integrations"></a><figcaption><b>Integrations</b></figcaption></figure></div></details></main>
+<footer><div class="container foot"><div><a class="brand" href="../index.html"><img src="../assets/logo.png" width="28" height="28" alt="">Luckstrap</a><p>MIT 开源 · 非 Roblox 官方产品<br>基于 Bloxstrap，灵感来自 <a href="https://corestrap.app/">Corestrap</a></p></div><nav aria-label="更多链接"><a href="https://github.com/Elauk-H/Luckstrap/wiki">Wiki</a><a href="https://github.com/Elauk-H/Luckstrap/issues">问题反馈</a><a href="https://github.com/Elauk-H/Luckstrap/releases">全部版本</a><a href="../en/screenshots/index.html">English</a></nav></div></footer>
+<dialog aria-labelledby="zoom-label"><div><button aria-label="关闭大图" class="iconbutton"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button><img alt=""><p id="zoom-label"></p></div></dialog><div id="download-status" role="status" aria-live="polite" hidden></div>
+</body></html>

@@ -1,135 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Screenshots — Luckstrap</title>
-<meta name="description" content="Screenshots of the Luckstrap interface in English. Click an image to open the full size.">
-<meta name="theme-color" content="#0b0e0c">
-<link rel="icon" href="../../assets/logo.png">
-<link rel="alternate" hreflang="zh-CN" href="https://luckstrap.elauk.top/screenshots/">
-<link rel="alternate" hreflang="en" href="https://luckstrap.elauk.top/en/screenshots/">
-<style>
-  :root {
-    --bg: #0b0e0c;
-    --panel: #121713;
-    --line: #232b25;
-    --line-2: #2e3831;
-    --fg: #f0f4f1;
-    --fg-2: #b9c6bd;
-    --fg-3: #7f8f84;
-    --green: #3ddc5a;
-    --ink: #04170a;
-    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
-    --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg); color: var(--fg); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden;
-  }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: var(--green); color: var(--ink); }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
-
-  header { display: flex; align-items: center; gap: 12px; padding: 22px 0; }
-  .logo-link { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: .2px; }
-  .logo-link img { width: 30px; height: 30px; border-radius: 6px; display: block; }
-  header nav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14.5px; color: var(--fg-2); }
-  header nav a:hover { color: #fff; }
-  .lang { color: var(--fg-3); }
-  .btn-top { background: var(--green); color: var(--ink) !important; font-weight: 700; padding: 8px 16px; border-radius: 8px; }
-  .btn-top:hover { background: #57e470; }
-
-  .page-head { padding: 34px 0 8px; }
-  .page-head h1 { font-size: clamp(36px, 4.4vw, 52px); font-weight: 800; line-height: 1.1; letter-spacing: -1.4px; }
-  .page-head p { margin-top: 10px; font-size: 15.5px; color: var(--fg-2); }
-
-  .group { padding: 34px 0 0; }
-  .group h2 { font-size: 20px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 4px; }
-  .group .hint { font-size: 13px; color: var(--fg-3); margin-bottom: 16px; }
-  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .sgrid figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); transition: border-color .2s; }
-  .sgrid figure:hover { border-color: var(--line-2); }
-  .sgrid figure.wide { grid-column: 1 / -1; }
-  .sgrid figure.wide img { max-width: 780px; margin: 0 auto; }
-  .sgrid a { display: block; }
-  .sgrid img { display: block; width: 100%; height: auto; }
-  .sgrid figcaption { font-size: 13px; color: var(--fg-2); padding: 10px 14px; border-top: 1px solid var(--line); }
-  .sgrid figcaption b { color: var(--fg); font-weight: 700; margin-right: 6px; }
-
-  footer { margin-top: 56px; border-top: 1px solid var(--line); padding: 26px 0 46px; font-size: 13px; color: var(--fg-3); }
-  .foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .foot-links { display: flex; gap: 20px; color: var(--fg-2); }
-  .foot-credit { margin-top: 8px; }
-  .foot-credit a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
-
-  @media (max-width: 700px) {
-    .sgrid { grid-template-columns: 1fr; }
-    header nav a:not(.btn-top):not(.lang) { display: none; }
-  }
-</style>
-</head>
-<body>
-
-<div class="wrap">
-  <header>
-    <a class="logo-link" href="../"><img src="../../assets/logo.png" alt="">Luckstrap</a>
-    <nav>
-      <a href="../">Home</a>
-      <a href="https://github.com/Elauk-H/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
-      <a href="https://github.com/Elauk-H/Luckstrap" target="_blank" rel="noopener">GitHub</a>
-      <a class="lang" href="../../screenshots/">中文</a>
-      <a class="btn-top" href="https://github.com/Elauk-H/Luckstrap/releases/latest/download/Luckstrap-full.exe">Download</a>
-    </nav>
-  </header>
-
-  <main>
-    <div class="page-head">
-      <h1>Screenshots</h1>
-      <p>Luckstrap 1.1 Beta screenshots below (current build uses a Chinese UI; English captions provided). Legacy v3.7.x English UI screenshots are kept at the bottom.</p>
-    </div>
-
-    <section class="group">
-      <h2>Luckstrap 1.1 Beta (current UI)</h2>
-      <div class="sgrid">
-        <figure><a href="../../assets/screens/v11-home-liquid-forest.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/v11-home-liquid-forest.png" width="1160" height="740" alt="1.1 Beta Home page with Liquid Glass and Forest theme"></a><figcaption><b>Home · Liquid Glass + Forest</b>One-click Roblox launch, profile switcher, theme swatches and quick actions</figcaption></figure>
-        <figure><a href="../../assets/screens/v11-home-acrylic-violet.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/v11-home-acrylic-violet.png" width="1160" height="740" alt="1.1 Beta Home page with Acrylic and Violet theme"></a><figcaption><b>Home · Acrylic + Violet</b>Mix and match window materials and colour themes</figcaption></figure>
-        <figure><a href="../../assets/screens/v11-performance.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/v11-performance.png" width="1160" height="740" alt="Performance and Graphics cards"></a><figcaption><b>Performance &amp; Graphics</b>6 card-based presets with official FastFlag allowlist notes</figcaption></figure>
-        <figure><a href="../../assets/screens/v11-workshop.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/v11-workshop.png" width="1160" height="740" alt="Appearance Workshop"></a><figcaption><b>Appearance Workshop</b>13 colour themes, 4 materials, cursors, sounds and fonts</figcaption></figure>
-        <figure><a href="../../assets/screens/v11-allsettings.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/v11-allsettings.png" width="1160" height="740" alt="All Settings"></a><figcaption><b>All Settings</b>All legacy settings pages preserved with in-page filtering</figcaption></figure>
-        <figure><a href="../../assets/screens/v11-installer.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/v11-installer.png" width="940" height="620" alt="1.1 Beta installer wizard"></a><figcaption><b>New Installer Wizard</b>Glass-style three-step setup</figcaption></figure>
-      </div>
-    </section>
-
-    <section class="group">
-      <h2>Legacy v3.7.x English UI (archive)</h2>
-      <div class="sgrid">
-        <figure><a href="../../assets/screens/en-luckstrap.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/en-luckstrap.png" width="1243" height="790" alt="Settings → Luckstrap (legacy)"></a><figcaption><b>Luckstrap (legacy)</b>Update check, crash reports, process priority, diagnostic export</figcaption></figure>
-        <figure><a href="../../assets/screens/en-fflags.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/en-fflags.png" width="1243" height="790" alt="Engine Settings"></a><figcaption><b>Engine Settings</b>Framerate limit, MSAA, lighting, rendering mode</figcaption></figure>
-        <figure><a href="../../assets/screens/en-appearance.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/en-appearance.png" width="1243" height="790" alt="Appearance"></a><figcaption><b>Appearance</b>8 palettes, language, bootstrapper style and icon</figcaption></figure>
-        <figure><a href="../../assets/screens/en-friends.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/en-friends.png" width="1243" height="790" alt="Friends"></a><figcaption><b>Friends</b>Grouped into In game / Online / Offline, one-click Join</figcaption></figure>
-        <figure><a href="../../assets/screens/en-accounts.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/en-accounts.png" width="1243" height="790" alt="Accounts"></a><figcaption><b>Accounts</b>Multiple accounts stored locally, switch anytime</figcaption></figure>
-        <figure><a href="../../assets/screens/en-bootstrapper.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/en-bootstrapper.png" width="1243" height="790" alt="Bootstrapper"></a><figcaption><b>Bootstrapper</b>Multi-instance prompt, background updates, force reinstall</figcaption></figure>
-        <figure class="wide"><a href="../../assets/screens/en-integrations.png" target="_blank" rel="noopener"><img loading="lazy" src="../../assets/screens/en-integrations.png" width="1243" height="790" alt="Integrations"></a><figcaption><b>Integrations</b>Playtime tracking, Discord presence, browser launch handling</figcaption></figure>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="foot">
-      <div>
-        © 2026 Luckstrap · MIT open source · Community project, not affiliated with Roblox Corporation
-        <div class="foot-credit">Inspired by <a href="https://corestrap.app/" target="_blank" rel="noopener">Corestrap</a> (formerly Bloxstrap).</div>
-      </div>
-      <div class="foot-links">
-        <a href="../">Home</a>
-        <a href="https://github.com/Elauk-H/Luckstrap" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/Elauk-H/Luckstrap/wiki" target="_blank" rel="noopener">Wiki</a>
-      </div>
-    </div>
-  </footer>
-</div>
-
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>Screenshots · Luckstrap</title><meta name="description" content="Download Luckstrap for Windows. Choose Roblox graphics settings and open music, volume and timer windows in game.">
+<link rel="canonical" href="https://luckstrap.elauk.top/en/screenshots/"><link rel="alternate" hreflang="zh-CN" href="https://luckstrap.elauk.top/screenshots/"><link rel="alternate" hreflang="en" href="https://luckstrap.elauk.top/en/screenshots/">
+<meta property="og:title" content="Screenshots · Luckstrap"><meta property="og:description" content="Download Luckstrap for Windows. Choose Roblox graphics settings and open music, volume and timer windows in game."><meta property="og:type" content="website"><meta property="og:url" content="https://luckstrap.elauk.top/en/screenshots/"><meta property="og:image" content="https://luckstrap.elauk.top/assets/v12/01-home.png">
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../../assets/v12/font.css"><link rel="stylesheet" href="../../assets/site.css?v=1201">
+<script>try{const saved=localStorage.getItem('luckstrap-theme');document.documentElement.dataset.theme=['dark','light'].includes(saved)?saved:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch{}</script>
+<script defer src="../../assets/site.js?v=1201"></script><script defer src="../../assets/download.js?v=1201"></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="container topbar">
+<a class="brand" rel="home" href="../index.html"><img src="../../assets/logo.png" width="34" height="34" alt="">Luckstrap</a>
+<button id="menu" class="iconbutton" aria-controls="navigation" aria-expanded="false" aria-label="Menu"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button>
+<nav id="navigation" aria-label="Main"><a class="mobileget" href="../index.html#download">Download for Windows</a><a href="../index.html#features">Features</a><a href="index.html" aria-current="page">Screenshots</a><a href="../index.html#changelog">Updates</a><a href="../index.html#faq">FAQ</a><a href="https://github.com/Elauk-H/Luckstrap">GitHub <svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav>
+<div class="top-actions"><a class="language" href="../../screenshots/index.html" lang="zh-CN">中文</a><button class="iconbutton" id="theme" aria-label="Toggle theme"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14.6A9.2 9.2 0 0 1 9.4 3.2a9.2 9.2 0 1 0 11.4 11.4Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button><a class="topget" href="../index.html#download"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download</a></div></div></header>
+<main id="main" class="container"><div class="gallery-head"><a href="../index.html">Back to Home</a><h1>Screenshots</h1><p>v1.2.0 · Windows build with Chinese UI. Select an image to enlarge it.</p></div>
+<section class="gallery" aria-label="Release screenshots"><figure><div class="frame"><a class="zoom" href="../../assets/v12/14-home-light.png" data-view><img loading="lazy" src="../../assets/v12/14-home-light.png" width="992" height="688" alt="Home · Light"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Home · Light</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/01-home.png" data-view><img loading="lazy" src="../../assets/v12/01-home.png" width="992" height="688" alt="Home · Dark"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Home · Dark</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/05-appearance.png" data-view><img loading="lazy" src="../../assets/v12/05-appearance.png" width="992" height="688" alt="Appearance Workshop"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Appearance Workshop</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/06-settings.png" data-view><img loading="lazy" src="../../assets/v12/06-settings.png" width="992" height="688" alt="Settings"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Settings</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/14-music-expanded-light.png" data-view><img loading="lazy" src="../../assets/v12/14-music-expanded-light.png" width="640" height="460" alt="Music search"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Music search</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/13-local-music.png" data-view><img loading="lazy" src="../../assets/v12/13-local-music.png" width="640" height="460" alt="Local library"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Local library</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/07-tools.png" data-view><img loading="lazy" src="../../assets/v12/07-tools.png" width="992" height="688" alt="Toolbox"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Toolbox</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/11-music-expanded-dark.png" data-view><img loading="lazy" src="../../assets/v12/11-music-expanded-dark.png" width="640" height="460" alt="Music · Dark"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Music · Dark</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/11-active-tools.png" data-view><img loading="lazy" src="../../assets/v12/11-active-tools.png" width="330" height="38" alt="Game toolbar"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Game toolbar</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/11-music-mini-pinned-dark.png" data-view><img loading="lazy" src="../../assets/v12/11-music-mini-pinned-dark.png" width="332" height="176" alt="Pinned mini player"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Pinned mini player</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/11-game-volume-dark.png" data-view><img loading="lazy" src="../../assets/v12/11-game-volume-dark.png" width="260" height="112" alt="Game volume preview"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Game volume preview</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/11-stopwatch.png" data-view><img loading="lazy" src="../../assets/v12/11-stopwatch.png" width="230" height="148" alt="Stopwatch"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Stopwatch</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/16-pinned-clock.png" data-view><img loading="lazy" src="../../assets/v12/16-pinned-clock.png" width="216" height="128" alt="Clock"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Clock</figcaption></figure>
+<figure><div class="frame"><a class="zoom" href="../../assets/v12/14-toolbar-time-light.png" data-view><img loading="lazy" src="../../assets/v12/14-toolbar-time-light.png" width="330" height="38" alt="Toolbar · Light"><svg class="ico enlarge" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a></div><figcaption>Toolbar · Light</figcaption></figure></section>
+<details class="archive"><summary>Previous versions · 1.1 Beta / 3.7.x</summary><div class="gallery"><figure><a data-view class="zoom" href="../../assets/screens/v11-home-liquid-forest.png"><img loading="lazy" src="../../assets/screens/v11-home-liquid-forest.png" alt="Home · Liquid Glass + Forest"></a><figcaption><b>Home · Liquid Glass + Forest</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/v11-home-acrylic-violet.png"><img loading="lazy" src="../../assets/screens/v11-home-acrylic-violet.png" alt="Home · Acrylic + Violet"></a><figcaption><b>Home · Acrylic + Violet</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/v11-performance.png"><img loading="lazy" src="../../assets/screens/v11-performance.png" alt="Performance &amp; Graphics"></a><figcaption><b>Performance &amp; Graphics</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/v11-workshop.png"><img loading="lazy" src="../../assets/screens/v11-workshop.png" alt="Appearance Workshop"></a><figcaption><b>Appearance Workshop</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/v11-allsettings.png"><img loading="lazy" src="../../assets/screens/v11-allsettings.png" alt="All Settings"></a><figcaption><b>All Settings</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/v11-installer.png"><img loading="lazy" src="../../assets/screens/v11-installer.png" alt="New Installer Wizard"></a><figcaption><b>New Installer Wizard</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/en-luckstrap.png"><img loading="lazy" src="../../assets/screens/en-luckstrap.png" alt="Luckstrap (legacy)"></a><figcaption><b>Luckstrap (legacy)</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/en-fflags.png"><img loading="lazy" src="../../assets/screens/en-fflags.png" alt="Engine Settings"></a><figcaption><b>Engine Settings</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/en-appearance.png"><img loading="lazy" src="../../assets/screens/en-appearance.png" alt="Appearance"></a><figcaption><b>Appearance</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/en-friends.png"><img loading="lazy" src="../../assets/screens/en-friends.png" alt="Friends"></a><figcaption><b>Friends</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/en-accounts.png"><img loading="lazy" src="../../assets/screens/en-accounts.png" alt="Accounts"></a><figcaption><b>Accounts</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/en-bootstrapper.png"><img loading="lazy" src="../../assets/screens/en-bootstrapper.png" alt="Bootstrapper"></a><figcaption><b>Bootstrapper</b></figcaption></figure>
+<figure><a data-view class="zoom" href="../../assets/screens/en-integrations.png"><img loading="lazy" src="../../assets/screens/en-integrations.png" alt="Integrations"></a><figcaption><b>Integrations</b></figcaption></figure></div></details></main>
+<footer><div class="container foot"><div><a class="brand" href="../index.html"><img src="../../assets/logo.png" width="28" height="28" alt="">Luckstrap</a><p>MIT licensed · Not affiliated with Roblox<br>Based on Bloxstrap. Inspired by <a href="https://corestrap.app/">Corestrap</a></p></div><nav aria-label="Useful links"><a href="https://github.com/Elauk-H/Luckstrap/wiki">Wiki</a><a href="https://github.com/Elauk-H/Luckstrap/issues">Issues</a><a href="https://github.com/Elauk-H/Luckstrap/releases">Releases</a><a href="../../screenshots/index.html">简体中文</a></nav></div></footer>
+<dialog aria-labelledby="zoom-label"><div><button aria-label="Close image" class="iconbutton"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button><img alt=""><p id="zoom-label"></p></div></dialog><div id="download-status" role="status" aria-live="polite" hidden></div>
+</body></html>
