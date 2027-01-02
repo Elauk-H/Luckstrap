@@ -1,4 +1,6 @@
 ﻿SetForegroundWindow
+IsIconic
+ShowWindow
 FlashWindow
 GetWindowLong
 SetWindowLong

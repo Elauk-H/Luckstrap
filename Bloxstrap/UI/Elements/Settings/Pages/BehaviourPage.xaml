@@ -14,13 +14,19 @@
       Title="BehaviourPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Margin="0,0,0,8" Text="{x:Static resources:Strings.Menu_Behaviour_Description}" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Menu_Behaviour_Title}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Behaviour_Description}" Style="{StaticResource SettingsDescription}" />
 
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Behaviour_ConfirmLaunches_Title}"
             Description="{x:Static resources:Strings.Menu_Behaviour_ConfirmLaunches_Description}">
-            <ui:ToggleSwitch IsChecked="{Binding ConfirmLaunches, Mode=TwoWay}" />
+            <ui:ToggleSwitch AutomationProperties.AutomationId="BehaviourConfirmLaunch"
+                             AutomationProperties.Name="{x:Static resources:Strings.Menu_Behaviour_ConfirmLaunches_Title}"
+                             IsChecked="{Binding ConfirmLaunches, Mode=TwoWay}" />
         </controls:OptionControl>
 
         <controls:OptionControl 
@@ -30,7 +36,8 @@
             <ui:ToggleSwitch IsChecked="{Binding ForceRobloxLanguage, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <controls:OptionControl 
+        <TextBlock Text="{x:Static resources:Strings.Set_CatUpdate}" Style="{StaticResource SettingsSection}" />
+        <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Behaviour_BackgroundUpdates_Title}"
             Description="{x:Static resources:Strings.Menu_Behaviour_BackgroundUpdates_Description}">
             <ui:ToggleSwitch IsChecked="{Binding BackgroundUpdates, Mode=TwoWay}" />

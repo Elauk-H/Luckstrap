@@ -193,6 +193,84 @@ public class DesktopRegressionTests
         Assert.Equal("required", File.ReadAllText(Path.Combine(dst, "System.Security.Cryptography.ProtectedData.dll")));
     }
 
+    [Theory]
+    [InlineData(42, 42, false, true)]
+    [InlineData(42, 99, true, true)]
+    [InlineData(42, 99, false, false)]
+    [InlineData(0, 0, false, false)]
+    public void BacktickShortcutOnlyClaimsTheActiveGameOrItsPanel(int game, int foreground, bool panel, bool expected)
+        => Assert.Equal(expected, UI.Elements.Dialogs.ServerOverlayWindow.AllowPanelKey(game, foreground, panel));
+
+    [Fact]
+    public void MixedLiteOverDesktopRetiresOnlyMatchingPayloadAndKeepsSettings()
+    {
+        using var temp = new TestFolder();
+        var target = temp.Sub("desktop");
+        var source = Path.Combine(temp.Sub("incoming"), "Luckstrap.exe");
+        File.WriteAllText(source, "next");
+        string At(string name) => Path.Combine(target, name);
+        var owned = new[] { "Luckstrap.exe", "Luckstrap.dll", "Luckstrap.deps.json", "Luckstrap.runtimeconfig.json", "hostfxr.dll", "coreclr.dll", "custom.dll" };
+        foreach (var name in owned) File.WriteAllText(At(name), "beta");
+        var lines = owned.Select(n => $"{Integrations.UpdateService.ComputeSha256(At(n))}  {n}").ToArray();
+        File.WriteAllLines(At("Luckstrap.payload"), lines);
+        File.WriteAllText(At("Luckstrap.exe"), "lite");
+        File.WriteAllText(At("custom.dll"), "user file");
+        File.WriteAllText(At("Settings.json"), "keep");
+        Filesystem.InstallSingleFile(source, At("Luckstrap.exe"));
+        Assert.Equal("next", File.ReadAllText(At("Luckstrap.exe")));
+        Assert.Equal("keep", File.ReadAllText(At("Settings.json")));
+        Assert.Equal("user file", File.ReadAllText(At("custom.dll")));
+        foreach (var name in new[] { "Luckstrap.payload", "Luckstrap.dll", "hostfxr.dll", "coreclr.dll" }) Assert.False(File.Exists(At(name)));
+        var backup = Assert.Single(Directory.GetDirectories(target, "PreviousDesktop-*"));
+        Assert.Equal("lite", File.ReadAllText(Path.Combine(backup, "Luckstrap.exe")));
+        Assert.Equal("beta", File.ReadAllText(Path.Combine(backup, "Luckstrap.dll")));
+    }
+
+    [Fact]
+    public void InvalidManifestDoesNotMoveOutsideFilesOrReplaceLauncher()
+    {
+        using var temp = new TestFolder();
+        string target = temp.Sub("desktop"), source = Path.Combine(temp.Sub("incoming"), "Luckstrap.exe");
+        string exe = Path.Combine(target, "Luckstrap.exe"), external = Path.Combine(target, "..", "unowned.dll");
+        File.WriteAllText(source, "next"); File.WriteAllText(exe, "old"); File.WriteAllText(external, "outside");
+        File.WriteAllText(Path.Combine(target, "Luckstrap.payload"), Integrations.UpdateService.ComputeSha256(external) + "  ../unowned.dll");
+        Assert.ThrowsAny<IOException>(() => Filesystem.InstallSingleFile(source, exe));
+        Assert.Equal("old", File.ReadAllText(exe));
+        Assert.Equal("outside", File.ReadAllText(external));
+    }
+
+    [Fact]
+    public void LinkedParentStopsVersionCleanupBeforeWalkingItsChildren()
+    {
+        var flags = new[] { FileAttributes.Directory, FileAttributes.Directory | FileAttributes.ReparsePoint, FileAttributes.Directory };
+        Assert.True(Bootstrapper.HasLinkedAncestor(flags));
+        Assert.False(Bootstrapper.HasLinkedAncestor(new[] { FileAttributes.Directory, FileAttributes.Directory }));
+    }
+
+    [Fact]
+    public void CleanupNeverRemovesTheOtherInstalledProduct()
+    {
+        using var temp = new TestFolder();
+        var v = temp.Sub("version-0123456789abcdef");
+        File.WriteAllText(Path.Combine(v,"RobloxStudioBeta.exe"), "studio");
+        Assert.False(Bootstrapper.CanRetireVersion(v, false, true));
+        Assert.False(Bootstrapper.CanRetireVersion(v, true, false));
+        Assert.True(Bootstrapper.CanRetireVersion(v, true, true));
+        Assert.False(Bootstrapper.CanRetireVersion(temp.Sub("manual"), true, true));
+    }
+
+    [Fact]
+    public void DesktopUpdateRejectsMismatchedZipAndIncompletePayload()
+    {
+        using var temp = new TestFolder();
+        string src = temp.Sub("incomplete"), zip = Path.Combine(temp.Sub("downloads"), "desktop.zip");
+        File.WriteAllText(Path.Combine(src, "Luckstrap.exe"), "incomplete");
+        System.IO.Compression.ZipFile.CreateFromDirectory(src, zip);
+        Assert.ThrowsAny<IOException>(() => Filesystem.StageDesktopUpdate(zip, new string('0', 64)));
+        Assert.ThrowsAny<IOException>(() => Filesystem.StageDesktopUpdate(zip, Integrations.UpdateService.ComputeSha256(zip)));
+        Assert.Empty(Directory.GetDirectories(Path.GetDirectoryName(zip)!));
+    }
+
     [Fact]
     public void IncompletePackageDoesNotReplaceAnExistingLauncher()
     {

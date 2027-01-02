@@ -11,9 +11,12 @@
       Title="FavoritesPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="{x:Static resources:Strings.Favorites_Title}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{x:Static resources:Strings.Favorites_Help}" Style="{StaticResource PageDescription}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsTabMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Favorites_Title}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Favorites_Help}" Style="{StaticResource SettingsDescription}" />
 
         <TextBlock Text="{x:Static resources:Strings.Common_PickFromRecent}" FontSize="14" FontWeight="Medium" Margin="0,0,0,6" />
         <ComboBox x:Name="RecentBox"
@@ -52,7 +55,7 @@
                    Text="{x:Static resources:Strings.Favorites_Empty}"
                    FontSize="14"
                    HorizontalAlignment="Center"
-                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                   Foreground="{DynamicResource LsText2}" />
 
         <ItemsControl x:Name="FavoritesList" Margin="0,18,0,0">
             <ItemsControl.ItemsPanel>
@@ -63,10 +66,9 @@
 
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource GameCard}">
+                    <Border Style="{StaticResource SettingsCard}" Padding="0">
                         <StackPanel>
-                            <Border Height="110" CornerRadius="8,8,0,0" ClipToBounds="True"
-                                    Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                            <Border Height="110" Background="{DynamicResource LsInsetBg}" ClipToBounds="True" Margin="6,6,6,0">
                                 <Image Source="{Binding ThumbnailUrl}" Stretch="UniformToFill" />
                             </Border>
 
@@ -79,9 +81,9 @@
 
                                 <TextBlock Margin="0,2,0,0"
                                            Text="{Binding Subtitle}"
-                                           FontSize="11"
+                                           FontSize="12"
                                            TextTrimming="CharacterEllipsis"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                           Foreground="{DynamicResource LsText2}" />
 
                                 <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>

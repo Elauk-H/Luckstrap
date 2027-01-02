@@ -12,8 +12,12 @@
       Title="FastFlagsPage"
       Scrollable="True"
       Loaded="Page_Loaded">
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Margin="0,0,0,16" Text="{x:Static resources:Strings.Menu_FastFlags_Description}" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Title}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Description}" Style="{StaticResource SettingsDescription}" />
 
         <Grid Margin="0,0,0,16">
             <ui:InfoBar x:Name="PresetAllowlistBar"
@@ -25,10 +29,10 @@
                        Click="EnableAnywayButton_Click" Visibility="Collapsed" />
         </Grid>
 
-        <ui:CardAction Icon="BookQuestionMark24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/Elauk-H/Luckstrap/wiki/FastFlags">
+        <ui:CardAction Background="{DynamicResource LsCardBg}" BorderBrush="{DynamicResource LsCardBorder}" Padding="15,10" Icon="BookQuestionMark24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/Elauk-H/Luckstrap/wiki/FastFlags">
             <StackPanel>
                 <TextBlock FontSize="14" Text="{x:Static resources:Strings.Common_Help}" />
-                <TextBlock Margin="0,2,0,0" FontSize="12" Text="{x:Static resources:Strings.Menu_FastFlags_Help_Description}" Padding="0,0,16,0"  Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock Margin="0,3,0,0" FontSize="12.5" TextWrapping="Wrap" Text="{x:Static resources:Strings.Menu_FastFlags_Help_Description}" Padding="0,0,16,0"  Foreground="{DynamicResource LsText2}" />
             </StackPanel>
         </ui:CardAction>
 
@@ -38,10 +42,10 @@
             <ui:ToggleSwitch IsChecked="{Binding UseFastFlagManager, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <TextBlock Text="{x:Static resources:Strings.Common_Presets}" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Common_Presets}" Style="{StaticResource SettingsSection}" FontSize="18" />
 
-        <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_Categories_Rendering}" FontSize="16" FontWeight="Medium" Margin="0,16,0,0" />
-        <controls:MarkdownTextBlock MarkdownText="{Binding Source={x:Static resources:Strings.Menu_FastFlags_Presets_D3DExclusiveFullscreenInfo}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/Elauk-H/Luckstrap/wiki/FastFlags#exclusive-fullscreen'}"  Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_Categories_Rendering}" Style="{StaticResource SettingsSection}" />
+        <controls:MarkdownTextBlock MarkdownText="{Binding Source={x:Static resources:Strings.Menu_FastFlags_Presets_D3DExclusiveFullscreenInfo}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/Elauk-H/Luckstrap/wiki/FastFlags#exclusive-fullscreen'}"  Foreground="{DynamicResource LsText2}" />
 
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_MSAA_Title}">
@@ -84,7 +88,7 @@
         <controls:OptionControl 
             x:Name="LightingOption"
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_LightingTechnology_Title}" 
-            Description="{Binding Source={x:Static resources:Strings.Menu_FastFlags_Presets_LightingTechnology_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/Elauk-H/Luckstrap/wiki/FastFlags#preferred-lighting-technology'}"  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Description="{Binding Source={x:Static resources:Strings.Menu_FastFlags_Presets_LightingTechnology_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/Elauk-H/Luckstrap/wiki/FastFlags#preferred-lighting-technology'}"  Foreground="{DynamicResource LsText2}"
             HelpLink="https://github.com/Elauk-H/Luckstrap/wiki/FastFlags#preferred-lighting-technology">
             <ComboBox Margin="5,0,0,0" Padding="10,5,10,5" Width="200" ItemsSource="{Binding LightingModes.Keys, Mode=OneTime}" Text="{Binding SelectedLightingMode, Mode=TwoWay}">
                 <ComboBox.ItemTemplate>
@@ -124,7 +128,7 @@
             </ComboBox>
         </controls:OptionControl>
 
-        <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_Categories_UserInterface}" FontSize="16" FontWeight="Medium" Margin="0,16,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_Categories_UserInterface}" Style="{StaticResource SettingsSection}" />
 
         <controls:OptionControl 
             x:Name="TitlebarOption"
@@ -152,16 +156,16 @@
             </ComboBox>
         </controls:OptionControl>-->
 
-        <controls:OptionControl 
-            Margin="0,24,0,0"
+        <TextBlock Text="{x:Static resources:Strings.Common_Miscellaneous}" Style="{StaticResource SettingsSection}" />
+        <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_FastFlags_Reset_Title}">
             <ui:ToggleSwitch IsChecked="{Binding ResetConfiguration, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <ui:CardAction Margin="0,8,0,0" Icon="EditSettings24" Command="{Binding OpenFastFlagEditorCommand}">
+        <ui:CardAction Background="{DynamicResource LsCardBg}" BorderBrush="{DynamicResource LsCardBorder}" Padding="15,10" Margin="0,8,0,0" Icon="EditSettings24" Command="{Binding OpenFastFlagEditorCommand}">
             <StackPanel>
                 <TextBlock FontSize="14" Text="{x:Static resources:Strings.Menu_FastFlagEditor_Title}" />
-                <TextBlock Margin="0,2,0,0" FontSize="12" Text="{x:Static resources:Strings.Menu_FastFlags_Editor_Description}" Padding="0,0,16,0"  Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock Margin="0,3,0,0" FontSize="12.5" TextWrapping="Wrap" Text="{x:Static resources:Strings.Menu_FastFlags_Editor_Description}" Padding="0,0,16,0"  Foreground="{DynamicResource LsText2}" />
             </StackPanel>
         </ui:CardAction>
     </StackPanel>

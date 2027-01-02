@@ -191,10 +191,17 @@ namespace Bloxstrap
             {
                 App.Logger.WriteLine(LOG_IDENT, "Found an already existing menu window");
 
-                var process = Utilities.GetProcessesSafe().Where(x => x.MainWindowTitle == Strings.Menu_Title).FirstOrDefault();
-
+                var process = Utilities.GetProcessesSafe().FirstOrDefault(x =>
+                    x.Id != Environment.ProcessId && x.MainWindowHandle != IntPtr.Zero &&
+                    (x.ProcessName.Equals(App.ProjectName, StringComparison.OrdinalIgnoreCase) ||
+                     x.ProcessName.StartsWith(App.ProjectName + "-", StringComparison.OrdinalIgnoreCase)) &&
+                    (x.MainWindowTitle == Strings.Menu_Title || x.MainWindowTitle == App.ProjectName));
                 if (process is not null)
-                    PInvoke.SetForegroundWindow((HWND)process.MainWindowHandle);
+                {
+                    var hwnd = (HWND)process.MainWindowHandle;
+                    if (PInvoke.IsIconic(hwnd)) PInvoke.ShowWindow(hwnd, Windows.Win32.UI.WindowsAndMessaging.SHOW_WINDOW_CMD.SW_RESTORE);
+                    PInvoke.SetForegroundWindow(hwnd);
+                }
 
                 App.Terminate();
             }

@@ -23,6 +23,7 @@ namespace Bloxstrap.Integrations
         /// </summary>
         public static string GetAssetName(string variant) => variant switch
         {
+            "full-folder" => "Luckstrap-Desktop-win-x64.zip",
             "full" => "Luckstrap-full.exe",
             "lite" => "Luckstrap-lite.exe",
             "lite-folder" => "Luckstrap-lite.exe",

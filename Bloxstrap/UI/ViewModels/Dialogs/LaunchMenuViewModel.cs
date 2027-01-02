@@ -10,17 +10,13 @@ namespace Bloxstrap.UI.ViewModels.Installer
     {
         public string Version => string.Format(Strings.Menu_About_Version, App.DisplayVersion);
 
-        /// <summary>
-        /// 没装工作室时也要给入口。点了一样走 -studio 流程，
-        /// Bootstrapper 发现本地没有版本就会把工作室装到 Luckstrap 的 Versions 目录
-        /// </summary>
-        public string StudioOptionText => App.IsStudioVisible
+        public string StudioOptionText => StudioInstallation.Find() is not null
             ? Strings.LaunchMenu_LaunchRobloxStudio
             : Strings.LaunchMenu_InstallRobloxStudio;
 
         public string StudioOptionNote => Strings.LaunchMenu_InstallRobloxStudio_Description;
 
-        public Visibility StudioOptionNoteVisibility => App.IsStudioVisible ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility StudioOptionNoteVisibility => StudioInstallation.Find() is not null ? Visibility.Collapsed : Visibility.Visible;
 
         public ICommand LaunchSettingsCommand => new RelayCommand(LaunchSettings);
 
@@ -36,7 +32,27 @@ namespace Bloxstrap.UI.ViewModels.Installer
 
         private void LaunchRoblox() => CloseWindowRequest?.Invoke(this, NextAction.LaunchRoblox);
 
-        private void LaunchRobloxStudio() => CloseWindowRequest?.Invoke(this, NextAction.LaunchRobloxStudio);
+        private void LaunchRobloxStudio()
+        {
+            var installation = StudioInstallation.Find();
+            if (installation is null || (installation.IsManaged && App.Settings.Prop.StudioCheckForUpdates))
+            {
+                CloseWindowRequest?.Invoke(this, NextAction.LaunchRobloxStudio);
+                return;
+            }
+
+            try
+            {
+                Elements.Settings.Pages.StudioPage.StartStudio(installation);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("LaunchMenu::Studio", ex);
+                Frontend.ShowMessageBox($"{Strings.Studio_LaunchFailed}\n{ex.Message}", MessageBoxImage.Error);
+                return;
+            }
+            CloseWindowRequest?.Invoke(this, NextAction.Terminate);
+        }
 
         private void LaunchAbout() => new MainWindow().ShowDialog();
     }

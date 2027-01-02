@@ -8,8 +8,10 @@ namespace Bloxstrap.Tests
 {
     public sealed class HostedWindowsUiFactAttribute : FactAttribute
     {
-        public HostedWindowsUiFactAttribute()
+        public HostedWindowsUiFactAttribute(bool publishedVariants = false)
         {
+            if (publishedVariants && String.IsNullOrEmpty(Environment.GetEnvironmentVariable("LUCKSTRAP_PUBLISH_ROOT")))
+                Skip = "Runs in the release job with all published binaries.";
             if (!OperatingSystem.IsWindows() ||
                 Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
                 Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted" ||
@@ -24,6 +26,90 @@ namespace Bloxstrap.Tests
 
     public class WindowsUiSmokeTests
     {
+        [HostedWindowsUiFact(true)]
+        public void PublishedVariants_UpgradeAndReopenInstalledLauncher()
+        {
+            var publish = Environment.GetEnvironmentVariable("LUCKSTRAP_PUBLISH_ROOT")!;
+            AssertCleanRunner();
+            var temp = Directory.CreateTempSubdirectory("ls-publish-");
+            try
+            {
+                var package = Path.Combine(publish, "Luckstrap-Desktop-win-x64.zip");
+                string staged = Utility.Filesystem.StageDesktopUpdate(package, Integrations.UpdateService.ComputeSha256(package));
+                string install = temp.CreateSubdirectory("installed").FullName;
+                string exe = Path.Combine(install, "Luckstrap.exe");
+                string client = Directory.CreateDirectory(Path.Combine(install, "Modifications", "ClientSettings")).FullName;
+                File.WriteAllText(Path.Combine(install, "Settings.json"), """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false,"ConfirmLaunches":true}""");
+                File.WriteAllText(Path.Combine(install, "State.json"), "{}");
+                File.WriteAllText(Path.Combine(install, "RobloxState.json"), "{}");
+                File.WriteAllText(Path.Combine(client, "ClientAppSettings.json"), "{}");
+                using (var key = Registry.CurrentUser.CreateSubKey(App.UninstallKey)) key.SetValue("InstallLocation", install);
+                void Verify(string path, string args, bool wrapper = false)
+                {
+                    var info = new ProcessStartInfo(path, args) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path)! };
+                    // A stale per-user host root must not break the next launch from an installed shortcut.
+                    string badRoot = temp.CreateSubdirectory("incomplete-runtime").FullName;
+                    string bogusFxr = Directory.CreateDirectory(Path.Combine(badRoot, "host", "fxr", "8.0.0")).FullName;
+                    File.WriteAllText(Path.Combine(bogusFxr, "hostfxr.dll"), "incomplete");
+                    info.Environment["DOTNET_ROOT_X64"] = badRoot;
+                    using var start = Process.Start(info)!;
+                    Process? payload = null;
+                    try
+                    {
+                        if (wrapper)
+                        {
+                            Assert.True(start.WaitForExit(20000));
+                            Assert.Equal(0, start.ExitCode);
+                            string cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Luckstrap", "RuntimeBootstrap");
+                            payload = Assert.Single(Process.GetProcesses().Where(p => {
+                                try { return p.ProcessName.StartsWith("Luckstrap-") && Path.GetDirectoryName(p.MainModule!.FileName) == cache; }
+                                catch (Exception) { return false; }
+                            }));
+                        }
+                        var app = payload ?? start;
+                        WaitFor(app, "Home from " + path, w => FindById(w, "LaunchRobloxButton"));
+                        var label = WaitFor(app, "published version", w => FindById(w, "VersionTag"));
+                        Assert.Equal(App.DisplayVersion, label.Current.Name);
+                    }
+                    finally
+                    {
+                        StopLauncher(payload ?? start);
+                        payload?.Dispose();
+                    }
+                }
+                Utility.Filesystem.CopyPayloadFolder(Path.GetDirectoryName(staged)!, install);
+                // Recreate the field report: a Lite executable over a desktop install with stale dependencies.
+                File.Copy(Path.Combine(publish, "publish", "lite-app", "Luckstrap.exe"), exe, true);
+                Verify(Path.Combine(publish, "Luckstrap-lite.exe"), "-menu -upgrade", true);
+                Assert.False(File.Exists(Path.Combine(install, "Luckstrap.payload")));
+                Assert.False(File.Exists(Path.Combine(install, "hostfxr.dll")));
+                Verify(exe, "-menu");
+                Verify(staged, "-menu -upgrade");
+                Assert.True(Utility.Filesystem.PayloadMatches(Path.GetDirectoryName(staged)!, install));
+                Verify(exe, "-menu");
+                var liteFolder = temp.CreateSubdirectory("lite-unpacked").FullName;
+                System.IO.Compression.ZipFile.ExtractToDirectory(Path.Combine(publish, $"Luckstrap-v{App.Version}-win-x64-lite-compressed.zip"), liteFolder);
+                Verify(Path.Combine(liteFolder, "Luckstrap.exe"), "-menu -upgrade");
+                Assert.False(File.Exists(Path.Combine(install, "hostfxr.dll")));
+                Assert.True(Utility.Filesystem.PayloadMatches(liteFolder, install));
+                Verify(exe, "-menu");
+                foreach (string single in new[] { "full", "full-compressed" })
+                {
+                    var original = Path.Combine(publish, "publish", single, "Luckstrap.exe");
+                    Verify(original, "-menu -upgrade");
+                    Assert.Equal(Integrations.UpdateService.ComputeSha256(original), Integrations.UpdateService.ComputeSha256(exe));
+                    Verify(exe, "-menu");
+                }
+                using var settings = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(install, "Settings.json")));
+                Assert.True(settings.RootElement.GetProperty("ConfirmLaunches").GetBoolean());
+            }
+            finally
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(App.UninstallKey, throwOnMissingSubKey: false);
+                temp.Delete(true);
+            }
+        }
+
         [HostedWindowsUiFact]
         public void InstallerWelcome_CanAdvanceToLocation()
         {
@@ -128,8 +214,21 @@ namespace Bloxstrap.Tests
                     Invoke(WaitFor(process, "preview mute", _ => PreviewControl("MuteButton")));
                     if (PackageDir is not null) CaptureWindow(process, "10-overlay", true);
                     Assert.Equal(beforePreview, File.ReadAllBytes(settingsFile));
+                    Invoke(WaitFor(process, "tools tab", _ => PreviewControl("ToolsTab")));
+                    WaitFor(process, "clock", _ => PreviewControl("OverlayClock") is { } t && t.Current.Name.Contains(':') ? t : null);
+                    WaitFor(process, "music picker", _ => PreviewControl("MusicAdd"));
+                    Assert.False(PreviewControl("MusicToggle")!.Current.IsEnabled);
+                    Invoke(WaitFor(process, "start stopwatch", _ => PreviewControl("TimerStart")));
+                    WaitFor(process, "stopwatch advanced", _ => PreviewControl("TimerValue") is { } t && t.Current.Name != "00:00:00" ? t : null);
+                    if (PackageDir is not null) CaptureWindow(process, "11-music-clock", true);
+                    Invoke(WaitFor(process, "reset stopwatch", _ => PreviewControl("TimerReset")));
+                    WaitFor(process, "stopwatch reset", _ => PreviewControl("TimerValue") is { Current.Name: "00:00:00" } t ? t : null);
+                    Invoke(WaitFor(process, "game tab", _ => PreviewControl("GameTab")));
+                    WaitFor(process, "frame cap retained", _ => PreviewControl("CapValue") is { Current.Name: "144 FPS" } label ? label : null);
                     Invoke(collapse);
-                    Invoke(WaitFor(process, "latency ball", _ => PreviewControl("LatencyBall")));
+                    var ball = WaitFor(process, "latency ball", _ => PreviewControl("LatencyBall"));
+                    if (PackageDir is not null) CaptureWindow(process, "12-ball", true);
+                    Invoke(ball);
                     Invoke(WaitFor(process, "preview close", _ => PreviewControl("DismissOverlay")));
                     WaitFor(process, "preview dismissed", w => PreviewControl("DismissOverlay") is null && PreviewControl("LatencyBall") is null ? FindById(w, "QuickPerfButton") : null);
                     var performance = WaitFor(process, "performance shortcut",
@@ -198,7 +297,19 @@ namespace Bloxstrap.Tests
             SelectedTab("工作室");
             Assert.Equal("安装工作室", WaitFor(process, "Studio installer action", w => FindByName(w, "安装工作室")).Current.Name);
             CaptureWindow(process, "08-studio");
+            // Simulate installation by a second process. No update of the launcher's in-memory state.
+            var versions = Path.Combine(Path.GetDirectoryName(process.MainModule!.FileName)!, "Versions");
+            var studio = StudioInstallationTests.CreateStudio(versions);
+            WaitFor(process, "Studio detects install without reopening the page", w => FindByName(w, "启动工作室"));
+            CaptureWindow(process, "08-studio-installed");
             Home();
+            WaitFor(process, "Studio launch on Home", w => FindById(w, "LaunchStudioButton") is { } b && b.Current.Name.StartsWith("启动") ? b : null);
+            File.Delete(studio);
+            WaitFor(process, "Studio uninstall detected", w => FindById(w, "LaunchStudioButton") is { } b && b.Current.Name.StartsWith("安装") ? b : null);
+            StudioInstallationTests.CreateStudio(versions);
+            WaitFor(process, "Studio reinstall detected on Home", w => FindById(w, "LaunchStudioButton") is { } b && b.Current.Name.StartsWith("启动") ? b : null);
+            CaptureWindow(process, "01-studio-ready");
+            File.Delete(studio);
             var fullWidth = Visible("LaunchRobloxButton").Current.BoundingRectangle.Width;
             Click(Visible("FriendsHeaderButton"));
             Visible("CompactSearchBox");
@@ -238,6 +349,11 @@ namespace Bloxstrap.Tests
             Rail("RailSettings");
             Visible("FilterBox");
             CaptureWindow(process, "06-settings");
+            Click(Visible("SettingsPage_bootstrapper"));
+            Visible("BehaviourConfirmLaunch");
+            CaptureWindow(process, "06-advanced");
+            Click(Visible("BackToSettings"));
+            Visible("SettingsLanguage");
             Click(Visible("SettingsCategory_appearance"));
             Visible("SettingsShowFriends");
             Click(Visible("SettingsCategory_integration"));
@@ -285,12 +401,19 @@ namespace Bloxstrap.Tests
             {
                 var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
                     new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
-                var target = windows.Cast<AutomationElement>().Single(w => FindById(w, "CollapseButton") is not null);
-                handle = new IntPtr(target.Current.NativeWindowHandle);
+                var target = windows.Cast<AutomationElement>().Single(w => FindById(w, name == "12-ball" ? "LatencyBall" : "CollapseButton") is { Current.IsOffscreen: false });
+                // The owned WPF popup may be a descendant of the owner in the UIA tree.
+                var control = FindById(target, name == "12-ball" ? "LatencyBall" : "CollapseButton")!;
+                var node = control;
+                while (node is not null && node.Current.NativeWindowHandle == 0)
+                    node = TreeWalker.RawViewWalker.GetParent(node);
+                Assert.NotNull(node);
+                handle = new IntPtr(node.Current.NativeWindowHandle);
             }
             var window = AutomationElement.FromHandle(handle);
             Assert.Equal(process.Id, window.Current.ProcessId);
             var bounds = window.Current.BoundingRectangle;
+            if (overlay) Assert.InRange(bounds.Width, 48, name == "12-ball" ? 130 : 600);
             using var image = new System.Drawing.Bitmap((int)bounds.Width, (int)bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
             using (var graphics = System.Drawing.Graphics.FromImage(image))
             {

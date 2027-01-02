@@ -1,34 +1,49 @@
-﻿using System;
-using System.Diagnostics;
-using System.Windows;
-using Bloxstrap.AppData;
+﻿using System.Windows;
+using System.Windows.Threading;
 using Bloxstrap.UI.ViewModels.Settings;
 using Wpf.Ui.Controls;
 
 namespace Bloxstrap.UI.Elements.Settings.Pages
 {
-    /// <summary>
-    /// 工作室页：显示 Roblox Studio 的安装状态，从这里直接启动，
-    /// 并且提供只作用于工作室的启动设置。
-    /// </summary>
     public partial class StudioPage
     {
         public StudioPage()
         {
             var viewModel = new StudioViewModel();
-
-            // 选项行的按钮走命令绑定，结果从事件回过来，统一由页面弹 InfoBar
             viewModel.StatusRequest += (_, status) =>
                 ShowStatus(status.Title, status.Message, status.Error ? InfoBarSeverity.Error : InfoBarSeverity.Success);
 
             DataContext = viewModel;
             InitializeComponent();
-
-            Loaded += (_, _) => RefreshState();
-            IsVisibleChanged += (_, args) => { if (args.NewValue is true && IsLoaded) RefreshState(); };
+            ObserveInstallation(this, RefreshState);
         }
 
-        internal static bool IsInstalled => App.IsStudioVisible && File.Exists(new RobloxStudioData().ExecutablePath);
+        // 另一个进程安装完成时，设置窗口未必会重新激活。只在页面可见时轮询。
+        internal static void ObserveInstallation(FrameworkElement page, Action<StudioInstallation?> display)
+        {
+            var timer = new DispatcherTimer(DispatcherPriority.Background, page.Dispatcher) { Interval = TimeSpan.FromSeconds(2) };
+            System.Windows.Window? owner = null;
+            void Refresh(object? sender, EventArgs e) => display(StudioInstallation.Find());
+            void Stop()
+            {
+                timer.Stop();
+                if (owner is not null) owner.Activated -= Refresh;
+                owner = null;
+            }
+            void Observe()
+            {
+                Stop();
+                if (!page.IsLoaded || !page.IsVisible) return;
+                owner = System.Windows.Window.GetWindow(page);
+                if (owner is not null) owner.Activated += Refresh;
+                timer.Start();
+                display(StudioInstallation.Find());
+            }
+            timer.Tick += Refresh;
+            page.Loaded += (_, _) => Observe();
+            page.Unloaded += (_, _) => Stop();
+            page.IsVisibleChanged += (_, _) => Observe();
+        }
 
         internal static ProcessStartInfo BuildStartInfo(string launcher, string studio, bool installed, bool checkUpdates)
         {
@@ -38,35 +53,35 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             return info;
         }
 
-        internal static void StartStudio()
+        internal static ProcessStartInfo BuildStartInfo(string launcher, StudioInstallation? installation, bool checkUpdates, string? place = null)
         {
-            bool installed = IsInstalled;
-            var info = BuildStartInfo(Paths.Process, installed ? new RobloxStudioData().ExecutablePath : String.Empty,
-                installed, App.Settings.Prop.StudioCheckForUpdates);
+            bool update = installation is { IsManaged: true } && checkUpdates;
+            var info = BuildStartInfo(launcher, installation?.ExecutablePath ?? String.Empty, installation is not null, update);
+            if (place is not null)
+            {
+                if (installation is not null && !update)
+                {
+                    info.ArgumentList.Add("-task");
+                    info.ArgumentList.Add("EditFile");
+                    info.ArgumentList.Add("-localPlaceFile");
+                }
+                info.ArgumentList.Add(place);
+            }
+            return info;
+        }
+
+        internal static void StartStudio(StudioInstallation? installation, string? place = null)
+        {
+            var info = BuildStartInfo(Paths.Process, installation, App.Settings.Prop.StudioCheckForUpdates, place);
             using var process = Process.Start(info) ?? throw new InvalidOperationException(Strings.Studio_LaunchFailed);
         }
 
-        private void RefreshState()
+        private void RefreshState(StudioInstallation? installation)
         {
-            bool installed = IsInstalled;
-
-            if (installed)
-            {
-                StateText.Text = Strings.Studio_Installed;
-                PathText.Text = new RobloxStudioData().Directory;
-                PathText.Visibility = Visibility.Visible;
-                LaunchButton.Content = Strings.Studio_Launch;
-            }
-            else
-            {
-                // 没装也能点：走 -studio 流程，Bootstrapper 会把工作室装到 Paths.Versions
-                StateText.Text = Strings.Studio_Missing_Installable;
-                PathText.Text = Paths.Versions;
-                PathText.Visibility = Visibility.Visible;
-                LaunchButton.Content = Strings.Studio_Install;
-            }
-
-            LaunchButton.IsEnabled = true;
+            bool installed = installation is not null;
+            StateText.Text = installed ? Strings.Studio_Installed : Strings.Studio_Missing_Installable;
+            PathText.Text = installation?.Folder ?? Paths.Versions;
+            LaunchButton.Content = installed ? Strings.Studio_Launch : Strings.Studio_Install;
             FolderButton.IsEnabled = installed;
         }
 
@@ -74,37 +89,32 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             try
             {
-                StartStudio();
-
+                var installation = StudioInstallation.Find();
+                bool wasInstalled = FolderButton.IsEnabled;
+                RefreshState(installation);
+                if (wasInstalled && installation is null) return;
+                StartStudio(installation);
                 ShowStatus(Strings.Studio_Launched, "", InfoBarSeverity.Success);
             }
             catch (Exception ex)
             {
-                App.Logger.WriteLine("StudioPage::OnLaunch", "Failed to launch studio");
                 App.Logger.WriteException("StudioPage::OnLaunch", ex);
-
                 ShowStatus(Strings.Studio_LaunchFailed, ex.Message, InfoBarSeverity.Error);
             }
         }
 
         private void OnOpenFolder(object sender, RoutedEventArgs e)
         {
-            if (!IsInstalled)
-                return;
-
+            var installation = StudioInstallation.Find();
+            RefreshState(installation);
+            if (installation is null) return;
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"\"{new RobloxStudioData().Directory}\"",
-                    UseShellExecute = true
-                });
+                using var process = Process.Start(new ProcessStartInfo(installation.Folder) { UseShellExecute = true });
             }
             catch (Exception ex)
             {
                 App.Logger.WriteException("StudioPage::OnOpenFolder", ex);
-
                 ShowStatus(Strings.Studio_FolderFailed, ex.Message, InfoBarSeverity.Error);
             }
         }

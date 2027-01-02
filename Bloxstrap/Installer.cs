@@ -50,7 +50,7 @@ namespace Bloxstrap
                     if (App.IsFolderBuild)
                         CopyPayloadFolder(Paths.Process);
                     else
-                        File.Copy(Paths.Process, Paths.Application, true);
+                        Filesystem.InstallSingleFile(Paths.Process, Paths.Application);
                 }
                 catch (Exception ex)
                 {
@@ -412,7 +412,8 @@ namespace Bloxstrap
 
             // A folder release may have an identical native apphost but a different managed entry assembly.
             if (MD5Hash.FromFile(Paths.Process) == MD5Hash.FromFile(Paths.Application) &&
-                (!App.IsFolderBuild || Filesystem.PayloadMatches(Path.GetDirectoryName(Paths.Process)!, Paths.Base)))
+                (App.IsFolderBuild ? Filesystem.PayloadMatches(Path.GetDirectoryName(Paths.Process)!, Paths.Base) :
+                    !File.Exists(Path.Combine(Paths.Base, "Luckstrap.payload"))))
                 return;
 
             if (currentVer is not null && existingVer is not null && Utilities.CompareVersions(currentVer, existingVer) == VersionComparison.LessThan)
@@ -462,7 +463,7 @@ namespace Bloxstrap
                         if (App.IsFolderBuild)
                             CopyPayloadFolder(Paths.Process);
                         else
-                            File.Copy(Paths.Process, Paths.Application, true);
+                            Filesystem.InstallSingleFile(Paths.Process, Paths.Application);
                         break;
                     }
                     catch (Exception ex)
@@ -473,8 +474,10 @@ namespace Bloxstrap
                         }
                         else if (i == 10)
                         {
-                            App.Logger.WriteLine(LOG_IDENT, "Failed to update! (Could not get write permissions after 10 tries/5 seconds)");
+                            App.Logger.WriteLine(LOG_IDENT, "Could not apply the update after 10 attempts.");
                             App.Logger.WriteException(LOG_IDENT, ex);
+                            if (!App.LaunchSettings.QuietFlag.Active)
+                                Frontend.ShowMessageBox(Strings.Installer_Install_CannotOverwrite + "\n\n" + ex.Message, MessageBoxImage.Error);
                             return;
                         }
 

@@ -11,9 +11,12 @@
       Title="RecentPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="{x:Static resources:Strings.Recent_Title}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{x:Static resources:Strings.Recent_Help}" Style="{StaticResource PageDescription}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsTabMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Recent_Title}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Recent_Help}" Style="{StaticResource SettingsDescription}" />
 
         <ui:InfoBar x:Name="StatusBar" Severity="Informational" IsOpen="False" IsClosable="True" Margin="0,0,0,12" />
 
@@ -24,7 +27,7 @@
                    TextAlignment="Center"
                    TextWrapping="Wrap"
                    Visibility="Collapsed"
-                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                   Foreground="{DynamicResource LsText2}"
                    Text="{x:Static resources:Strings.Recent_Empty}" />
 
         <ItemsControl x:Name="HistoryList">
@@ -36,9 +39,9 @@
 
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource GameCard}">
+                    <Border Style="{StaticResource SettingsCard}" Padding="0">
                         <StackPanel>
-                            <Border Height="110" CornerRadius="8,8,0,0" ClipToBounds="True">
+                            <Border Height="110" CornerRadius="13,13,0,0">
                                 <Border.Background>
                                     <ImageBrush ImageSource="{Binding ThumbnailUrl, IsAsync=True}" Stretch="UniformToFill" />
                                 </Border.Background>
@@ -53,16 +56,16 @@
 
                                 <TextBlock Text="{Binding Subtitle}"
                                            Margin="0,2,0,0"
-                                           FontSize="11"
+                                           FontSize="12"
                                            TextTrimming="CharacterEllipsis"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                           Foreground="{DynamicResource LsText2}" />
 
                                 <TextBlock Text="{Binding Detail}"
                                            Margin="0,1,0,0"
-                                           FontSize="11"
+                                           FontSize="12"
                                            TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding Detail}"
-                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                           Foreground="{DynamicResource LsText2}" />
 
                                 <ui:Button Margin="0,8,0,0"
                                            HorizontalAlignment="Stretch"
@@ -87,7 +90,7 @@
         <TextBlock Margin="0,24,0,0"
                    FontSize="12"
                    TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                   Foreground="{DynamicResource LsText2}"
                    Text="{x:Static resources:Strings.Recent_Privacy}" />
     </StackPanel>
 </ui:UiPage>

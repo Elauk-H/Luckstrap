@@ -190,12 +190,16 @@
                 <Border x:Name="BackToAllSettingsBar" Grid.Row="0" Margin="24,10,24,0" Padding="0,0,0,8"
                         BorderBrush="{DynamicResource LsDivider}" BorderThickness="0,0,0,1"
                         Visibility="Collapsed">
-                    <Button Style="{StaticResource LsLinkButton}" HorizontalAlignment="Left" Click="BackToAllSettings_Click">
+                    <DockPanel LastChildFill="True">
+                    <Button x:Name="BackToSettings" Style="{StaticResource LsLinkButton}" Padding="8,6" HorizontalAlignment="Left" Click="BackToAllSettings_Click" AutomationProperties.Name="{x:Static resources:Strings.Nav_AllSettings}">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="ArrowLeft24" FontSize="14" />
                             <TextBlock Text="{x:Static resources:Strings.Nav_AllSettings}" FontSize="12.5" Margin="4,0,0,0" />
                         </StackPanel>
                     </Button>
+                    <ui:SymbolIcon Symbol="ChevronRight24" FontSize="13" Margin="3,0,8,0" Foreground="{DynamicResource LsText2}" />
+                    <TextBlock x:Name="SettingsDetailTitle" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource LsText1}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
                 </Border>
 
                 <Grid Grid.Row="1">

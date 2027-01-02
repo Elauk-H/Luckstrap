@@ -14,9 +14,12 @@
       Title="ShortcutsPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="{x:Static resources:Strings.Common_Shortcuts}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_Description}" Style="{StaticResource PageDescription}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsTabMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Common_Shortcuts}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_Description}" Style="{StaticResource SettingsDescription}" />
 
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Shortcuts_ExtractIcons_Title}" 
@@ -25,8 +28,8 @@
             <ui:ToggleSwitch IsChecked="{Binding ExtractIconsTask.NewState, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_General_Title}" Style="{StaticResource SectionTitle}" Margin="0,20,0,6" />
-        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_General_Description}" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_General_Title}" Style="{StaticResource SettingsSection}" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_General_Description}" Style="{StaticResource SettingsDescription}" Margin="0,2,0,0" />
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -43,8 +46,8 @@
             </controls:OptionControl>
         </Grid>
 
-        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_Function_Title}" Style="{StaticResource SectionTitle}" Margin="0,20,0,6" />
-        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_Function_Description}" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_Function_Title}" Style="{StaticResource SettingsSection}" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Shortcuts_Function_Description}" Style="{StaticResource SettingsDescription}" Margin="0,2,0,0" />
 
         <Grid>
             <Grid.ColumnDefinitions>

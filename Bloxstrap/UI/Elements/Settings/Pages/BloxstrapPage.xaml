@@ -14,16 +14,15 @@
       Title="LuckstrapPage"
       Scrollable="True">
 
-    <!--
-        Luckstrap 自己的设置页。按用途分成 更新 / 崩溃报告 / 行为 / 诊断 四块，
-        每块一个分节标题，找起来比原来一长条平铺快
-    -->
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Margin="0,0,0,8" Text="{x:Static resources:Strings.Menu_Bloxstrap_Description}" FontSize="14" TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsMargin}">
+        <TextBlock Text="Luckstrap" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_Description}" Style="{StaticResource SettingsDescription}" />
 
         <!-- ── 迁移导入 ───────────────────────────────────────────── -->
-        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_Import_Section}" FontSize="20" FontWeight="Medium" Margin="0,8,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_Import_Section}" Style="{StaticResource SettingsSection}" Margin="0,2,0,0" />
 
         <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Bloxstrap_Import_Title}"
@@ -34,7 +33,7 @@
         </controls:OptionControl>
 
         <!-- ── 更新 ─────────────────────────────────────────────── -->
-        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_Updates_Section}" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_Updates_Section}" Style="{StaticResource SettingsSection}" />
 
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Title}"
@@ -57,7 +56,7 @@
         </controls:OptionControl>
 
         <!-- ── 崩溃报告 ─────────────────────────────────────────── -->
-        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_CrashReports_Section}" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Bloxstrap_CrashReports_Section}" Style="{StaticResource SettingsSection}" />
 
         <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Bloxstrap_CrashReports_Title}"
@@ -81,7 +80,7 @@
         </controls:OptionControl>
 
         <!-- ── 行为 ─────────────────────────────────────────────── -->
-        <TextBlock Text="{x:Static resources:Strings.Menu_Behaviour_Title}" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Menu_Behaviour_Title}" Style="{StaticResource SettingsSection}" />
 
         <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Behaviour_ProcessPriority_Title}"
@@ -99,7 +98,8 @@
         <!-- 统计上报和 Web environment 已经停用：数据不再往外发，留着开关只会让人以为有用 -->
 
         <!-- ── 诊断 ─────────────────────────────────────────────── -->
-        <ui:CardExpander Margin="0,16,0,0" IsExpanded="True">
+        <ui:CardExpander Margin="0,14,0,0" IsExpanded="True" Padding="15,10"
+                         Background="{DynamicResource LsCardBg}" BorderBrush="{DynamicResource LsCardBorder}">
             <ui:CardExpander.Header>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -108,7 +108,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
                         <TextBlock FontSize="14" Text="{x:Static resources:Strings.Menu_Bloxstrap_ExportData_Title}" />
-                        <TextBlock FontSize="12" Text="{x:Static resources:Strings.Menu_Bloxstrap_ExportData_Description}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource SettingsDescription}" Text="{x:Static resources:Strings.Menu_Bloxstrap_ExportData_Description}" Margin="0,3,8,0" />
                     </StackPanel>
                     <ui:Button Grid.Column="1" MinWidth="100" Margin="0,0,16,0" Icon="CopySelect20" Content="{x:Static resources:Strings.Common_Export}" Command="{Binding ExportDataCommand}">
                         <ui:Button.Style>

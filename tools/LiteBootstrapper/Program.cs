@@ -41,44 +41,62 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBoxW(IntPtr.Zero, "Unable to start Luckstrap:/n" + ex.Message, "Luckstrap", MB_OK | MB_ICONERROR);
+            MessageBoxW(IntPtr.Zero, "无法启动 Luckstrap Lite。请完整解压自带运行库的桌面版 Luckstrap-Desktop-win-x64.zip。\n\n" + ex.Message, "Luckstrap", MB_OK | MB_ICONERROR);
             return 1;
         }
     }
 
     internal static bool HasDesktopRuntime10()
     {
-        var roots = new List<string>();
+        return FindRuntime() is not null;
+    }
 
-        string? pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        string? pfx86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-        string? dotnetRoot = Environment.GetEnvironmentVariable("DOTNET_ROOT");
-        string? dotnetRootX86 = Environment.GetEnvironmentVariable("DOTNET_ROOT_X86");
-
-        if (!string.IsNullOrEmpty(pf)) roots.Add(Path.Combine(pf, "dotnet"));
-        if (!string.IsNullOrEmpty(pfx86)) roots.Add(Path.Combine(pfx86, "dotnet"));
-        if (!string.IsNullOrEmpty(dotnetRoot)) roots.Add(dotnetRoot);
-        if (!string.IsNullOrEmpty(dotnetRootX86)) roots.Add(dotnetRootX86);
-
-        foreach (string root in roots)
+    private static string? FindRuntime()
+    {
+        string? registered = null;
+        try
         {
+            using var hive = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry32);
+            using var key = hive.OpenSubKey(@"SOFTWARE\dotnet\Setup\InstalledVersions\x64");
+            registered = key?.GetValue("InstallLocation") as string;
+        }
+        catch (Exception) { /* A restricted registry does not rule out a local runtime. */ }
+        var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        // Match AppHostDotNetSearch=Global. A private SDK root may not survive installation.
+        foreach (var root in new[] { registered, Path.Combine(pf, "dotnet") })
+        {
+            if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root)) continue;
             try
             {
-                string sharedDir = Path.Combine(root, "shared", "Microsoft.WindowsDesktop.App");
-                if (!Directory.Exists(sharedDir))
-                    continue;
-
-                foreach (string dir in Directory.GetDirectories(sharedDir))
-                {
-                    string name = Path.GetFileName(dir);
-                    if (Version.TryParse(name, out var v) && v.Major == 10)
-                        return true;
-                }
+                var hosts = Path.Combine(root, "host", "fxr");
+                var shared = Path.Combine(root, "shared");
+                var framework = Path.Combine(shared, "Microsoft.NETCore.App");
+                var desktop = Path.Combine(shared, "Microsoft.WindowsDesktop.App");
+                if (!Directory.Exists(hosts) || !Directory.Exists(framework) || !Directory.Exists(desktop)) continue;
+                if (!Directory.EnumerateDirectories(hosts).Any(d => Version.TryParse(Path.GetFileName(d), out var v) && v.Major >= 10 && IsX64(Path.Combine(d, "hostfxr.dll")))) continue;
+                var core = Directory.EnumerateDirectories(framework).Where(d => IsX64(Path.Combine(d, "coreclr.dll")))
+                    .Select(d => Version.TryParse(Path.GetFileName(d), out var v) ? v : null)
+                    .Where(v => v is { Major: 10, Minor: 0 }).Max();
+                if (core is null) continue;
+                if (Directory.EnumerateDirectories(desktop).Any(d => Version.TryParse(Path.GetFileName(d), out var v) &&
+                    v.Major == 10 && v.Minor == 0 && v <= core && File.Exists(Path.Combine(d, "PresentationFramework.dll")) &&
+                    IsX64(Path.Combine(d, "wpfgfx_cor3.dll")))) return root;
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
         }
+        return null;
+    }
 
-        return false;
+    private static bool IsX64(string file)
+    {
+        if (!File.Exists(file)) return false;
+        using var reader = new BinaryReader(File.OpenRead(file));
+        if (reader.BaseStream.Length < 64 || reader.ReadUInt16() != 0x5A4D) return false;
+        reader.BaseStream.Position = 60;
+        int offset = reader.ReadInt32();
+        if (offset < 64 || offset > reader.BaseStream.Length - 6) return false;
+        reader.BaseStream.Position = offset;
+        return reader.ReadUInt32() == 0x4550 && reader.ReadUInt16() == 0x8664;
     }
 
     private static bool EnsureRuntimeInstalled()
@@ -108,7 +126,7 @@ internal static class Program
                     RedirectStandardOutput = true,
                     RedirectStandardError = true
                 };
-                psi.ArgumentList.Add("-fL");
+                psi.ArgumentList.Add("-fsSL");
                 psi.ArgumentList.Add("--retry");
                 psi.ArgumentList.Add("2");
                 psi.ArgumentList.Add("--connect-timeout");
@@ -121,9 +139,10 @@ internal static class Program
 
                 using var proc = Process.Start(psi);
                 if (proc is null) continue;
-                proc.StandardOutput.ReadToEnd();
-                proc.StandardError.ReadToEnd();
+                var stdout = proc.StandardOutput.ReadToEndAsync();
+                var stderr = proc.StandardError.ReadToEndAsync();
                 proc.WaitForExit();
+                Task.WaitAll(stdout, stderr);
 
                 if (proc.ExitCode == 0 && File.Exists(dest) && new FileInfo(dest).Length > 10 * 1024 * 1024)
                     break;
@@ -192,26 +211,29 @@ internal static class Program
             string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(ms.ToArray())).Substring(0, 16).ToLowerInvariant();
             string finalPath = Path.Combine(baseDir, $"Luckstrap-{hash}.exe");
 
-            // Clean older payload copies (best effort)
-            foreach (string old in Directory.GetFiles(baseDir, "Luckstrap-*.exe"))
+            // The cache may contain a truncated previous extraction. Never launch it unchecked.
+            ms.Position = 0;
+            using var gz = new System.IO.Compression.GZipStream(ms, System.IO.Compression.CompressionMode.Decompress);
+            using var payload = new MemoryStream();
+            gz.CopyTo(payload);
+            var expected = System.Security.Cryptography.SHA256.HashData(payload.GetBuffer().AsSpan(0, (int)payload.Length));
+            bool Matches()
             {
-                if (!old.Equals(finalPath, StringComparison.OrdinalIgnoreCase))
-                {
-                    try { File.Delete(old); } catch { }
-                }
+                if (!File.Exists(finalPath)) return false;
+                using var stream = File.OpenRead(finalPath);
+                return stream.Length == payload.Length && System.Security.Cryptography.SHA256.HashData(stream).AsSpan().SequenceEqual(expected);
             }
-
-            if (!File.Exists(finalPath))
+            if (!Matches())
             {
-                string tmpPath = finalPath + "." + Environment.ProcessId + ".tmp";
-                ms.Position = 0;
-                ms.Position = 0;
-                using (var fs = File.Create(tmpPath))
-                using (var gz = new System.IO.Compression.GZipStream(ms, System.IO.Compression.CompressionMode.Decompress, leaveOpen: true))
+                string tmpPath = finalPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
                 {
-                    gz.CopyTo(fs);
+                    using (var fs = File.Open(tmpPath, FileMode.CreateNew, FileAccess.Write)) payload.WriteTo(fs);
+                    try { File.Move(tmpPath, finalPath, true); }
+                    catch (IOException) when (Matches()) { }
+                    if (!Matches()) throw new IOException("Invalid Lite payload");
                 }
-                File.Move(tmpPath, finalPath, true);
+                finally { try { File.Delete(tmpPath); } catch (IOException) { } }
             }
 
             return finalPath;
@@ -226,9 +248,11 @@ internal static class Program
             UseShellExecute = false,
             WorkingDirectory = Path.GetDirectoryName(exePath)
         };
-        foreach (string a in args)
-            psi.ArgumentList.Add(a);
-
-        Process.Start(psi);
+        foreach (string a in args) psi.ArgumentList.Add(a);
+        psi.Environment.Remove("DOTNET_ROOT_X64");
+        psi.Environment.Remove("DOTNET_ROOT");
+        using var child = Process.Start(psi) ?? throw new InvalidOperationException("The desktop process could not start.");
+        if (child.WaitForExit(1600) && child.ExitCode != 0)
+            throw new InvalidOperationException($"Lite exited during startup (0x{child.ExitCode:X8}).");
     }
 }
