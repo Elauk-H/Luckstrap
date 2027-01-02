@@ -3100,7 +3100,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Server overlay</value>
   </data>
   <data name="Overlay_SettingDescription" xml:space="preserve">
-    <value>Press Shift + ~ to open the panel after starting Roblox. Ctrl + Shift + L hides or shows it. Use windowed mode if fullscreen covers it.</value>
+    <value>Pin the ball when a game starts. Ctrl + Shift + L toggles it. Latency, region and rejoin require activity tracking.</value>
   </data>
   <data name="Overlay_Source" xml:space="preserve">
     <value>ICMP round-trip time to the server endpoint from the Roblox client log.</value>
@@ -3376,7 +3376,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Main window</value>
   </data>
   <data name="Overlay_HotkeyHint" xml:space="preserve">
-    <value>Shift + ~ to expand or collapse · Ctrl + Shift + L to hide or show</value>
+    <value>Ctrl + Shift + L to hide or show the performance ball</value>
   </data>
   <data name="Theme_Glacier" xml:space="preserve">
     <value>Glacier</value>
@@ -3421,7 +3421,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Click to launch</value>
   </data>
   <data name="Home_PreviewOverlay" xml:space="preserve">
-    <value>Preview overlay</value>
+    <value>Preview ball</value>
   </data>
   <data name="Home_RecentEmpty" xml:space="preserve">
     <value>No recent game records yet. Launch Roblox once to see them here.</value>
@@ -3563,7 +3563,7 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Shell_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Shell_Maximize" xml:space="preserve"><value>Maximize or restore</value></data>
   <data name="Shell_GameTools" xml:space="preserve"><value>Games and servers</value></data>
-  <data name="Shell_Tint" xml:space="preserve"><value>Background tint</value></data>
+  <data name="Shell_Tint" xml:space="preserve"><value>Glass density</value></data>
   <data name="Shell_Card" xml:space="preserve"><value>Card opacity</value></data>
   <data name="Shell_CustomAccent" xml:space="preserve"><value>Choose accent color</value></data>
 </root>

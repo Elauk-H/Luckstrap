@@ -270,6 +270,8 @@
                 </WrapPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Style="{StaticResource LsGhostButton}" Padding="12,5" FontSize="12" Margin="0,0,8,0"
+                            x:Name="PreviewGameOverlay" Click="PreviewGameOverlay_Click" ToolTip="Shift + ~" />
+                    <Button Style="{StaticResource LsGhostButton}" Padding="10,5" FontSize="12" Margin="0,0,8,0"
                             x:Name="PreviewOverlayButton" Click="PreviewOverlay_Click" Content="{x:Static resources:Strings.Home_PreviewOverlay}" />
                     <Button Style="{StaticResource LsGhostButton}" Padding="12,5" FontSize="12" Click="OpenNetworkTest_Click"
                             Content="{x:Static resources:Strings.Home_NetworkDiag}" />

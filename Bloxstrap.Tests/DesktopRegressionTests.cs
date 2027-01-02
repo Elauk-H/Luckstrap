@@ -199,7 +199,106 @@ public class DesktopRegressionTests
     [InlineData(42, 99, false, false)]
     [InlineData(0, 0, false, false)]
     public void BacktickShortcutOnlyClaimsTheActiveGameOrItsPanel(int game, int foreground, bool panel, bool expected)
-        => Assert.Equal(expected, UI.Elements.Dialogs.ServerOverlayWindow.AllowPanelKey(game, foreground, panel));
+        => Assert.Equal(expected, UI.Elements.Dialogs.GameOverlayWindow.AllowPanelKey(game, foreground, panel));
+
+    [Theory]
+    [InlineData(true, true, false, true, true)]
+    [InlineData(false, true, false, true, false)]
+    [InlineData(false, true, true, true, true)]
+    [InlineData(false, false, true, true, false)]
+    [InlineData(true, false, true, true, false)]
+    [InlineData(true, true, true, false, false)]
+    [InlineData(false, true, true, false, false)]
+    public void PinsSurviveTheHubButNotLeavingTheGame(bool hub, bool enabled, bool pin, bool foreground, bool expected)
+        => Assert.Equal(expected, UI.Elements.Dialogs.GameOverlayWindow.ShouldShow(hub, enabled, pin, foreground));
+
+    [Fact]
+    public void DetachedPanelsStayOnTheirMonitorAfterDragging()
+    {
+        var bounds = new System.Windows.Rect(-1440, 50, 1440, 850);
+        var point = UI.Elements.Dialogs.GameOverlayWindow.Fit(bounds, -200, -50, 480, 240);
+        Assert.Equal(-480, point.X);
+        Assert.Equal(50, point.Y);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0, "00:00", 60000)]
+    [InlineData(8, 3, 12, "08:03", 48000)]
+    [InlineData(23, 59, 59, "23:59", 1000)]
+    public void ToolbarClockShowsLocal24HourTimeAndWaitsForNextMinute(int h, int m, int s, string text, int wait)
+    {
+        var time = new DateTime(2027, 1, 2, h, m, s);
+        var clock = UI.Elements.Dialogs.GameOverlayWindow.ClockReading(time);
+        Assert.Equal(text, clock.Text);
+        Assert.Equal(TimeSpan.FromMilliseconds(wait), clock.Delay);
+    }
+
+    [Theory]
+    [InlineData(Enums.BackdropMode.Acrylic)]
+    [InlineData(Enums.BackdropMode.LiquidGlass)]
+    [InlineData(Enums.BackdropMode.Mica)]
+    [InlineData(Enums.BackdropMode.Solid)]
+    public void AccentNeverDyesAMonochromeBackground(Enums.BackdropMode mode)
+    {
+        foreach (var basis in new[] { Colors.White, Color.FromRgb(15, 15, 15) })
+        {
+            var glass = UI.WindowBackdropHelper.TintColor(mode, basis, Colors.Lime);
+            Assert.Equal(glass.R, glass.G);
+            Assert.Equal(glass.R, glass.B);
+            Assert.Equal(glass, UI.WindowBackdropHelper.TintColor(mode, basis, Colors.Red));
+            Assert.True(basis == Colors.White ? glass.R >= 235 : glass.R < 45);
+        }
+    }
+
+    [Fact]
+    public void SearchNearLowerRightKeepsMiniPlayerAnchorWhenCollapsed()
+    {
+        var area = new System.Windows.Rect(-1024, 0, 1024, 720);
+        var anchor = new System.Windows.Point(-340, 532);
+        var expanded = UI.Elements.Dialogs.GameOverlayWindow.PlayerBounds(area, anchor, true);
+        Assert.Equal(new System.Windows.Rect(-640, 260, 640, 460), expanded);
+        Assert.Equal(new System.Windows.Rect(-340, 532, 332, 176), UI.Elements.Dialogs.GameOverlayWindow.PlayerBounds(area, anchor, false));
+        Assert.Equal(new System.Windows.Rect(0, 0, 320, 200), UI.Elements.Dialogs.GameOverlayWindow.PlayerBounds(new System.Windows.Rect(0, 0, 320, 200), new System.Windows.Point(10, 10), true));
+    }
+
+    [Fact]
+    public void PartiallyVisibleGameOffersEnoughSpaceForTheLibraryWithoutMovingOtherTools()
+    {
+        var work = new System.Windows.Rect(-1200, 0, 1200, 760);
+        var game = new System.Windows.Rect(-320, 560, 320, 200);
+        Assert.Equal(work, UI.Elements.Dialogs.GameOverlayWindow.PlayerArea(game, work, true));
+        Assert.Equal(game, UI.Elements.Dialogs.GameOverlayWindow.PlayerArea(game, work, false));
+        var ample = new System.Windows.Rect(-900, 50, 700, 500);
+        Assert.Equal(ample, UI.Elements.Dialogs.GameOverlayWindow.PlayerArea(ample, work, true));
+    }
+
+    [Fact]
+    public void FloatingToolsUseTheGameClientBoundsAndNeverEscapeWhenTheGameMoves()
+    {
+        var work = new System.Windows.Rect(200, 100, 800, 600);
+        var partial = new System.Windows.Rect(-100, 118, 850, 525);
+        Assert.Equal(new System.Windows.Rect(200, 118, 550, 525), UI.Elements.Dialogs.GameOverlayWindow.VisibleGameArea(work, partial));
+        Assert.Equal(work, UI.Elements.Dialogs.GameOverlayWindow.VisibleGameArea(work, System.Windows.Rect.Empty));
+        Assert.Equal(work, UI.Elements.Dialogs.GameOverlayWindow.VisibleGameArea(work, new System.Windows.Rect(0,0,50,60)));
+    }
+
+    [Fact]
+    public void MismatchedLauncherIsDetectedOnlyForDesktopPayloads()
+    {
+        using var temp = new TestFolder();
+        var folder = temp.Sub("mixed");
+        string exe = Path.Combine(folder, "Luckstrap.exe"), fxr = Path.Combine(folder, "hostfxr.dll");
+        File.WriteAllText(exe, "desktop");
+        File.WriteAllText(fxr, "runtime");
+        Assert.False(Filesystem.HasMismatchedDesktopHost(folder));
+        File.WriteAllLines(Path.Combine(folder, "Luckstrap.payload"), new[] {
+            Integrations.UpdateService.ComputeSha256(exe) + "  Luckstrap.exe",
+            Integrations.UpdateService.ComputeSha256(fxr) + "  hostfxr.dll" });
+        Assert.False(Filesystem.HasMismatchedDesktopHost(folder));
+        File.WriteAllText(exe, "lite");
+        Assert.True(Filesystem.HasMismatchedDesktopHost(folder));
+        Assert.Equal("lite", File.ReadAllText(exe));
+    }
 
     [Fact]
     public void MixedLiteOverDesktopRetiresOnlyMatchingPayloadAndKeepsSettings()

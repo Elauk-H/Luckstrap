@@ -188,10 +188,12 @@ namespace Bloxstrap.UI
         internal static Color TintColor(Enums.BackdropMode mode, Color basis, Color accent)
         {
             if (mode == Enums.BackdropMode.Solid) return basis;
-            double strength = Math.Clamp(App.Settings.Prop.GlassTintPercent,0,100) / 100d;
-            double mix = strength * (mode == Enums.BackdropMode.Acrylic ? .36 : mode == Enums.BackdropMode.Mica ? .08 : .18);
-            byte Blend(byte a,byte b) => (byte)Math.Round(a + (b-a)*mix);
-            return Color.FromRgb(Blend(basis.R,accent.R),Blend(basis.G,accent.G),Blend(basis.B,accent.B));
+            // Keep the accent on controls only. Strength adjusts the neutral highlight,
+            // not the hue of the window. Explicit custom palettes keep their own base.
+            double strength = Math.Clamp(App.Settings.Prop.GlassTintPercent, 0, 100) / 100d;
+            double mix = strength * (mode == Enums.BackdropMode.Acrylic ? .095 : mode == Enums.BackdropMode.Mica ? .035 : .065);
+            byte Lift(byte channel) => (byte)Math.Round(channel + (255 - channel) * mix);
+            return Color.FromRgb(Lift(basis.R), Lift(basis.G), Lift(basis.B));
         }
 
         internal static void AttachOrUpdateLayers(Window window, Enums.BackdropMode mode, Color baseColor, bool isDark)
@@ -219,6 +221,8 @@ namespace Bloxstrap.UI
                 Grid.SetColumnSpan(tint, cols);
             }
 
+            bool capsule = window is Elements.Dialogs.GameOverlayWindow;
+            if (capsule) tint.CornerRadius = new CornerRadius(19);
             byte tintAlpha = mode switch
             {
                 // Retain contrast even over a white desktop or a non-composited remote session.
@@ -227,8 +231,13 @@ namespace Bloxstrap.UI
                 Enums.BackdropMode.Mica => (byte)(isDark ? 244 : 237),
                 _ => (byte)255
             };
-            Color accent = (window.TryFindResource("SystemAccentColorPrimaryBrush") as SolidColorBrush)?.Color ?? baseColor;
-            Color wash = TintColor(mode,baseColor,accent);
+            if (mode != Enums.BackdropMode.Solid)
+            {
+                // The workshop slider controls frost density even on pure-white surfaces.
+                int strength = Math.Clamp(App.Settings.Prop.GlassTintPercent, 0, 100);
+                tintAlpha = (byte)Math.Clamp(tintAlpha + (strength - 50) / 3, 205, 250);
+            }
+            Color wash = TintColor(mode, baseColor, default);
             wash.A = tintAlpha;
             Color edge = Color.FromArgb(tintAlpha,baseColor.R,baseColor.G,baseColor.B);
             tint.Background = mode switch
@@ -256,6 +265,7 @@ namespace Bloxstrap.UI
 
             Panel.SetZIndex(glint, 10000);
             glint.Margin = new Thickness(1);
+            if (capsule) glint.CornerRadius = new CornerRadius(18);
 
             if (mode == Enums.BackdropMode.LiquidGlass)
             {
@@ -274,7 +284,7 @@ namespace Bloxstrap.UI
                 if (!SystemParameters.ClientAreaAnimation) brush.Freeze();
                 glint.Background = null;
                 glint.BorderBrush = brush;
-                glint.BorderThickness = new Thickness(0,1,0,0);
+                glint.BorderThickness = capsule ? new Thickness(1) : new Thickness(0,1,0,0);
             }
             else
             {

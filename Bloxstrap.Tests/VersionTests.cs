@@ -26,6 +26,9 @@ public class VersionTests
 
     // 参数用 int 而不是内部的 VersionComparison 枚举，免得公开的测试方法带上不可访问的类型
     [Theory]
+    [InlineData("v1.1.1", "1.2.0", -1)]
+    [InlineData("1.2", "v1.2.0", 0)]
+    [InlineData("3.7.1", "1.2.0", -1)]
     [InlineData("3.5.0", "3.5.0.0", 0)]
     [InlineData("3.5.0.0", "3.5.0", 0)]
     [InlineData("3.5", "3.5.0.0", 0)]

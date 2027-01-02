@@ -18,75 +18,39 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private const int HotkeyMessage = 0x0312;
         private const uint ControlShiftNoRepeat = 0x4006;
         private const uint KeyL = 0x4C;
-        private const int PanelKeyId = 2;
-        private const uint TildeKey = 0xC0; // VK_OEM_3 (the key below Esc on US layouts)
-        private const uint ShiftNoRepeat = 0x4004;
-        private readonly DispatcherTimer _foreground = new() { Interval = TimeSpan.FromMilliseconds(250) };
-        private readonly Stopwatch _stopwatch = new();
-        private bool _panelKeyRegistered, _dragged;
-        private Point? _dragStart, _anchor;
-        private IntPtr _lastGameWindow;
-        private long _nextRegistration;
+        private bool _dragged;
+        private Point? _dragStart;
+        private Rect _gameArea;
+        // 保留球相对游戏右上角的偏移，展开面板时的边界修正不改变它。
+        // Keep the initial right-hand lane below the clock (24 + 128), with a 20 DIP gap.
+        private static readonly Vector DefaultBallOffset = new(18, 172);
+        private Vector _ballOffset = DefaultBallOffset;
+        private Action? _removeBall;
+        internal event Action? ToggleRequested;
+        internal event Action? PositionCommitted;
 
-        internal static bool AllowPanelKey(int game, int foreground, bool panel) =>
-            game > 0 && (foreground == game || panel);
-
-        private bool CanUsePanelKey()
+        internal void AttachHub(Action remove, Func<bool> inForeground)
         {
-            if (_closed || _preview || _source is null || !IsEnabled) return false;
-            var hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return false;
-            GetWindowThreadProcessId(hwnd, out uint pid);
-            if (pid == _processId) _lastGameWindow = hwnd;
-            return AllowPanelKey(_processId, (int)pid, hwnd == _source.Handle);
+            _removeBall = remove;
+            _hubInForeground = inForeground;
+            string hint = Local("锁定后，收起主控仍会显示性能球", "Keep the performance ball visible when the toolbar is hidden");
+            KeepBall.ToolTip = hint;
+            System.Windows.Automation.AutomationProperties.SetName(KeepBall, hint);
+            KeepBall.Visibility = RemoveBall.Visibility = Visibility.Visible;
+            DismissOverlay.Visibility = Visibility.Collapsed;
         }
 
-        private void SyncPanelKey()
+        internal Vector BallOffset
         {
-            if (_source is null || _closed) return;
-            bool enabled = CanUsePanelKey();
-            if (!enabled && _panelKeyRegistered)
+            get => _ballOffset;
+            set
             {
-                UnregisterHotKey(_source.Handle, PanelKeyId);
-                _panelKeyRegistered = false;
+                _ballOffset = new Vector(
+                    double.IsFinite(value.X) ? Math.Max(0, value.X) : DefaultBallOffset.X,
+                    double.IsFinite(value.Y) ? Math.Max(0, value.Y) : DefaultBallOffset.Y);
+                PositionWindow();
             }
-            if (!enabled || _panelKeyRegistered || Environment.TickCount64 < _nextRegistration) return;
-            _panelKeyRegistered = RegisterHotKey(_source.Handle, PanelKeyId, ShiftNoRepeat, TildeKey);
-            _nextRegistration = _panelKeyRegistered ? 0 : Environment.TickCount64 + 5000;
-            ShortcutNote.Text = _panelKeyRegistered ? Strings.Overlay_HotkeyHint :
-                Local("Shift + ~ 已被占用，请点击悬浮球。", "Shift + ~ is busy. Click the floating button.");
-            if (!_hotkeyRegistered && _panelKeyRegistered)
-                ShortcutNote.Text = Local("Shift + ~ 展开或收起面板", "Shift + ~ to expand or collapse");
         }
-
-        private void SelectTab(object sender, RoutedEventArgs e)
-        {
-            bool tools = sender == ToolsTab;
-            ToolsTab.Tag = tools ? "active" : null;
-            GameTab.Tag = tools ? null : "active";
-            ToolsPanel.Visibility = tools ? Visibility.Visible : Visibility.Collapsed;
-            GamePanel.Visibility = tools ? Visibility.Collapsed : Visibility.Visible;
-            PanelScroll.ScrollToTop();
-            RefreshTime();
-        }
-
-        private void RefreshTime()
-        {
-            var now = DateTime.Now;
-            OverlayClock.Text = now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-            OverlayDate.Text = now.ToString(Local("M月d日 dddd", "dddd, MMMM d"), CultureInfo.CurrentUICulture);
-            var t = _stopwatch.Elapsed;
-            TimerValue.Text = $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
-            TimerStart.Content = _stopwatch.IsRunning ? Local("暂停", "Pause") : t == TimeSpan.Zero ? Local("开始", "Start") : Local("继续", "Resume");
-        }
-
-        private void ToggleTimer(object sender, RoutedEventArgs e)
-        {
-            if (_stopwatch.IsRunning) _stopwatch.Stop(); else _stopwatch.Start();
-            RefreshTime();
-        }
-
-        private void ResetTimer(object sender, RoutedEventArgs e) { _stopwatch.Reset(); RefreshTime(); }
 
         private void BallDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
@@ -100,25 +64,34 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Vector delta = e.GetPosition(this) - start;
             if (!_dragged && Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             _dragged = true;
-            var work = SystemParameters.WorkArea;
-            Left = Math.Clamp(Left + delta.X, work.Left, Math.Max(work.Left, work.Right - ActualWidth));
-            Top = Math.Clamp(Top + delta.Y, work.Top, Math.Max(work.Top, work.Bottom - ActualHeight));
-            _anchor = new Point(Left + ActualWidth, Top);
+            Left = Math.Clamp(Left + delta.X, _gameArea.Left, Math.Max(_gameArea.Left, _gameArea.Right - ActualWidth));
+            Top = Math.Clamp(Top + delta.Y, _gameArea.Top, Math.Max(_gameArea.Top, _gameArea.Bottom - ActualHeight));
+            _ballOffset = new Vector(Math.Max(0, _gameArea.Right - Left - ActualWidth), Math.Max(0, Top - _gameArea.Top));
         }
 
         private void BallUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             _dragStart = null;
             if (!_dragged) return;
-            LatencyBall.ReleaseMouseCapture();
-            _dragged = false;
             e.Handled = true;
+            LatencyBall.ReleaseMouseCapture();
         }
 
-        private readonly ActivityWatcher _watcher;
+        private void BallLostCapture(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            // 正常松手和中途切换窗口都在此结束拖动；普通点击仍交给按钮处理。
+            _dragStart = null;
+            if (!_dragged) return;
+            _dragged = false;
+            if (!_closed) PositionCommitted?.Invoke();
+        }
+
+        private readonly ActivityWatcher? _watcher;
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
         private HwndSource? _source;
-        private bool _hotkeyRegistered;
+        private Func<bool>? _hubInForeground;
+        private DispatcherTimer? _standaloneFocus;
+        private BallHotkey? _hotkey;
         private bool _measuring;
         private bool _closed;
         private bool _expanded;
@@ -144,17 +117,18 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             if (owner is null) return;
             if (_openPreview is { } existing) { existing.Close(); return; }
-            var preview = new ServerOverlayWindow { Owner = owner };
+            var preview = new ServerOverlayWindow(expanded: true) { Owner = owner };
             preview.Closed += (_, _) => _openPreview = null;
             preview.Show();
             _openPreview = preview;
         }
 
-        // Do not attach to the watcher, game audio or global shortcuts in preview mode.
-        private ServerOverlayWindow()
+        internal static ServerOverlayWindow CreateBallPreview() => new(expanded: false);
+
+        // 预览不连接活动监视器、游戏音量或全局快捷键。
+        private ServerOverlayWindow(bool expanded)
         {
             _preview = true;
-            _watcher = null!;
             InitializeComponent();
             Title = Strings.Home_PreviewOverlay;
             PanelHeading.Text = Strings.Overlay_Demo;
@@ -177,29 +151,25 @@ namespace Bloxstrap.UI.Elements.Dialogs
             GameVolume.IsEnabled = true;
             System.Windows.Automation.AutomationProperties.SetName(GameVolume, Strings.Overlay_Volume);
             GameVolume.Value = 64;
-            _expanded = true;
-            DetailsPanel.Visibility = Visibility.Visible;
-            LatencyBall.Visibility = Visibility.Collapsed;
-            SizeChanged += (_, _) => PositionWindow();
-            PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(); };
+            SetExpanded(expanded);
         }
 
         private void InitializeControls()
         {
-            DetailsPanel.MaxHeight = Math.Max(220, SystemParameters.WorkArea.Height - 50);
-            DetailsPanel.MaxWidth = Math.Max(240, SystemParameters.WorkArea.Width - 24);
-            GameTab.Content = Local("游戏", "Game");
-            ToolsTab.Content = Local("音乐与时间", "Music & time");
-            TimerTitle.Text = Local("秒表", "Stopwatch");
-            TimerReset.Content = Local("重置", "Reset");
-            ToolsHint.Text = Local("收起面板后继续播放和计时。关闭窗口后清空队列。", "Playback and the stopwatch continue when collapsed. Closing clears the queue.");
-            RefreshTime();
-            _fpsTimer.Tick += (_, _) => { if (_expanded && ToolsPanel.IsVisible) RefreshTime(); };
-            if (_preview) _fpsTimer.Start();
-            else KeyDown += (_, args) =>
+            SetGameArea(SystemParameters.WorkArea);
+            SizeChanged += (_, _) => PositionWindow();
+            PreviewKeyDown += (_, args) =>
             {
-                if (args.Key != System.Windows.Input.Key.Escape || !_expanded || OverlayProfile.IsDropDownOpen) return;
-                TogglePanel_Click(this, args);
+                if (_removeBall is not null && args.SystemKey == System.Windows.Input.Key.F4)
+                {
+                    args.Handled = true;
+                    Dismiss_Click(this, args);
+                    return;
+                }
+                if (args.Key != System.Windows.Input.Key.Escape || OverlayProfile.IsDropDownOpen) return;
+                if (_preview && _removeBall is null) Close();
+                else if (_expanded) TogglePanel_Click(this, args);
+                else return;
                 args.Handled = true;
             };
             ProfileTitle.Text = Local("快速旗帜 · 性能方案", "FastFlags · Performance profile");
@@ -319,11 +289,17 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void Dismiss_Click(object sender, RoutedEventArgs e)
         {
-            if (_preview) Close();
-            else TogglePanel_Click(sender,e);
+            if (_closed) return;
+            if (_removeBall is { } remove)
+            {
+                SetExpanded(false);
+                remove();
+            }
+            else if (_preview) Close();
+            else TogglePanel_Click(sender, e);
         }
 
-        public ServerOverlayWindow(ActivityWatcher watcher, int processId)
+        public ServerOverlayWindow(ActivityWatcher? watcher, int processId)
         {
             _watcher = watcher;
             _processId = processId;
@@ -335,12 +311,16 @@ namespace Bloxstrap.UI.Elements.Dialogs
             CollapseButton.ToolTip = Strings.Overlay_Collapse;
             System.Windows.Automation.AutomationProperties.SetName(CollapseButton, Strings.Overlay_Collapse);
             DismissOverlay.Visibility = Visibility.Collapsed;
-            SourceText.Text = Strings.Overlay_Source;
+            SourceText.Text = watcher is null
+                ? Local("活动跟踪已关闭，无法查看服务器信息或重新加入。", "Activity tracking is off. Server details and rejoining are unavailable.")
+                : Strings.Overlay_Source;
             RejoinButton.Content = Strings.ContextMenu_GameHistory_Rejoin;
-            SizeChanged += (_, _) => PositionWindow();
             _timer.Tick += (_, _) => Refresh();
-            _watcher.OnGameJoin += GameChanged;
-            _watcher.OnGameLeave += GameChanged;
+            if (_watcher is not null)
+            {
+                _watcher.OnGameJoin += GameChanged;
+                _watcher.OnGameLeave += GameChanged;
+            }
             IsVisibleChanged += (_, _) =>
             {
                 if (IsVisible && !_closed)
@@ -348,7 +328,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
                     _frames ??= new GameFrameRate(_processId);
                     _fpsTimer.Start();
                     if (_expanded) LoadPreferences();
-                    Render(_watcher.InGame, null);
+                    Render(_watcher?.InGame == true, null);
                     Refresh();
                     _timer.Start();
                 }
@@ -357,41 +337,115 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Render(false, null);
         }
 
+        internal sealed class BallHotkey(Func<bool> register, Action release)
+        {
+            private bool _registered, _foreground, _hiddenByUser;
+            private long _retryAt;
+            internal bool StandaloneVisible => _foreground && !_hiddenByUser;
+
+            internal void Deactivate()
+            {
+                _foreground = false;
+                if (_registered) release();
+                _registered = false;
+            }
+
+            internal void Sync(bool foreground, long now)
+            {
+                if (!foreground) { Deactivate(); return; }
+                _foreground = true;
+                if (_registered || now < _retryAt) return;
+                _registered = register();
+                if (!_registered) _retryAt = now + 5000;
+            }
+
+            internal bool TryToggle(bool foreground, Action? toggleHubBall)
+            {
+                if (!foreground) Deactivate();
+                if (!_registered) return false;
+                if (toggleHubBall is not null) toggleHubBall();
+                else _hiddenByUser = !_hiddenByUser;
+                return true;
+            }
+        }
+
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            if (_preview) return;
-            _source = PresentationSource.FromVisual(this) as HwndSource;
-            if (_source is null)
-                return;
+            if (_preview || _closed) return;
+            // 主控只调用 EnsureHandle，此时窗口可能尚未挂接到可视树。
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero || HwndSource.FromHwnd(hwnd) is not { IsDisposed: false } source) return;
+            _source = source;
+            source.AddHook(HandleMessage);
+            bool warned = false;
+            _hotkey = new BallHotkey(() =>
+            {
+                bool registered = RegisterHotKey(hwnd, HotkeyId, ControlShiftNoRepeat, KeyL);
+                if (!registered && !warned)
+                {
+                    warned = true;
+                    App.Logger.WriteLine(nameof(ServerOverlayWindow), "Could not register Ctrl+Shift+L for the server overlay");
+                }
+                return registered;
+            }, () =>
+            {
+                if (!source.IsDisposed && source.Handle == hwnd) UnregisterHotKey(hwnd, HotkeyId);
+            });
+            if (_hubInForeground is not null) return;
 
-            _source.AddHook(HandleMessage);
-            _foreground.Tick += (_, _) => SyncPanelKey();
-            _foreground.Start();
-            _hotkeyRegistered = RegisterHotKey(_source.Handle, HotkeyId, ControlShiftNoRepeat, KeyL);
-            if (!_hotkeyRegistered)
-                App.Logger.WriteLine(nameof(ServerOverlayWindow), "Could not register Ctrl+Shift+L for the server overlay");
+            // 采样会随窗口隐藏而停止，焦点检查必须独立运行，才能在切回游戏时恢复。
+            _standaloneFocus = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+            _standaloneFocus.Tick += SyncStandalone;
+            _standaloneFocus.Start();
+            // 等启动方的首次 Show 完成再决定是否隐藏，避免在初始化中重入 Show。
+            Dispatcher.InvokeAsync(() => SyncStandalone(null, EventArgs.Empty), DispatcherPriority.Loaded);
+        }
+
+        private bool InForeground()
+        {
+            if (_hubInForeground is { } check) return check();
+            var hwnd = GetForegroundWindow();
+            if (hwnd == IntPtr.Zero || GetWindowThreadProcessId(hwnd, out int pid) == 0) return false;
+            return GameOverlayWindow.AllowPanelKey(_processId, pid, pid == Environment.ProcessId && hwnd == _source?.Handle);
+        }
+
+        internal void SyncHotkey(bool foreground)
+        {
+            if (_closed || _source is not { IsDisposed: false } || _source.Handle == IntPtr.Zero) return;
+            _hotkey?.Sync(foreground, Environment.TickCount64);
+        }
+
+        private void SyncStandalone(object? sender, EventArgs e)
+        {
+            if (_closed || _source is not { IsDisposed: false } || _source.Handle == IntPtr.Zero || _hotkey is null) return;
+            SyncHotkey(InForeground());
+            if (IsVisible == _hotkey.StandaloneVisible) return;
+            if (IsVisible) Hide();
+            else Show();
         }
 
         protected override void OnClosed(EventArgs e)
         {
             _closed = true;
-            _foreground.Stop();
             _fpsTimer.Stop();
-            _stopwatch.Stop();
-            Music.Dispose();
             if (_preview) { base.OnClosed(e); return; }
             StopMonitoring();
-            _watcher.OnGameJoin -= GameChanged;
-            _watcher.OnGameLeave -= GameChanged;
-
-            if (_source is not null)
+            if (_watcher is not null)
             {
-                if (_hotkeyRegistered)
-                    UnregisterHotKey(_source.Handle, HotkeyId);
-                if (_panelKeyRegistered) UnregisterHotKey(_source.Handle, PanelKeyId);
-                _source.RemoveHook(HandleMessage);
+                _watcher.OnGameJoin -= GameChanged;
+                _watcher.OnGameLeave -= GameChanged;
             }
+
+            if (_standaloneFocus is not null)
+            {
+                _standaloneFocus.Stop();
+                _standaloneFocus.Tick -= SyncStandalone;
+            }
+            _hotkey?.Deactivate();
+            _hotkey = null;
+            if (_source is { IsDisposed: false }) _source.RemoveHook(HandleMessage);
+            _source = null;
 
             base.OnClosed(e);
         }
@@ -421,55 +475,76 @@ namespace Bloxstrap.UI.Elements.Dialogs
             System.Windows.Automation.AutomationProperties.SetName(LatencyBall, summary);
         }
 
+        // 区域采用 WPF 屏幕坐标（DIP），副屏的原点可以为负。
+        internal void CollapseToBall()
+        {
+            if (!_closed && _expanded) SetExpanded(false);
+        }
+
+        internal void ResetBallPosition()
+        {
+            _ballOffset = DefaultBallOffset;
+            PositionWindow();
+        }
+
+        internal void SetGameArea(Rect area)
+        {
+            if (area.IsEmpty || area.Width <= 0 || area.Height <= 0 ||
+                !double.IsFinite(area.Left) || !double.IsFinite(area.Top) ||
+                !double.IsFinite(area.Right) || !double.IsFinite(area.Bottom))
+                area = SystemParameters.WorkArea;
+            if (_gameArea == area) return;
+            _gameArea = area;
+            DetailsPanel.MaxHeight = Math.Max(0, area.Height - 24);
+            DetailsPanel.MaxWidth = Math.Max(0, area.Width - 24);
+            PositionWindow();
+        }
+
         private void PositionWindow()
         {
-            Rect workArea = SystemParameters.WorkArea;
-            var anchor = _anchor ?? new Point(workArea.Right - 42, workArea.Top + 124);
-            Left = Math.Clamp(anchor.X - ActualWidth, workArea.Left, Math.Max(workArea.Left, workArea.Right - ActualWidth));
-            Top = Math.Clamp(anchor.Y, workArea.Top, Math.Max(workArea.Top, workArea.Bottom - ActualHeight - 10));
+            if (_closed) return;
+            double right = Math.Max(_gameArea.Left, _gameArea.Right - ActualWidth);
+            double bottom = Math.Max(_gameArea.Top, _gameArea.Bottom - ActualHeight);
+            Left = Math.Clamp(right - _ballOffset.X, _gameArea.Left, right);
+            Top = Math.Clamp(_gameArea.Top + _ballOffset.Y, _gameArea.Top, bottom);
         }
 
         private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
-            if (message == HotkeyMessage && wParam.ToInt64() == PanelKeyId && CanUsePanelKey())
-            {
-                handled = true;
-                if (!IsVisible)
-                {
-                    Show();
-                    if (!_expanded) TogglePanel_Click(this, new RoutedEventArgs());
-                }
-                else TogglePanel_Click(this, new RoutedEventArgs());
-                if (_expanded) { Activate(); (ToolsPanel.IsVisible ? ToolsTab : GameTab).Focus(); }
+            if (message != HotkeyMessage || wParam.ToInt64() != HotkeyId || _closed || !IsEnabled ||
+                _source is not { IsDisposed: false } || hwnd == IntPtr.Zero || hwnd != _source.Handle || _hotkey is null)
                 return IntPtr.Zero;
-            }
-            if (message == HotkeyMessage && wParam.ToInt64() == HotkeyId && IsEnabled)
-            {
-                if (IsVisible)
-                    Hide();
-                else
-                    Show();
-                handled = true;
-            }
+
+            // 切换前台后，旧的 WM_HOTKEY 仍可能排在定时器之前。
+            handled = _hotkey.TryToggle(InForeground(), ToggleRequested);
+            if (_hubInForeground is null) SyncStandalone(null, EventArgs.Empty);
 
             return IntPtr.Zero;
         }
 
+        private void SetExpanded(bool expanded)
+        {
+            _expanded = expanded;
+            DetailsPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+            LatencyBall.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         private void TogglePanel_Click(object sender, RoutedEventArgs e)
         {
-            _expanded = !_expanded;
-            DetailsPanel.Visibility = _expanded ? Visibility.Visible : Visibility.Collapsed;
-            LatencyBall.Visibility = _expanded ? Visibility.Collapsed : Visibility.Visible;
+            SetExpanded(!_expanded);
             if (_expanded)
             {
                 if (!_preview) LoadPreferences();
-                RefreshTime();
                 PanelScroll.ScrollToTop();
             }
-            else if (!_preview && _source?.Handle == GetForegroundWindow() && _lastGameWindow != IntPtr.Zero)
+            else if (!_preview && IsActive)
             {
-                GetWindowThreadProcessId(_lastGameWindow, out uint pid);
-                if (pid == _processId) SetForegroundWindow(_lastGameWindow);
+                try
+                {
+                    using var game = Process.GetProcessById(_processId);
+                    if (game.MainWindowHandle != IntPtr.Zero) SetForegroundWindow(game.MainWindowHandle);
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
             }
             Refresh();
         }
@@ -478,13 +553,14 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             if (MuteButton is not null) MuteButton.Content = e.NewValue == 0 ? Local("恢复", "Unmute") : Local("静音", "Mute");
             if (_preview) { if (VolumeText is not null) VolumeText.Text = Strings.Overlay_Volume + $": {e.NewValue:0}%"; return; }
-            if (!_readingVolume && _expanded && GameVolume.IsEnabled && IsCurrentActivity(_watcher.Data))
+            if (!_readingVolume && _expanded && GameVolume.IsEnabled)
                 UpdateVolume((float)(e.NewValue / 100));
         }
 
         private void UpdateVolume(float? requested)
         {
-            float? value = IsCurrentActivity(_watcher.Data)
+            // 音量按游戏进程读取，不依赖活动跟踪提供服务器信息。
+            float? value = !_preview && !_closed && IsVisible && (_watcher is null || _watcher.InGame)
                 ? global::Bloxstrap.Utility.GameSessionVolume.Access(_processId, requested) : null;
             _readingVolume = true;
             try
@@ -501,7 +577,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void OpenMain_Click(object sender, RoutedEventArgs e)
         {
-            if (_preview) { Close(); return; }
+            if (_preview) { Dismiss_Click(sender, e); return; }
             try
             {
                 Process.Start(new ProcessStartInfo
@@ -530,7 +606,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private async void Rejoin_Click(object sender, RoutedEventArgs e)
         {
-            if (_preview || _saving || _rejoining || !_expanded) return;
+            if (_preview || _watcher is null || _saving || _rejoining || !_expanded) return;
             var activity = _watcher.Data;
             if (!IsCurrentActivity(activity) || RejoinStart(Paths.Process, activity) is not { } request) return;
             _rejoining = true;
@@ -561,7 +637,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
             {
                 if (!_closed && IsVisible)
                 {
-                    Render(_watcher.InGame, null);
+                    Render(_watcher?.InGame == true, null);
                     Refresh();
                 }
             });
@@ -573,18 +649,19 @@ namespace Bloxstrap.UI.Elements.Dialogs
             if (_closed || !IsVisible)
                 return;
 
-            ActivityData activity = _watcher.Data;
-            RejoinButton.IsEnabled = !_rejoining && !_saving && IsCurrentActivity(activity) && RejoinStart(Paths.Process, activity) is not null;
             if (_expanded)
                 UpdateVolume(null);
-            if (!_watcher.InGame)
+            if (_watcher is not { InGame: true })
             {
+                RejoinButton.IsEnabled = false;
                 _regionActivity = null;
                 _region = null;
                 Render(false, null);
                 return;
             }
 
+            ActivityData activity = _watcher.Data;
+            RejoinButton.IsEnabled = !_rejoining && !_saving && IsCurrentActivity(activity) && RejoinStart(Paths.Process, activity) is not null;
             if (_expanded && App.Settings.Prop.ShowServerDetails && !ReferenceEquals(_regionActivity, activity))
             {
                 _regionActivity = activity;
@@ -635,12 +712,13 @@ namespace Bloxstrap.UI.Elements.Dialogs
         }
 
         private bool IsCurrentActivity(ActivityData activity) =>
-            !_closed && IsVisible && _watcher.InGame && ReferenceEquals(_watcher.Data, activity);
+            !_closed && IsVisible && _watcher is { InGame: true } && ReferenceEquals(_watcher.Data, activity);
 
         private void Render(bool connected, long? milliseconds)
         {
             _lastPing = connected ? milliseconds : null;
-            ConnectionText.Text = connected ? Strings.Overlay_Connected : Strings.Overlay_NotConnected;
+            ConnectionText.Text = _watcher is null ? Strings.Overlay_Unavailable
+                : connected ? Strings.Overlay_Connected : Strings.Overlay_NotConnected;
             LatencyText.Text = string.Format(CultureInfo.CurrentCulture, Strings.Overlay_Latency,
                 _lastPing.HasValue ? $"{_lastPing} ms" : Strings.Overlay_Unavailable);
             RenderRegion();
@@ -649,7 +727,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void RenderRegion()
         {
-            string? region = ReferenceEquals(_regionActivity, _watcher.Data) && _watcher.InGame && App.Settings.Prop.ShowServerDetails
+            string? region = _watcher is { InGame: true } && ReferenceEquals(_regionActivity, _watcher.Data) && App.Settings.Prop.ShowServerDetails
                 ? _region
                 : null;
             RegionText.Text = string.Format(CultureInfo.CurrentCulture, Strings.Overlay_Region, region ?? Strings.Overlay_Unavailable);
@@ -664,7 +742,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
     }
 }

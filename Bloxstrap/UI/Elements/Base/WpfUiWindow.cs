@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 using Wpf.Ui.Mvvm.Contracts;
@@ -10,11 +11,49 @@ namespace Bloxstrap.UI.Elements.Base
 {
     public abstract class WpfUiWindow : UiWindow
     {
-        private readonly IThemeService _themeService = new ThemeService();
+        private static readonly IThemeService ThemeManager = new ThemeService();
+        private static readonly DispatcherTimer ThemeClock = new(DispatcherPriority.Background);
+        private static Models.Persistable.Settings? _themeSettings;
+        private static (Color Color, bool IsDark) _background;
+
+        static WpfUiWindow()
+        {
+            // 独立性能球没有 WpfUiWindow 实例，也通过 RefreshThemeResources 共享这一个时钟。
+            ThemeClock.Tick += (_, _) =>
+            {
+                var now = DateTime.Now;
+                var (theme, _) = ThemeEx.Resolve(App.Settings.Prop, now, ThemeEx.HighContrastTheme);
+                if ((theme == Enums.Theme.Dark) != _background.IsDark)
+                    ApplyThemeToAllWindows();
+                else
+                    ScheduleClock(now);
+            };
+            SystemParameters.StaticPropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(SystemParameters.HighContrast))
+                    ThemeClock.Dispatcher.InvokeAsync(ApplyThemeToAllWindows);
+            };
+        }
+
+        private static void ScheduleClock(DateTime now)
+        {
+            if (!App.Settings.Prop.AutoDayNight || SystemParameters.HighContrast)
+            {
+                ThemeClock.Stop();
+                return;
+            }
+
+            // 对齐本机整分钟；睡眠恢复、校时或切换时区后无需等到下一次昼夜边界。
+            ThemeClock.Interval = TimeSpan.FromMilliseconds(60000 - now.Second * 1000 - now.Millisecond);
+            ThemeClock.Start();
+        }
 
         public WpfUiWindow()
         {
-            ApplyTheme();
+            // 窗口共用应用级资源。只有首次初始化及切换外观时才加载字典。
+            if (!ReferenceEquals(_themeSettings, App.Settings.Prop))
+                RefreshThemeResources();
+            ApplyWindowMaterial();
         }
 
         /// <summary>
@@ -23,11 +62,9 @@ namespace Bloxstrap.UI.Elements.Base
         /// </summary>
         public static void ApplyThemeToAllWindows()
         {
-            foreach (Window window in System.Windows.Application.Current.Windows)
-            {
-                if (window is WpfUiWindow themed)
-                    themed.ApplyTheme();
-            }
+            RefreshThemeResources();
+            foreach (var window in Application.Current.Windows.OfType<WpfUiWindow>().ToArray())
+                window.ApplyWindowMaterial();
         }
 
         /// <summary>
@@ -43,50 +80,76 @@ namespace Bloxstrap.UI.Elements.Base
             }
         }
 
-        public void ApplyTheme()
+        internal static void RefreshThemeResources()
         {
-            const int customThemeIndex = 2; // index for CustomTheme merged dictionary
+            const int customThemeIndex = 2;
+            var settings = App.Settings.Prop;
+            var now = DateTime.Now;
+            var contrastTheme = ThemeEx.HighContrastTheme;
+            bool highContrast = contrastTheme.HasValue;
+            var (theme, styleName) = ThemeEx.Resolve(settings, now, contrastTheme);
+            bool isDark = theme == Enums.Theme.Dark;
+            ScheduleClock(now);
 
-            bool isDark = App.Settings.Prop.Theme.GetFinal() == Enums.Theme.Dark;
-
-            _themeService.SetTheme(isDark ? ThemeType.Dark : ThemeType.Light);
-            _themeService.SetSystemAccent();
-
-            // 预设主题自带强调色，覆盖系统那份。空着就保持系统色
-            if (ThemeEx.TryParseAccent(App.Settings.Prop.AccentColor, out Color accent))
-                _themeService.SetAccent(accent);
-
-            string baseStyle = isDark ? "Dark" : "Light";
-            string styleName = String.IsNullOrEmpty(App.Settings.Prop.ThemeStyle) ? baseStyle : App.Settings.Prop.ThemeStyle;
-
-            var styleDict = LoadStyle(styleName) ?? LoadStyle(baseStyle) ?? new ResourceDictionary();
-            Application.Current.Resources.MergedDictionaries[customThemeIndex] = styleDict;
+            ThemeManager.SetTheme(isDark ? ThemeType.Dark : ThemeType.Light);
             var resources = Application.Current.Resources;
-            Color highlight = ThemeEx.TryParseAccent(App.Settings.Prop.AccentColor, out var custom) && custom.A == 255
-                ? custom : resources["SystemAccentColorPrimary"] is Color system ? system : Color.FromRgb(104,213,194);
-            void SetBrush(string key, Color color)
+            var style = LoadStyle(styleName) ?? LoadStyle(theme.ToString()) ?? new ResourceDictionary();
+            Color background = highContrast ? SystemColors.WindowColor
+                : settings.AutoDayNight ? (isDark ? Gray(16) : Colors.White)
+                : style["ApplicationBackgroundBrush"] is SolidColorBrush brush ? brush.Color
+                : isDark ? Gray(27) : Gray(243);
+            _background = (background, isDark);
+            if (highContrast || settings.AutoDayNight)
             {
-                var brush = new SolidColorBrush(color);
-                brush.Freeze();
-                resources[key] = brush;
+                var surface = new SolidColorBrush(background);
+                surface.Freeze();
+                style["ApplicationBackgroundBrush"] = surface;
+                style["SolidBackgroundFillColorBaseBrush"] = surface;
             }
-            static double Linear(byte channel)
-            {
-                double c = channel / 255d;
-                return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-            }
-            double light = .2126 * Linear(highlight.R) + .7152 * Linear(highlight.G) + .0722 * Linear(highlight.B);
-            SetBrush("SystemAccentColorPrimaryBrush",highlight);
-            SetBrush("TextOnAccentFillColorPrimaryBrush",light > .179 ? Colors.Black : Colors.White);
-            SetBrush("LsText1",isDark ? Color.FromRgb(241,245,247) : Color.FromRgb(24,33,39));
-            SetBrush("LsText2",isDark ? Color.FromRgb(206,215,222) : Color.FromRgb(48,63,75));
-            SetBrush("LsText3",isDark ? Color.FromRgb(182,196,205) : Color.FromRgb(65,80,91));
-            ApplyGlassBrushes(isDark,highlight);
-            SetBrush("LsCardBorder",isDark ? Color.FromArgb(34,255,255,255) : Color.FromArgb(42,31,46,60));
-            SetBrush("LsDivider",isDark ? Color.FromArgb(29,255,255,255) : Color.FromArgb(36,31,46,60));
-            SetBrush("LsOkFg",isDark ? Color.FromRgb(94,214,155) : Color.FromRgb(15,98,64));
+            resources.MergedDictionaries[customThemeIndex] = style;
 
-            var (bgColor, _) = ResolveCurrentBackgroundColor();
+            // 强调色也用于选中的导航文字，白底上采用同色系的深绿。
+            Color fallback = isDark ? Color.FromRgb(104, 213, 194) : Color.FromRgb(0, 92, 77);
+            Color highlight;
+            if (highContrast)
+                highlight = SystemColors.HighlightColor;
+            else if (ThemeEx.TryParseAccent(settings.AccentColor, out var custom) && custom.A == 255)
+                highlight = custom;
+            else if (settings.AutoDayNight)
+                highlight = fallback;
+            else
+            {
+                ThemeManager.SetSystemAccent();
+                highlight = resources["SystemAccentColorPrimary"] is Color system ? system : fallback;
+            }
+            ThemeManager.SetAccent(highlight);
+            SetBrush("SystemAccentColorPrimaryBrush", highlight);
+            SetBrush("TextOnAccentFillColorPrimaryBrush", highContrast ? SystemColors.HighlightTextColor
+                : ThemeEx.UseBlackText(highlight) ? Colors.Black : Colors.White);
+            SetBrush("LsText1", highContrast ? SystemColors.WindowTextColor : Gray(isDark ? 245 : 24));
+            SetBrush("LsText2", highContrast ? SystemColors.WindowTextColor : Gray(isDark ? 216 : 53));
+            SetBrush("LsText3", highContrast ? SystemColors.WindowTextColor : Gray(isDark ? 195 : 76));
+            SetBrush("LsCardBorder", highContrast ? SystemColors.WindowTextColor : isDark ? Gray(255, 34) : Gray(0, 42));
+            SetBrush("LsDivider", highContrast ? SystemColors.WindowTextColor : isDark ? Gray(255, 29) : Gray(0, 36));
+            SetBrush("LsOkFg", highContrast ? SystemColors.WindowTextColor : isDark ? Color.FromRgb(94, 214, 155) : Color.FromRgb(15, 98, 64));
+            ApplyGlassBrushes(isDark, highlight);
+            _themeSettings = settings;
+        }
+
+        private static Color Gray(int value, byte alpha = 255) => Color.FromArgb(alpha, (byte)value, (byte)value, (byte)value);
+
+        private static void SetBrush(string key, Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            Application.Current.Resources[key] = brush;
+        }
+
+        public void ApplyTheme() => ApplyThemeToAllWindows();
+
+        private void ApplyWindowMaterial()
+        {
+            var (bgColor, isDark) = ResolveCurrentBackgroundColor();
             Enums.BackdropMode mode = App.Settings.Prop.BackdropMode;
 
             // 设属性触发我们自己的 OnBackdropTypeChanged（若尚未 Loaded 则由 Loaded 事件兜底）
@@ -108,21 +171,15 @@ namespace Bloxstrap.UI.Elements.Base
 
         private static void ApplyGlassBrushes(bool dark, Color accent)
         {
-            var res = Application.Current.Resources;
+            bool highContrast = SystemParameters.HighContrast;
             bool solid = App.Settings.Prop.BackdropMode == Enums.BackdropMode.Solid;
-            byte alpha = (byte)Math.Round(Math.Clamp(App.Settings.Prop.GlassCardPercent,0,100) * 2.55);
-            void Set(string key, Color c)
-            {
-                var brush = new SolidColorBrush(c);
-                brush.Freeze();
-                res[key] = brush;
-            }
-            Set("LsCardBg",solid ? (dark ? Color.FromRgb(32,38,46) : Color.FromRgb(222,228,233)) :
-                dark ? Color.FromArgb(alpha,57,63,70) : Color.FromArgb(alpha,203,214,224));
-            Set("LsInsetBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)85,14,20,26) : Color.FromArgb(solid ? (byte)255 : (byte)110,200,211,221));
-            Set("LsRailBg",dark ? Color.FromArgb(solid ? (byte)255 : (byte)65,19,25,31) : Color.FromArgb(solid ? (byte)255 : (byte)100,205,215,225));
-            Set("LsDrawerBg", dark ? Color.FromRgb(25,32,39) : Color.FromRgb(230,236,241));
-            res["LsPreviewTint"] = WindowBackdropHelper.TintColor(App.Settings.Prop.BackdropMode, dark ? Color.FromRgb(23,27,33) : Color.FromRgb(216,224,231), accent);
+            byte alpha = (byte)Math.Round(Math.Clamp(App.Settings.Prop.GlassCardPercent, 0, 100) * 2.55);
+            SetBrush("LsCardBg", highContrast ? SystemColors.WindowColor : solid ? Gray(dark ? 32 : 246) : Gray(dark ? 54 : 219, alpha));
+            SetBrush("LsInsetBg", highContrast ? SystemColors.WindowColor : Gray(dark ? 12 : 225, solid ? (byte)255 : (byte)100));
+            SetBrush("LsRailBg", highContrast ? SystemColors.WindowColor : Gray(dark ? 22 : 238, solid ? (byte)255 : (byte)85));
+            SetBrush("LsDrawerBg", highContrast ? SystemColors.WindowColor : Gray(dark ? 24 : 249));
+            Application.Current.Resources["LsPreviewTint"] = highContrast ? SystemColors.WindowColor
+                : WindowBackdropHelper.TintColor(App.Settings.Prop.BackdropMode, _background.Color, accent);
         }
 
         public static void RefreshGlassLayers()
@@ -131,24 +188,11 @@ namespace Bloxstrap.UI.Elements.Base
             var accent = ((SolidColorBrush)Application.Current.Resources["SystemAccentColorPrimaryBrush"]).Color;
             ApplyGlassBrushes(dark,accent);
             foreach (var window in Application.Current.Windows.OfType<WpfUiWindow>())
-                if (window.IsLoaded) WindowBackdropHelper.AttachOrUpdateLayers(window, App.Settings.Prop.BackdropMode, bg, dark);
+                if (window.IsLoaded) WindowBackdropHelper.AttachOrUpdateLayers(window,
+                    SystemParameters.HighContrast ? Enums.BackdropMode.Solid : App.Settings.Prop.BackdropMode, bg, dark);
         }
 
-        private static (Color Color, bool IsDark) ResolveCurrentBackgroundColor()
-        {
-            bool isDark = App.Settings.Prop.Theme.GetFinal() == Enums.Theme.Dark;
-            string baseStyle = isDark ? "Dark" : "Light";
-            string styleName = String.IsNullOrEmpty(App.Settings.Prop.ThemeStyle) ? baseStyle : App.Settings.Prop.ThemeStyle;
-            var dict = LoadStyle(styleName) ?? LoadStyle(baseStyle);
-
-            Color bgColor = isDark ? Color.FromRgb(0x1B, 0x1B, 0x1B) : Color.FromRgb(0xF3, 0xF3, 0xF3);
-            if (dict is not null && dict["ApplicationBackgroundBrush"] is SolidColorBrush scb)
-                bgColor = scb.Color;
-
-            if (!isDark)
-                bgColor = Color.FromRgb((byte)Math.Min(226,(int)bgColor.R), (byte)Math.Min(230,(int)bgColor.G), (byte)Math.Min(234,(int)bgColor.B));
-            return (bgColor, isDark);
-        }
+        private static (Color Color, bool IsDark) ResolveCurrentBackgroundColor() => _background;
 
         private void OnWindowLoadedApplyBackdrop(object sender, RoutedEventArgs e)
         {

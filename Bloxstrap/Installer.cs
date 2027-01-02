@@ -428,14 +428,16 @@ namespace Bloxstrap
                     return;
             }
 
-            // silently upgrade version if the command line flag is set or if we're launching from an auto update
-            if (!isAutoUpgrade)
+            // A broken host cannot enter managed code to repair itself. Offer recovery from
+            // the complete, separately extracted desktop package and identify the target.
+            bool repair = App.Variant == "full-folder" && Filesystem.HasMismatchedDesktopHost(Paths.Base);
+            if (!isAutoUpgrade || (repair && !App.LaunchSettings.UpgradeFlag.Active))
             {
-                var result = Frontend.ShowMessageBox(
-                    Strings.InstallChecker_VersionDifferentThanInstalled,
-                    MessageBoxImage.Question,
-                    MessageBoxButton.YesNo
-                );
+                string message = !repair ? Strings.InstallChecker_VersionDifferentThanInstalled :
+                    CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+                    ? $"已安装的主程序与运行库不匹配，可能导致启动时误报缺少 .NET。\n\n是否用当前桌面包修复以下安装？\n{Paths.Base}\n\n仅替换程序组件，保留设置和游戏文件。选“否”仅运行当前版本。"
+                    : $"The installed launcher does not match its desktop runtime. This can cause a missing .NET error.\n\nRepair this installation using the current desktop package?\n{Paths.Base}\n\nSettings and game files are preserved. Choose No to run without replacing the installation.";
+                var result = Frontend.ShowMessageBox(message, MessageBoxImage.Question, MessageBoxButton.YesNo, MessageBoxResult.No);
 
                 if (result != MessageBoxResult.Yes)
                     return;

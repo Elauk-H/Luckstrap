@@ -378,10 +378,8 @@ namespace Bloxstrap.UI.Elements.Bootstrapper
             dialog.Effect = null;
 
             var theme = ParseXmlAttribute<Theme>(xmlElement, "Theme", Theme.Default);
-            if (theme == Theme.Default)
-                theme = App.Settings.Prop.Theme;
-
-            var wpfUiTheme = theme.GetFinal() == Theme.Dark ? Wpf.Ui.Appearance.ThemeType.Dark : Wpf.Ui.Appearance.ThemeType.Light;
+            var resolved = ThemeEx.ResolveTemplate(theme, App.Settings.Prop, DateTime.Now, ThemeEx.HighContrastTheme);
+            var wpfUiTheme = resolved == Theme.Dark ? Wpf.Ui.Appearance.ThemeType.Dark : Wpf.Ui.Appearance.ThemeType.Light;
 
             dialog.Resources.MergedDictionaries.Clear();
             dialog.Resources.MergedDictionaries.Add(new ThemesDictionary() { Theme = wpfUiTheme });

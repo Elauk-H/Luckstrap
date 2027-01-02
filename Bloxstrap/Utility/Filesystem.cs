@@ -283,6 +283,29 @@ namespace Bloxstrap.Utility
             }
         }
 
+        // A framework-dependent executable copied over a self-contained folder can fail
+        // inside the native host, before managed startup or our crash reporter runs.
+        internal static bool HasMismatchedDesktopHost(string folder)
+        {
+            var index = Path.Combine(folder, "Luckstrap.payload");
+            var exe = Path.Combine(folder, "Luckstrap.exe");
+            if (!File.Exists(index) || !File.Exists(exe) || !File.Exists(Path.Combine(folder, "hostfxr.dll"))) return false;
+            try
+            {
+                if (new FileInfo(index).Length > 1024 * 1024) return false;
+                string? expected = null;
+                bool runtime = false;
+                foreach (var row in File.ReadLines(index))
+                {
+                    if (row.Length < 67 || row.Substring(64, 2) != "  " || !row[..64].All(Uri.IsHexDigit)) continue;
+                    if (row[66..].Equals("Luckstrap.exe", StringComparison.OrdinalIgnoreCase)) expected = row[..64];
+                    if (row[66..].Equals("hostfxr.dll", StringComparison.OrdinalIgnoreCase)) runtime = true;
+                }
+                return runtime && expected is not null && !Integrations.UpdateService.VerifyChecksum(exe, expected);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+        }
+
         internal static bool PayloadMatches(string source, string destination)
         {
             try { return GetPayload(source).All(f => File.Exists(Path.Combine(destination, f)) && SameContent(Path.Combine(source, f), Path.Combine(destination, f))); }
