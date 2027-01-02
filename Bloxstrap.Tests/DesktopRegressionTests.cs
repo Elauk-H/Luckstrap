@@ -240,6 +240,14 @@ public class DesktopRegressionTests
     }
 
     [Fact]
+    public void LinkedParentStopsVersionCleanupBeforeWalkingItsChildren()
+    {
+        var flags = new[] { FileAttributes.Directory, FileAttributes.Directory | FileAttributes.ReparsePoint, FileAttributes.Directory };
+        Assert.True(Bootstrapper.HasLinkedAncestor(flags));
+        Assert.False(Bootstrapper.HasLinkedAncestor(new[] { FileAttributes.Directory, FileAttributes.Directory }));
+    }
+
+    [Fact]
     public void CleanupNeverRemovesTheOtherInstalledProduct()
     {
         using var temp = new TestFolder();

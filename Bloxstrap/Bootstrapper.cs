@@ -690,7 +690,7 @@ namespace Bloxstrap
                 try
                 {
                     // clean up install
-                    if (Directory.Exists(_latestVersionDirectory))
+                    if (Directory.Exists(_latestVersionDirectory) && !IsLinkedPath(_latestVersionDirectory))
                         Directory.Delete(_latestVersionDirectory, true);
                 }
                 catch (Exception ex)
@@ -775,7 +775,7 @@ namespace Bloxstrap
                 if (!App.LaunchSettings.QuietFlag.Active && Dialog is not null)
                 {
                     bool accepted = await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                        new UI.Elements.Dialogs.UpdateDialog(App.Version, version, releaseInfo.Body, expectedHash is not null).ShowDialog() == true);
+                        new UI.Elements.Dialogs.UpdateDialog(App.Version, version, releaseInfo.Body, true).ShowDialog() == true);
                     if (!accepted)
                     {
                         Dialog.CancelEnabled = true;
@@ -845,14 +845,13 @@ namespace Bloxstrap
                             if (size < UpdateService.MinimumUpdateSize)
                                 throw new InvalidHTTPResponseException($"Downloaded file is only {size} bytes, likely an error page");
 
-                            if (expectedHash is not null && !UpdateService.VerifyChecksum(tempLocation, expectedHash))
+                            if (!UpdateService.VerifyChecksum(tempLocation, expectedHash))
                                 throw new InvalidHTTPResponseException("Downloaded file failed SHA-256 verification");
 
                             File.Move(tempLocation, downloadLocation, true);
 
                             downloaded = true;
-                            App.Logger.WriteLine(LOG_IDENT, $"Downloaded {size} bytes via {source}" +
-                                (expectedHash is null ? " (no checksum available)" : ", checksum ok"));
+                            App.Logger.WriteLine(LOG_IDENT, $"Downloaded {size} bytes via {source}, checksum ok");
                             break;
                         }
                         catch (Exception ex)
@@ -1006,10 +1005,24 @@ namespace Bloxstrap
             return true;
         }
 
+        internal static bool HasLinkedAncestor(IEnumerable<FileAttributes> attributes) =>
+            attributes.Any(a => (a & FileAttributes.ReparsePoint) != 0);
+
+        private static bool IsLinkedPath(string path)
+        {
+            static IEnumerable<FileAttributes> Ancestors(string folder)
+            {
+                for (DirectoryInfo? dir = new DirectoryInfo(folder); dir is not null; dir = dir.Parent)
+                    yield return dir.Attributes;
+            }
+            try { return HasLinkedAncestor(Ancestors(path)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
+        }
+
         internal static bool CanRetireVersion(string dir, bool updatingStudio, bool replacementReady)
         {
             if (!replacementReady || !Regex.IsMatch(Path.GetFileName(dir), @"^version-[0-9a-fA-F]{16}$") ||
-                File.GetAttributes(dir).HasFlag(FileAttributes.ReparsePoint)) return false;
+                IsLinkedPath(dir)) return false;
             // Do not treat a different product's version, an incomplete download, or an unknown
             // directory as obsolete merely because the in-memory state has not caught up.
             bool studio = File.Exists(Path.Combine(dir, "RobloxStudioBeta.exe"));
@@ -1027,9 +1040,9 @@ namespace Bloxstrap
                 return;
             }
 
-            if (!Directory.Exists(Paths.Versions))
+            if (!Directory.Exists(Paths.Versions) || IsLinkedPath(Paths.Versions))
             {
-                App.Logger.WriteLine(LOG_IDENT, "Versions directory does not exist, skipping cleanup.");
+                App.Logger.WriteLine(LOG_IDENT, "Versions directory unavailable or redirected; skipping cleanup.");
                 return;
             }
 
@@ -1124,7 +1137,7 @@ namespace Bloxstrap
                 KillRobloxPlayers();
 
             // get a fully clean install
-            if (!App.LaunchSettings.BackgroundUpdaterFlag.Active && Directory.Exists(_latestVersionDirectory))
+            if (!App.LaunchSettings.BackgroundUpdaterFlag.Active && Directory.Exists(_latestVersionDirectory) && !IsLinkedPath(_latestVersionDirectory))
             {
                 try
                 {

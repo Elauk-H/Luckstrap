@@ -87,6 +87,11 @@ internal sealed record StudioInstallation(string ExecutablePath, bool IsManaged)
                 || !headers.CoffHeader.Characteristics.HasFlag(Characteristics.ExecutableImage))
                 return false;
 
+            var entry = headers.PEHeader.AddressOfEntryPoint;
+            if (entry <= 0 || headers.SectionHeaders.Any(s => s.SizeOfRawData < 0 || s.PointerToRawData < 0 ||
+                    (long)s.PointerToRawData + s.SizeOfRawData > stream.Length) ||
+                !headers.SectionHeaders.Any(s => s.SectionCharacteristics.HasFlag(SectionCharacteristics.MemExecute) &&
+                    entry >= s.VirtualAddress && (long)entry - s.VirtualAddress < s.SizeOfRawData)) return false;
             string? original = FileVersionInfo.GetVersionInfo(path).OriginalFilename;
             return String.IsNullOrWhiteSpace(original) || String.Equals(original, StudioName, StringComparison.OrdinalIgnoreCase)
                 || String.Equals(original, "RobloxStudio.exe", StringComparison.OrdinalIgnoreCase);

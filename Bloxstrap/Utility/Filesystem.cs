@@ -99,9 +99,25 @@ namespace Bloxstrap.Utility
             bool keepBackup = false;
             try
             {
+                // Retire only verified files not in the incoming manifest. The same rollback stack
+                // protects a Desktop -> Lite-folder migration if a replacement is locked.
+                var incoming = files.ToHashSet(StringComparer.OrdinalIgnoreCase);
+                foreach (var name in RetirePrevious(destination, incoming))
+                {
+                    var old = Path.Combine(destination, name);
+                    var saved = Path.Combine(staged.FullName, name);
+                    Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+                    File.Copy(old, saved);
+                    if (!SameContent(old, saved)) throw new IOException(name);
+                    File.Delete(old);
+                    changed.Push((old, saved));
+                }
                 foreach (var relative in files)
                 {
                     string target = Path.Combine(destination, relative);
+                    var parent = Path.GetDirectoryName(target)!;
+                    if (Directory.Exists(parent) && File.GetAttributes(parent).HasFlag(FileAttributes.ReparsePoint))
+                        throw new IOException("Unexpected link in installation folder");
                     string file = Path.Combine(source, relative);
                     string? backup = null;
                     if (File.Exists(target))
@@ -151,8 +167,14 @@ namespace Bloxstrap.Utility
         internal static void InstallSingleFile(string source, string destination)
         {
             var root = Path.GetDirectoryName(Path.GetFullPath(destination))!;
-            var manifest = Path.Combine(root, "Luckstrap.payload");
             string pending = destination + "." + Guid.NewGuid().ToString("N") + ".new";
+            var retire = RetirePrevious(root);
+            InstallStagedFile(source, destination, root, pending, retire);
+        }
+
+        private static List<string> RetirePrevious(string root, HashSet<string>? replacements = null)
+        {
+            var manifest = Path.Combine(root, "Luckstrap.payload");
             var retire = new List<string>();
             if (File.Exists(manifest))
             {
@@ -165,7 +187,7 @@ namespace Bloxstrap.Utility
                     if (!Allowed(name) || !names.Add(name)) throw new IOException("Invalid desktop component");
                     if (name.Contains(Path.DirectorySeparatorChar) && !Regex.IsMatch(name, @"^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*\\[^\\]+\.resources\.dll$", RegexOptions.IgnoreCase))
                         throw new IOException("Unexpected locale folder");
-                    if (name.Equals("Luckstrap.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (name.Equals("Luckstrap.exe", StringComparison.OrdinalIgnoreCase) || replacements?.Contains(name) == true) continue;
                     string old = Path.Combine(root, name);
                     if (!File.Exists(old)) continue;
                     if (File.GetAttributes(old).HasFlag(FileAttributes.ReparsePoint) ||
@@ -176,14 +198,19 @@ namespace Bloxstrap.Utility
                         throw new IOException("Desktop runtime modified. Repair with the complete desktop ZIP first.");
                 }
                 if (!names.Contains("Luckstrap.exe") || !names.Contains("Luckstrap.dll")) throw new IOException("Incomplete desktop manifest");
-                retire.Add("Luckstrap.payload");
+                if (replacements?.Contains("Luckstrap.payload") != true) retire.Add("Luckstrap.payload");
             }
-            else if (File.Exists(Path.Combine(root, "Luckstrap.dll")) && File.Exists(Path.Combine(root, "Luckstrap.deps.json")))
+            else if (replacements is null && File.Exists(Path.Combine(root, "Luckstrap.dll")) && File.Exists(Path.Combine(root, "Luckstrap.deps.json")))
             {
                 // Legacy Lite folder builds lack a manifest; only retire the known entry files.
                 retire.AddRange(new[] { "Luckstrap.dll", "Luckstrap.deps.json", "Luckstrap.runtimeconfig.json" }
                     .Where(n => File.Exists(Path.Combine(root, n))));
             }
+            return retire;
+        }
+
+        private static void InstallStagedFile(string source, string destination, string root, string pending, List<string> retire)
+        {
             var moved = new Stack<(string Old, string Saved)>();
             try
             {

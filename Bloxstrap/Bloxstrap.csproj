@@ -41,6 +41,8 @@
       自更新读这个值去下同名产物。本地直接 build 不带这个参数，按默认的压缩自包含算
     -->
     <LuckstrapVariant Condition="'$(LuckstrapVariant)' == ''">full-compressed</LuckstrapVariant>
+    <!-- The installed x64 launcher must use the registered Windows runtime even if a shell sets a stale developer DOTNET_ROOT. -->
+    <AppHostDotNetSearch Condition="'$(LuckstrapVariant)' == 'lite' Or '$(LuckstrapVariant)' == 'lite-folder'">Global</AppHostDotNetSearch>
   </PropertyGroup>
     
   <ItemGroup>

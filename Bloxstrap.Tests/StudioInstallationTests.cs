@@ -14,14 +14,14 @@ public sealed class StudioInstallationTests : IDisposable
     private StudioInstallation? Detect() => StudioInstallation.Find(Managed, State, Official);
     public void Dispose() => _sandbox.Delete(true);
 
-    // 仅有 PE32+ 文件头和一个空节，不包含入口点或可运行代码。UI 测试只观察按钮，不启动它。
+    // Structural fixture only. No executable instructions; the UI test observes status without launching Studio.
     internal static string CreateStudio(string versionsRoot, string version = "version-0123456789abcdef")
     {
         string directory = Directory.CreateDirectory(Path.Combine(versionsRoot, version)).FullName;
         File.WriteAllText(Path.Combine(directory, "AppSettings.xml"), "<Settings />");
         string exe = Path.Combine(directory, "RobloxStudioBeta.exe");
         using var writer = new BinaryWriter(File.Create(exe));
-        writer.BaseStream.SetLength(512);
+        writer.BaseStream.SetLength(1024);
         writer.Write((ushort)0x5a4d);
         writer.BaseStream.Position = 0x3c;
         writer.Write(0x80);
@@ -33,8 +33,14 @@ public sealed class StudioInstallationTests : IDisposable
         writer.Write((ushort)240);
         writer.Write((ushort)0x22);
         writer.Write((ushort)0x20b);
+        writer.BaseStream.Position = 0x98 + 16;
+        writer.Write(0x1000); // Nominal entry location; the section is zero-filled test data only.
         writer.BaseStream.Position = 0x98 + 108;
         writer.Write(16);
+        writer.BaseStream.Position = 0x98 + 240 + 8;
+        writer.Write(512); writer.Write(0x1000); writer.Write(512); writer.Write(512);
+        writer.BaseStream.Position = 0x98 + 240 + 36;
+        writer.Write(0x60000020);
         return exe;
     }
 
@@ -124,6 +130,9 @@ public sealed class StudioInstallationTests : IDisposable
             file.Position = 0x97;
             file.WriteByte(0x20); // IMAGE_FILE_DLL
         }
+        Assert.Null(Detect());
+        exe = CreateStudio(Official);
+        using (var file = File.OpenWrite(exe)) file.SetLength(512);
         Assert.Null(Detect());
         File.WriteAllText(exe, "MZ");
         Assert.Null(Detect());

@@ -47,7 +47,11 @@ namespace Bloxstrap.Tests
                 void Verify(string path, string args, bool wrapper = false)
                 {
                     var info = new ProcessStartInfo(path, args) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path)! };
-                    if (wrapper) info.Environment["DOTNET_ROOT_X64"] = temp.CreateSubdirectory("empty-root").FullName;
+                    // A stale per-user host root must not break the next launch from an installed shortcut.
+                    string badRoot = temp.CreateSubdirectory("incomplete-runtime").FullName;
+                    string bogusFxr = Directory.CreateDirectory(Path.Combine(badRoot, "host", "fxr", "8.0.0")).FullName;
+                    File.WriteAllText(Path.Combine(bogusFxr, "hostfxr.dll"), "incomplete");
+                    info.Environment["DOTNET_ROOT_X64"] = badRoot;
                     using var start = Process.Start(info)!;
                     Process? payload = null;
                     try
@@ -82,6 +86,12 @@ namespace Bloxstrap.Tests
                 Verify(exe, "-menu");
                 Verify(staged, "-menu -upgrade");
                 Assert.True(Utility.Filesystem.PayloadMatches(Path.GetDirectoryName(staged)!, install));
+                Verify(exe, "-menu");
+                var liteFolder = temp.CreateSubdirectory("lite-unpacked").FullName;
+                System.IO.Compression.ZipFile.ExtractToDirectory(Path.Combine(publish, $"Luckstrap-v{App.Version}-win-x64-lite-compressed.zip"), liteFolder);
+                Verify(Path.Combine(liteFolder, "Luckstrap.exe"), "-menu -upgrade");
+                Assert.False(File.Exists(Path.Combine(install, "hostfxr.dll")));
+                Assert.True(Utility.Filesystem.PayloadMatches(liteFolder, install));
                 Verify(exe, "-menu");
                 foreach (string single in new[] { "full", "full-compressed" })
                 {
@@ -392,11 +402,18 @@ namespace Bloxstrap.Tests
                 var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
                     new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
                 var target = windows.Cast<AutomationElement>().Single(w => FindById(w, name == "12-ball" ? "LatencyBall" : "CollapseButton") is { Current.IsOffscreen: false });
-                handle = new IntPtr(target.Current.NativeWindowHandle);
+                // The owned WPF popup may be a descendant of the owner in the UIA tree.
+                var control = FindById(target, name == "12-ball" ? "LatencyBall" : "CollapseButton")!;
+                var node = control;
+                while (node is not null && node.Current.NativeWindowHandle == 0)
+                    node = TreeWalker.RawViewWalker.GetParent(node);
+                Assert.NotNull(node);
+                handle = new IntPtr(node.Current.NativeWindowHandle);
             }
             var window = AutomationElement.FromHandle(handle);
             Assert.Equal(process.Id, window.Current.ProcessId);
             var bounds = window.Current.BoundingRectangle;
+            if (overlay) Assert.InRange(bounds.Width, 48, name == "12-ball" ? 130 : 600);
             using var image = new System.Drawing.Bitmap((int)bounds.Width, (int)bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
             using (var graphics = System.Drawing.Graphics.FromImage(image))
             {

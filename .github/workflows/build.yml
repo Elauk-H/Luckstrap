@@ -273,6 +273,11 @@ jobs:
 
           # 框架依赖版做不成压缩单文件（SDK 直接拒绝），退回多文件，
           # 压缩交给 zip。解压出来是 exe 加一堆 dll，双击 exe 就能用
+          $liteRoot = (Resolve-Path 'publish/lite-folder').Path
+          $components = Get-ChildItem $liteRoot -File -Recurse | Where-Object Name -ne 'Luckstrap.payload' | Sort-Object FullName | ForEach-Object {
+            (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant() + '  ' + [IO.Path]::GetRelativePath($liteRoot, $_.FullName).Replace('\', '/')
+          }
+          Set-Content -LiteralPath (Join-Path $liteRoot 'Luckstrap.payload') -Value $components -Encoding utf8NoBOM
           Compress-Archive -Path 'publish/lite-folder/*' -DestinationPath $liteZip -Force
 
           # 校验和清单。客户端自动更新下载完更新包会拿它对 SHA-256，镜像返回错误页也能当场发现

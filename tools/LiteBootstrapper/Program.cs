@@ -62,8 +62,8 @@ internal static class Program
         }
         catch (Exception) { /* A restricted registry does not rule out a local runtime. */ }
         var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        foreach (var root in new[] { Environment.GetEnvironmentVariable("DOTNET_ROOT_X64"),
-            Environment.GetEnvironmentVariable("DOTNET_ROOT"), registered, Path.Combine(pf, "dotnet") })
+        // Match AppHostDotNetSearch=Global. A private SDK root may not survive installation.
+        foreach (var root in new[] { registered, Path.Combine(pf, "dotnet") })
         {
             if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root)) continue;
             try
@@ -249,7 +249,8 @@ internal static class Program
             WorkingDirectory = Path.GetDirectoryName(exePath)
         };
         foreach (string a in args) psi.ArgumentList.Add(a);
-        psi.Environment["DOTNET_ROOT_X64"] = FindRuntime() ?? throw new InvalidOperationException("Missing x64 Windows Desktop Runtime 10.0");
+        psi.Environment.Remove("DOTNET_ROOT_X64");
+        psi.Environment.Remove("DOTNET_ROOT");
         using var child = Process.Start(psi) ?? throw new InvalidOperationException("The desktop process could not start.");
         if (child.WaitForExit(1600) && child.ExitCode != 0)
             throw new InvalidOperationException($"Lite exited during startup (0x{child.ExitCode:X8}).");
