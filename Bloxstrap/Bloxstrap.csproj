@@ -32,6 +32,8 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- SDK reference documentation is not executable payload and must not enter the install manifest. -->
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <!-- RID-specific publish already supplies the native x64 loader. Suppress the extra AnyCPU content tree. -->
+    <WebView2NeverCopyLoaderDllToOutputDirectory Condition="'$(RuntimeIdentifier)' == 'win-x64'">true</WebView2NeverCopyLoaderDllToOutputDirectory>
     <!--
       开压缩。exe 从 166MB 降到 73MB，代价是每个程序集加载前都要解压，
       热启动从 1.3~1.6 秒变成 2.3~3.7 秒。
