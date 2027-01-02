@@ -336,7 +336,11 @@ public partial class GameOverlayWindow
     {
         if (_gameId == 0) EndSession(); else CollapseHub();
     }
-    private void ResetLayout_Click(object sender, RoutedEventArgs e) => ArrangeArea(_area);
+    private void ResetLayout_Click(object sender, RoutedEventArgs e)
+    {
+        ArrangeArea(_area);
+        _ball?.ResetBallPosition();
+    }
     private void RefreshTime()
     {
         var now = DateTime.Now;

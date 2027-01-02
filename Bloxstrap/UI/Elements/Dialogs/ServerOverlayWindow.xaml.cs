@@ -350,6 +350,12 @@ namespace Bloxstrap.UI.Elements.Dialogs
         }
 
         // 区域采用 WPF 屏幕坐标（DIP），副屏的原点可以为负。
+        internal void ResetBallPosition()
+        {
+            _ballOffset = new Vector(42, 124);
+            PositionWindow();
+        }
+
         internal void SetGameArea(Rect area)
         {
             if (area.IsEmpty || area.Width <= 0 || area.Height <= 0 ||

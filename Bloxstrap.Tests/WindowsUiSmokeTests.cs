@@ -279,6 +279,14 @@ namespace Bloxstrap.Tests
                     WaitFor(process, "ball enabled in hub", _ => PreviewControl("LatencyBall"));
                     SwitchWidget("PinBall");
                     SwitchWidget("PinClock");
+                    SwitchWidget("PinMusic");
+                    SwitchWidget("PinTimer");
+                    Invoke(WaitFor(process, "hide while music and timer pinned", _ => PreviewControl("HideHub")));
+                    WaitFor(process, "music and timer survive without main window", _ => PreviewControl("CloseGameOverlay") is null && PreviewControl("TimerStart") is not null ? PreviewControl("CloudQuery") : null);
+                    Assert.Equal(keyword, CloudQuery().Current.Value);
+                    Invoke(WaitFor(process, "show controls alongside music", w => FindById(w, "PreviewGameOverlay")));
+                    SwitchWidget("PinMusic");
+                    SwitchWidget("PinTimer");
                     SwitchWidget("BrowserWidget");
                     WaitFor(process, "browser toolbar", _ => PreviewControl("BrowserAddress"));
                     if (PackageDir is not null) CaptureWindow(process, "15-browser", "BrowserAddress");

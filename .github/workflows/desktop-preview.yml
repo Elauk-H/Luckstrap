@@ -35,6 +35,9 @@ jobs:
           src = Path('desktop')
           for f in ['Luckstrap.exe','Luckstrap.dll','Luckstrap.deps.json','Luckstrap.runtimeconfig.json','System.Security.Cryptography.ProtectedData.dll','PresentationNative_cor3.dll','wpfgfx_cor3.dll','coreclr.dll','hostfxr.dll','hostpolicy.dll','zh-CN/Luckstrap.resources.dll']:
               assert (src/f).stat().st_size > 0, f
+          for component in ('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll', 'WebView2Loader.dll'):
+              assert (src/component).stat().st_size > 0, component
+          assert not list(src.glob('Microsoft.Web.WebView2*.xml')), 'SDK reference docs entered payload'
           files = sorted(p for p in src.rglob('*') if p.is_file())
           manifest = src/'Luckstrap.payload'
           manifest.write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(src).as_posix()+'\n' for p in files),encoding='utf8')
