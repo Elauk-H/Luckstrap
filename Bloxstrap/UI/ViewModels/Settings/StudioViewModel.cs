@@ -1,4 +1,5 @@
 ﻿using System.Windows.Input;
+using Bloxstrap.UI.Elements.Settings.Pages;
 using Bloxstrap.Utility;
 using CommunityToolkit.Mvvm.Input;
 
@@ -38,14 +39,7 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
             try
             {
-                // ParseStudio 认不出 roblox-studio: 开头就当本地工程文件，
-                // 拼成 -task EditFile -localPlaceFile "路径"
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = Paths.Process,
-                    Arguments = $"-studio \"{path}\"",
-                    UseShellExecute = true
-                });
+                StudioPage.StartStudio(StudioInstallation.Find(), path);
 
                 Report(Strings.Studio_Launched, Path.GetFileName(path), false);
             }
@@ -74,7 +68,11 @@ namespace Bloxstrap.UI.ViewModels.Settings
                     return;
                 }
 
-                Shortcut.Create(Paths.Process, $"-studio \"{path}\"", lnk);
+                var installation = StudioInstallation.Find();
+                if (installation is { IsManaged: false })
+                    Shortcut.Create(installation.ExecutablePath, $"-task EditFile -localPlaceFile \"{path}\"", lnk);
+                else
+                    Shortcut.Create(Paths.Process, $"-studio \"{path}\"", lnk);
 
                 if (!File.Exists(lnk))
                 {

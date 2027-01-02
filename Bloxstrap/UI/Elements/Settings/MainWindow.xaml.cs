@@ -165,6 +165,7 @@ namespace Bloxstrap.UI.Elements.Settings
             if (BackToAllSettingsBar is not null)
             {
                 BackToAllSettingsBar.Visibility = isPrimary ? Visibility.Collapsed : Visibility.Visible;
+                if (!isPrimary) SettingsDetailTitle.Text = _navItems.FirstOrDefault(item => item.PageType == pageType)?.Content?.ToString() ?? String.Empty;
                 AllSettingsNavItem.IsActive = !isPrimary || pageType == typeof(AllSettingsPage);
             }
         }

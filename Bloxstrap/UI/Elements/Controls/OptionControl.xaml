@@ -20,7 +20,8 @@
       相邻两项之间画一条 1px 分隔线。并排两列的项不合并，各自保持独立卡片。
     -->
     <Grid x:Name="RootGrid" Margin="0,8,0,0">
-    <Border x:Name="CardBorder" CornerRadius="8" Background="{DynamicResource ControlFillColorDefaultBrush}">
+    <Border x:Name="CardBorder" CornerRadius="12" Background="{DynamicResource LsCardBg}"
+            BorderBrush="{DynamicResource LsCardBorder}" BorderThickness="1,0">
         <!-- 悬停底色单独铺一层做透明度过渡。直接给 Background 写 Trigger 只能硬切，闪一下很不舒服 -->
         <Border.Triggers>
             <EventTrigger RoutedEvent="MouseEnter">
@@ -40,10 +41,10 @@
         </Border.Triggers>
 
         <Grid>
-        <Border x:Name="HoverOverlay" Background="{DynamicResource ControlFillColorSecondaryBrush}"
+        <Border x:Name="HoverOverlay" Background="{DynamicResource LsHoverBg}"
                 CornerRadius="{Binding CornerRadius, ElementName=CardBorder}" Opacity="0" IsHitTestVisible="False" />
 
-        <Grid Margin="16,13,16,12">
+        <Grid Margin="15,9" MinHeight="32">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -52,12 +53,12 @@
             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
                 <Grid HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <TextBlock x:Name="HeaderText" Grid.Column="0" FontSize="14" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                               Foreground="{DynamicResource LsText1}" FontWeight="SemiBold" />
 
                     <TextBlock Grid.Column="1" Margin="4,0,0,0">
                         <TextBlock.Style>
@@ -94,8 +95,8 @@
                     </TextBlock>
                 </Grid>
 
-                <local:MarkdownTextBlock x:Name="DescriptionText" Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap"
-                                         Foreground="{DynamicResource TextFillColorTertiaryBrush}" Visibility="Collapsed" />
+                <local:MarkdownTextBlock x:Name="DescriptionText" Margin="0,3,0,0" FontSize="12.5" TextWrapping="Wrap"
+                                         Foreground="{DynamicResource LsText2}" Visibility="Collapsed" />
             </StackPanel>
 
             <ContentPresenter Grid.Column="1" VerticalAlignment="Center"
@@ -105,10 +106,10 @@
     </Border>
 
         <Border x:Name="Divider" Height="1" VerticalAlignment="Bottom" Margin="16,0,16,0"
-                Background="{DynamicResource DividerStrokeColorDefaultBrush}" Visibility="Collapsed" />
+                Background="{DynamicResource LsDivider}" Visibility="Collapsed" />
 
         <!-- 搜索跳转过来时的高亮描边：独立浮层，不参与布局，避免卡片跳动 -->
         <Border x:Name="HighlightBorder" Margin="-2" CornerRadius="8" BorderThickness="2"
-                BorderBrush="#3DDC5A" Background="Transparent" Opacity="0" IsHitTestVisible="False" />
+                BorderBrush="{DynamicResource SystemAccentColorPrimaryBrush}" Background="Transparent" Opacity="0" IsHitTestVisible="False" />
     </Grid>
 </UserControl>

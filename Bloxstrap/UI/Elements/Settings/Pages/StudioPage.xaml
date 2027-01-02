@@ -13,11 +13,14 @@
       Title="StudioPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="{x:Static resources:Strings.Hub_Games_Studio}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{x:Static resources:Strings.Studio_Help}" Style="{StaticResource PageDescription}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsTabMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Hub_Games_Studio}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Studio_Help}" Style="{StaticResource SettingsDescription}" />
 
-        <Border CornerRadius="8" Padding="16,13,16,12" Background="{DynamicResource ControlFillColorDefaultBrush}">
+        <Border Style="{StaticResource SettingsCard}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -25,10 +28,10 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
-                    <TextBlock x:Name="StateText" FontSize="14" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    <TextBlock x:Name="PathText" Margin="0,2,0,0" FontSize="12" TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                    <TextBlock x:Name="StateText" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource LsText1}" />
+                    <TextBlock x:Name="PathText" Margin="0,3,0,0" FontSize="12.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource LsText2}" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -52,14 +55,14 @@
                     IsClosable="True"
                     Margin="0,12,0,0" />
 
-        <TextBlock Text="{x:Static resources:Strings.Studio_Options}" Style="{StaticResource SectionTitle}" Margin="0,20,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Studio_Options}" Style="{StaticResource SettingsSection}" />
 
         <controls:OptionControl Header="{x:Static resources:Strings.Studio_CheckUpdates}"
                                 Description="{x:Static resources:Strings.Studio_CheckUpdates_Description}">
             <ui:ToggleSwitch IsChecked="{Binding CheckForUpdates, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <TextBlock Text="{x:Static resources:Strings.Studio_LocalFile}" Style="{StaticResource SectionTitle}" Margin="0,20,0,0" />
+        <TextBlock Text="{x:Static resources:Strings.Studio_LocalFile}" Style="{StaticResource SettingsSection}" />
 
         <controls:OptionControl Header="{x:Static resources:Strings.Studio_LocalFile_Header}"
                                 Description="{x:Static resources:Strings.Studio_LocalFile_Description}">

@@ -16,6 +16,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         public HomePage()
         {
             InitializeComponent();
+            StudioPage.ObserveInstallation(this, RefreshStudio);
             Unloaded += (_, _) => ++_recentGeneration;
             Loaded += (_, _) =>
             {
@@ -26,17 +27,21 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             };
         }
 
+        private void RefreshStudio(StudioInstallation? installation)
+        {
+            bool installed = installation is not null;
+            bool zhStudio = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
+            StudioActionLabel.Text = installed ? (zhStudio ? "启动 Studio" : "Launch Studio") : (zhStudio ? "安装 Studio" : "Install Studio");
+            LaunchStudioButton.ToolTip = installed ? Strings.LaunchMenu_LaunchRobloxStudio : Strings.Studio_Help;
+            System.Windows.Automation.AutomationProperties.SetName(LaunchStudioButton, installed ? Strings.LaunchMenu_LaunchRobloxStudio : StudioActionLabel.Text);
+        }
+
         internal void RefreshHomeState()
         {
             var current = App.FastFlags.Prop;
             var matched = FastFlagProfileDefaults.MatchBuiltin(current);
             string matchedName = matched?.Name ?? Strings.Perf_CustomCurrent;
             string matchedDesc = matched is null ? Strings.Perf_CustomCurrentDesc : FastFlagProfileDefaults.GetProfileNote(matched.Name);
-            bool installed = StudioPage.IsInstalled;
-            bool zhStudio = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
-            StudioActionLabel.Text = installed ? (zhStudio ? "启动 Studio" : "Launch Studio") : (zhStudio ? "安装 Studio" : "Install Studio");
-            LaunchStudioButton.ToolTip = installed ? Strings.LaunchMenu_LaunchRobloxStudio : Strings.Studio_Help;
-            System.Windows.Automation.AutomationProperties.SetName(LaunchStudioButton, installed ? Strings.LaunchMenu_LaunchRobloxStudio : StudioActionLabel.Text);
 
             // 2. 关键指标：帧率上限与画质档位，取当前实际写入的 flag，没有就显示默认
             string fps = current.TryGetValue("DFIntTaskSchedulerTargetFps", out object? fpsObj) && fpsObj?.ToString() is { Length: > 0 } fpsText
@@ -164,12 +169,14 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         private void LaunchStudio_Click(object sender, RoutedEventArgs e)
         {
             // Never silently install Studio from the home page. Show the installation action first.
-            if (!StudioPage.IsInstalled)
+            var installation = StudioInstallation.Find();
+            RefreshStudio(installation);
+            if (installation is null)
             {
                 (Window.GetWindow(this) as MainWindow)?.ShowHub("games", 4);
                 return;
             }
-            try { StudioPage.StartStudio(); }
+            try { StudioPage.StartStudio(installation); }
             catch (Exception ex)
             {
                 App.Logger.WriteException("HomePage::Studio", ex);

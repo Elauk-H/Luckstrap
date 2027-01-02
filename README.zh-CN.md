@@ -36,8 +36,8 @@
 
 | 版本 | 体积 | 适合谁 | 国内镜像下载 | GitHub 备用 |
 | --- | --- | --- | --- | --- |
-| **Lite 轻量版**（推荐） | 6.7 MB（6.69 MiB） | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v1.1.0/Luckstrap-lite.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0/Luckstrap-lite.exe) |
-| **Full 完整版** | 178 MB（177.97 MiB） | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v1.1.0/Luckstrap-full.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.0/Luckstrap-full.exe) |
+| **Lite 轻量版** | 6.7 MB（6.69 MiB） | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v1.1.1/Luckstrap-lite.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.1/Luckstrap-lite.exe) |
+| **Full 完整版** | 178 MB（177.97 MiB） | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v1.1.1/Luckstrap-full.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.1/Luckstrap-full.exe) |
 | .NET 10 桌面运行时 | 57 MB | 一般不用手动下：Lite 缺运行时会自动引导安装，也可在这里手动装一次 | **[📦 国内秒下运行时](https://luckstrap.elauk.top/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe)** | [微软官网](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) |
 
 > **Lite 提示缺少 .NET 10 运行时？** v3.7.0 起 Lite 内置原生引导壳，缺运行时会弹窗确认后自动从国内镜像（失败时回退微软官方）下载并以 `/passive` 静默安装；若自动安装失败，可点上面第三行手动安装，或直接换 **Full 完整版**。

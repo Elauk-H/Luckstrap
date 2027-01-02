@@ -10,7 +10,10 @@
       Title="VersionsPage"
       Scrollable="False">
 
-    <Grid Margin="0,0,14,14">
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <Grid Margin="{StaticResource SettingsMargin}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -19,12 +22,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="{x:Static resources:Strings.Hub_Tools_Versions}" FontSize="20" FontWeight="Medium" />
-            <TextBlock Margin="0,4,0,12"
-                       Text="{x:Static resources:Strings.Versions_Help}"
-                       FontSize="14"
-                       TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Static resources:Strings.Hub_Tools_Versions}" Style="{StaticResource SettingsTitle}" />
+            <TextBlock Text="{x:Static resources:Strings.Versions_Help}" Style="{StaticResource SettingsDescription}" />
         </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,0,0,10">
@@ -39,15 +38,15 @@
             <ui:Button Grid.Column="1" Content="{x:Static resources:Strings.Versions_SelectAll}" Margin="8,0,0,0" Click="OnSelectAll" />
             <ui:Button Grid.Column="2" Content="{x:Static resources:Strings.Accounts_DeleteSelected}" Icon="Delete24" Appearance="Danger" Margin="8,0,0,0" Click="OnDelete" />
             <TextBlock Grid.Column="3" x:Name="SummaryText" VerticalAlignment="Center" HorizontalAlignment="Right"
-                       FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                       FontSize="13" Foreground="{DynamicResource LsText2}" />
         </Grid>
 
-        <Border Grid.Row="2" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <Border Grid.Row="2" Style="{StaticResource SettingsCard}" Padding="3">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <ItemsControl x:Name="VersionList" Margin="6">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Padding="8" Margin="0,0,0,4" CornerRadius="4" Background="{DynamicResource ControlFillColorDefaultBrush}">
+                            <Border Padding="10,8" Margin="0,0,0,5" CornerRadius="9" Background="{DynamicResource LsInsetBg}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -59,11 +58,11 @@
 
                                     <StackPanel Grid.Column="1" Margin="8,0,0,0">
                                         <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Medium" />
-                                        <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource LsText2}" />
                                     </StackPanel>
 
                                     <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" FontSize="12"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               Foreground="{DynamicResource LsText2}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

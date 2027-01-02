@@ -10,9 +10,12 @@
       Title="RegionSelectorPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="{x:Static resources:Strings.Region_Title}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{x:Static resources:Strings.Region_Help}" Style="{StaticResource PageDescription}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsTabMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Region_Title}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Region_Help}" Style="{StaticResource SettingsDescription}" />
 
         <TextBlock Text="{x:Static resources:Strings.Region_PickGame}" FontSize="14" FontWeight="Medium" Margin="0,0,0,6" />
         <ComboBox x:Name="GameBox"
@@ -67,18 +70,13 @@
                    HorizontalAlignment="Center"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
-                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                   Foreground="{DynamicResource LsText2}"
                    Text="{x:Static resources:Strings.Region_Loading}" />
 
         <ItemsControl x:Name="ServerList" Margin="0,14,0,0">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,0,0,8"
-                            Padding="12,10"
-                            CornerRadius="6"
-                            Background="{DynamicResource ControlFillColorDefaultBrush}"
-                            BorderThickness="1"
-                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                    <Border Margin="0,0,0,8" Style="{StaticResource SettingsCard}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -88,16 +86,16 @@
                             <StackPanel Grid.Column="0">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding Region}" FontSize="14" FontWeight="Medium" />
-                                    <TextBlock Text="·" Margin="6,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                                    <TextBlock Text="{Binding PlayerCountText}" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="·" Margin="6,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                                    <TextBlock Text="{Binding PingText}" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="·" Margin="6,0" Foreground="{DynamicResource LsText2}" />
+                                    <TextBlock Text="{Binding PlayerCountText}" FontSize="13" Foreground="{DynamicResource LsText2}" />
+                                    <TextBlock Text="·" Margin="6,0" Foreground="{DynamicResource LsText2}" />
+                                    <TextBlock Text="{Binding PingText}" FontSize="13" Foreground="{DynamicResource LsText2}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding JobId}"
-                                           FontSize="11"
+                                           FontSize="12"
                                            Margin="0,3,0,0"
                                            TextTrimming="CharacterEllipsis"
-                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                           Foreground="{DynamicResource LsText2}" />
                             </StackPanel>
 
                             <ui:Button Grid.Column="1"
@@ -118,7 +116,7 @@
         <TextBlock Margin="0,20,0,0"
                    FontSize="12"
                    TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                   Foreground="{DynamicResource LsText2}"
                    Text="{x:Static resources:Strings.Region_Note}" />
     </StackPanel>
 </ui:UiPage>

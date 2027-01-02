@@ -3100,7 +3100,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Server overlay</value>
   </data>
   <data name="Overlay_SettingDescription" xml:space="preserve">
-    <value>Show when Roblox next launches. Press Ctrl+Shift+L to hide or show it. Exclusive fullscreen may cover the overlay.</value>
+    <value>Press Shift + ~ to open the panel after starting Roblox. Ctrl + Shift + L hides or shows it. Use windowed mode if fullscreen covers it.</value>
   </data>
   <data name="Overlay_Source" xml:space="preserve">
     <value>ICMP round-trip time to the server endpoint from the Roblox client log.</value>
@@ -3376,7 +3376,7 @@ If the game needs one of them later, the client downloads it again.</value>
     <value>Main window</value>
   </data>
   <data name="Overlay_HotkeyHint" xml:space="preserve">
-    <value>Ctrl+Shift+L to show / hide overlay</value>
+    <value>Shift + ~ to expand or collapse · Ctrl + Shift + L to hide or show</value>
   </data>
   <data name="Theme_Glacier" xml:space="preserve">
     <value>Glacier</value>

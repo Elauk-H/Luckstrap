@@ -3,11 +3,36 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:resources="clr-namespace:Bloxstrap.Resources"
+        xmlns:dialogs="clr-namespace:Bloxstrap.UI.Elements.Dialogs"
+        UseLayoutRounding="True" KeyboardNavigation.TabNavigation="Cycle"
         Title="Luckstrap" SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"
         Background="Transparent" AllowsTransparency="True" ShowInTaskbar="False" ShowActivated="False" Topmost="True">
     <Window.Resources>
         <SolidColorBrush x:Key="SystemAccentColorPrimaryBrush" Color="#76E2CD" />
         <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#102722" />
+        <Style x:Key="OverlayTab" TargetType="Button">
+            <Setter Property="Foreground" Value="#C7D6DF" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="TabBorder" CornerRadius="9" Background="Transparent" Padding="8,7" BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#283B47" /></Trigger>
+                            <Trigger Property="Tag" Value="active">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#21473F" />
+                                <Setter Property="Foreground" Value="#8EF2D8" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabBorder" Property="BorderBrush" Value="#77ECD1" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="OverlayChoice" TargetType="RadioButton" BasedOn="{StaticResource LsProfPill}">
             <Setter Property="Margin" Value="2,0" />
             <Setter Property="Padding" Value="2,5" />
@@ -18,15 +43,23 @@
     </Window.Resources>
     <Grid Margin="6">
         <!-- Estimated application FPS; latency fallback is explicitly labelled in ms. -->
-        <Button x:Name="LatencyBall" Width="52" Height="52" Click="TogglePanel_Click" Cursor="Hand">
+        <Button x:Name="LatencyBall" Width="60" Height="60" Click="TogglePanel_Click" Cursor="Hand"
+                PreviewMouseLeftButtonDown="BallDown" PreviewMouseMove="BallMove" PreviewMouseLeftButtonUp="BallUp">
             <Button.Template>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border Background="#C2141C20" BorderBrush="#4DFFFFFF" BorderThickness="1.2" CornerRadius="28">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.4" Color="Black" />
-                        </Border.Effect>
+                    <Grid>
+                        <Ellipse Fill="#F4111D25" Stroke="#5378959A" StrokeThickness="1">
+                            <Ellipse.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.55" Color="Black" /></Ellipse.Effect>
+                        </Ellipse>
+                        <Ellipse x:Name="Ring" Margin="4" StrokeThickness="2.5">
+                            <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#83F4CE" Offset="0" /><GradientStop Color="#4391BA" Offset="1" /></LinearGradientBrush></Ellipse.Stroke>
+                        </Ellipse>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="#96FFE9" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="White" /></Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
             <StackPanel>
@@ -36,12 +69,12 @@
         </Button>
 
         <!-- 展开的玻璃面板 -->
-        <Border x:Name="DetailsPanel" Width="320" Padding="16,14" Background="#EF121A20"
-                BorderBrush="#3DFFFFFF" BorderThickness="1" CornerRadius="16" Visibility="Collapsed">
+        <Border x:Name="DetailsPanel" Width="368" Padding="17,15" Background="#FC0E171F"
+                BorderBrush="#5365B9A9" BorderThickness="1" CornerRadius="20" Visibility="Collapsed">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="32" ShadowDepth="10" Opacity="0.5" Color="Black" />
             </Border.Effect>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer x:Name="PanelScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -63,7 +96,40 @@
                     </StackPanel>
                 </Grid>
 
-                <Border Style="{StaticResource LsInset}" Background="#55071014" Padding="11,9" Margin="0,10,0,0">
+                <Border Background="#17232D" Padding="3" CornerRadius="12" Margin="0,12,0,0">
+                    <UniformGrid Columns="2">
+                        <Button x:Name="GameTab" Style="{StaticResource OverlayTab}" Tag="active" Click="SelectTab" />
+                        <Button x:Name="ToolsTab" Style="{StaticResource OverlayTab}" Click="SelectTab" />
+                    </UniformGrid>
+                </Border>
+                <StackPanel x:Name="ToolsPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                    <Border Padding="16,13" CornerRadius="14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#19413B" Offset="0" />
+                                <GradientStop Color="#192D40" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <TextBlock x:Name="OverlayDate" FontSize="13" Foreground="#AFF3DA" />
+                            <TextBlock x:Name="OverlayClock" FontSize="36" FontWeight="SemiBold" Foreground="White" Typography.NumeralAlignment="Tabular" />
+                        </StackPanel>
+                    </Border>
+                    <dialogs:OverlayMusicControl x:Name="Music" Margin="0,10,0,0" />
+                    <Border Margin="0,10,0,0" Background="#17232D" CornerRadius="12" Padding="12">
+                        <StackPanel>
+                            <TextBlock x:Name="TimerTitle" FontSize="12" Foreground="#83E9D2" />
+                            <DockPanel Margin="0,5,0,0">
+                                <Button x:Name="TimerReset" Style="{StaticResource OverlayTab}" Click="ResetTimer" DockPanel.Dock="Right" />
+                                <Button x:Name="TimerStart" Style="{StaticResource OverlayTab}" Tag="active" Click="ToggleTimer" DockPanel.Dock="Right" Margin="6,0" />
+                                <TextBlock x:Name="TimerValue" Text="00:00:00" FontSize="20" Typography.NumeralAlignment="Tabular" Foreground="White" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="ToolsHint" FontSize="12" Foreground="#C5D4DC" Margin="2,12,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel x:Name="GamePanel">
+                <Border CornerRadius="12" Background="#182D34" Padding="12,10" Margin="0,10,0,0">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock x:Name="FpsText" Foreground="#8AE6D4" FontSize="15" FontWeight="SemiBold" />
@@ -114,6 +180,7 @@
                             IsEnabled="False" Click="Rejoin_Click" />
                 </Grid>
 
+                </StackPanel>
                 <Border Margin="0,12,0,0" Padding="0,9,0,0" BorderThickness="0,1,0,0" BorderBrush="#17FFFFFF">
                     <StackPanel>
                         <TextBlock x:Name="SourceText" FontSize="10.5" Foreground="#BDFFFFFF" TextWrapping="Wrap" />

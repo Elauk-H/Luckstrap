@@ -10,13 +10,12 @@
       Title="NetworkTestPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="{x:Static resources:Strings.Hub_Tools_Network}" FontSize="20" FontWeight="Medium" />
-        <TextBlock Margin="0,4,0,16"
-                   Text="{x:Static resources:Strings.Network_Help}"
-                   FontSize="14"
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Hub_Tools_Network}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.Network_Help}" Style="{StaticResource SettingsDescription}" />
 
         <StackPanel Orientation="Horizontal">
             <ui:Button x:Name="RunButton"
@@ -39,12 +38,7 @@
         <ItemsControl x:Name="ResultList" Margin="0,18,0,0">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,0,0,8"
-                            Padding="12,10"
-                            CornerRadius="6"
-                            Background="{DynamicResource ControlFillColorDefaultBrush}"
-                            BorderThickness="1"
-                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                    <Border Margin="0,0,0,7" Style="{StaticResource SettingsCard}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -63,7 +57,7 @@
                                            FontSize="12"
                                            Margin="0,2,0,0"
                                            TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                           Foreground="{DynamicResource LsText2}" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -71,11 +65,11 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <TextBlock Text="{x:Static resources:Strings.Network_ExplainTitle}" FontSize="14" FontWeight="Medium" Margin="0,16,0,0" />
-        <TextBlock Margin="0,6,0,0"
-                   FontSize="13"
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                   Text="{x:Static resources:Strings.Network_Explain}" />
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <TextBlock Text="{x:Static resources:Strings.Network_ExplainTitle}" Style="{StaticResource SettingsSection}" Margin="0" />
+                <TextBlock Text="{x:Static resources:Strings.Network_Explain}" Style="{StaticResource SettingsDescription}" Margin="0,6,0,0" />
+            </StackPanel>
+        </Border>
     </StackPanel>
 </ui:UiPage>

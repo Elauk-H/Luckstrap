@@ -659,7 +659,7 @@ namespace Bloxstrap
                     if (IsFolderBuild)
                         Utility.Filesystem.CopyPayloadFolder(Path.GetDirectoryName(Paths.Process) ?? "", Paths.Base);
                     else
-                        File.Copy(Paths.Process, Paths.Application);
+                        Utility.Filesystem.InstallSingleFile(Paths.Process, Paths.Application);
                 }
 
                 Logger.Initialize(LaunchSettings.UninstallFlag.Active);

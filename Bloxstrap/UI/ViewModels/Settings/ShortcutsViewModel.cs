@@ -2,7 +2,8 @@
 {
     public class ShortcutsViewModel : NotifyPropertyChangedViewModel
     {
-        public bool IsStudioOptionVisible => App.IsStudioVisible;
+        // 这个快捷方式固定指向 Luckstrap -studio，不能为仅安装官方版的用户重复安装。
+        public bool IsStudioOptionVisible => StudioInstallation.Find() is { IsManaged: true };
 
         public ShortcutTask DesktopIconTask { get; } = new("Desktop", Paths.Desktop, $"{App.ProjectName}.lnk");
 

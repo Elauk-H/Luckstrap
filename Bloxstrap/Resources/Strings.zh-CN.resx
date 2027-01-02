@@ -3110,7 +3110,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>服务器悬浮球</value>
   </data>
   <data name="Overlay_SettingDescription" xml:space="preserve">
-    <value>下次启动 Roblox 时显示。Ctrl+Shift+L 显示或隐藏，独占全屏可能遮挡悬浮球。</value>
+    <value>下次启动游戏后，Shift + ~ 展开或收起面板，Ctrl + Shift + L 显示或隐藏悬浮球。建议使用窗口化模式。</value>
   </data>
   <data name="Overlay_Source" xml:space="preserve">
     <value>数据来源：对 Roblox 客户端日志中的服务器地址进行 ICMP 往返测量。</value>
@@ -3386,7 +3386,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>主界面</value>
   </data>
   <data name="Overlay_HotkeyHint" xml:space="preserve">
-    <value>Ctrl+Shift+L 显示 / 隐藏悬浮窗</value>
+    <value>Shift + ~ 展开或收起 · Ctrl + Shift + L 显示或隐藏</value>
   </data>
   <data name="Theme_Glacier" xml:space="preserve">
     <value>冰川青</value>

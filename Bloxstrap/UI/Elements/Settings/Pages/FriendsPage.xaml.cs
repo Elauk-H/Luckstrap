@@ -118,8 +118,13 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
         }
 
-        public FriendsPage(bool compact)
+        public FriendsPage(bool compact) : this(compact, null)
         {
+        }
+
+        internal FriendsPage(bool compact, ResourceDictionary? resources)
+        {
+            if (resources is not null) Resources.MergedDictionaries.Add(resources);
             IsCompact = compact;
             InitializeComponent();
 
@@ -170,7 +175,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             _ = ReloadAsync(false);
         }
 
-        private void ResetList()
+        internal void ResetList()
         {
             _friends = new();
             _presences = null;
@@ -351,8 +356,12 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             }
         }
 
-        private void PublishList(List<FriendEntry> friends, Dictionary<long, FriendPresence>? presences)
+        internal void PublishList(List<FriendEntry> friends, Dictionary<long, FriendPresence>? presences)
         {
+            // 只复用本页上一轮同一 ID 的公开姓名；卸载或切换账号时 ResetList 会丢弃快照。
+            if (_friends.Count > 0 && !ReferenceEquals(_friends, friends))
+                FriendsService.FillMissingNames(friends, _friends);
+
             _friends = friends;
             _presences = presences;
             Render();
@@ -486,8 +495,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             {
                 UserId = friend.Id,
                 Rank = _presences is not null ? Rank(presence) : UnknownRank,
-                Title = friend.Title ?? "",
-                UserName = friend.Name ?? "",
+                Title = friend.Title,
+                UserName = friend.Name,
                 Game = game,
                 Status = IsCompact && game.Length > 0 ? game : BuildStatus(presence, _presences is not null),
                 StatusBrush = StatusBrushFor(presence),

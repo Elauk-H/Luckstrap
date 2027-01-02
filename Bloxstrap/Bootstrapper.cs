@@ -765,11 +765,13 @@ namespace Bloxstrap
                 File.Copy(Paths.Process, downloadLocation, true);
 #else
                 var asset = releaseInfo.Assets?.FirstOrDefault(item =>
-                    String.Equals(item.Name, "Luckstrap.exe", StringComparison.OrdinalIgnoreCase));
-                if (asset is null)
-                    throw new InvalidDataException("The release does not contain Luckstrap.exe.");
+                    String.Equals(item.Name, App.UpdateAssetName, StringComparison.OrdinalIgnoreCase));
+                if (asset is null || !Regex.IsMatch(releaseInfo.TagName, @"^v?[0-9][0-9A-Za-z.\-]*$"))
+                    throw new InvalidDataException($"Missing or invalid release asset: {App.UpdateAssetName}");
 
-                string? expectedHash = await TryGetExpectedHashAsync(releaseInfo.TagName, asset.Name);
+                bool desktopZip = asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+                string expectedHash = await TryGetExpectedHashAsync(releaseInfo.TagName, asset.Name)
+                    ?? throw new InvalidDataException("Cannot verify the update. Download the release manually.");
                 if (!App.LaunchSettings.QuietFlag.Active && Dialog is not null)
                 {
                     bool accepted = await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
@@ -782,7 +784,7 @@ namespace Bloxstrap
                 }
 
                 // 下载文件按版本号命名
-                string downloadLocation = Path.Combine(Paths.TempUpdates, $"Luckstrap-{releaseInfo.TagName}.exe");
+                string downloadLocation = Path.Combine(Paths.TempUpdates, $"Luckstrap-{releaseInfo.TagName}-{App.Variant}{(desktopZip ? ".zip" : ".exe")}");
 
                 Directory.CreateDirectory(Paths.TempUpdates);
 
@@ -870,6 +872,8 @@ namespace Bloxstrap
                 int cleaned = UpdateService.CleanupStaleDownloads(Paths.TempUpdates, Path.GetFileName(downloadLocation));
                 if (cleaned > 0)
                     App.Logger.WriteLine(LOG_IDENT, $"Cleaned up {cleaned} stale update file(s)");
+                if (desktopZip)
+                    downloadLocation = Filesystem.StageDesktopUpdate(downloadLocation, expectedHash);
 #endif
 
                 App.Logger.WriteLine(LOG_IDENT, $"Starting {version}...");
@@ -967,7 +971,7 @@ namespace Bloxstrap
                 }
             }
 
-            App.Logger.WriteLine(LOG_IDENT, "No checksum available, falling back to size check");
+            App.Logger.WriteLine(LOG_IDENT, "No checksum available, skipping automatic update");
             return null;
         }
         #endregion
@@ -1002,7 +1006,18 @@ namespace Bloxstrap
             return true;
         }
 
-        public static void CleanupVersionsFolder()
+        internal static bool CanRetireVersion(string dir, bool updatingStudio, bool replacementReady)
+        {
+            if (!replacementReady || !Regex.IsMatch(Path.GetFileName(dir), @"^version-[0-9a-fA-F]{16}$") ||
+                File.GetAttributes(dir).HasFlag(FileAttributes.ReparsePoint)) return false;
+            // Do not treat a different product's version, an incomplete download, or an unknown
+            // directory as obsolete merely because the in-memory state has not caught up.
+            bool studio = File.Exists(Path.Combine(dir, "RobloxStudioBeta.exe"));
+            bool player = File.Exists(Path.Combine(dir, "RobloxPlayerBeta.exe"));
+            return updatingStudio ? studio && !player : player && !studio;
+        }
+
+        private void CleanupVersionsFolder()
         {
             const string LOG_IDENT = "Bootstrapper::CleanupVersionsFolder";
 
@@ -1022,7 +1037,10 @@ namespace Bloxstrap
             {
                 string dirName = Path.GetFileName(dir);
 
-                if (dirName != App.RobloxState.Prop.Player.VersionGuid && dirName != App.RobloxState.Prop.Studio.VersionGuid)
+                if (!dirName.Equals(App.RobloxState.Prop.Player.VersionGuid, StringComparison.OrdinalIgnoreCase) &&
+                    !dirName.Equals(App.RobloxState.Prop.Studio.VersionGuid, StringComparison.OrdinalIgnoreCase) &&
+                    !dirName.Equals(_latestVersionGuid, StringComparison.OrdinalIgnoreCase) &&
+                    CanRetireVersion(dir, IsStudioLaunch, !String.IsNullOrEmpty(AppData.State.VersionGuid) && File.Exists(AppData.ExecutablePath)))
                 {
                     // TODO: this is too expensive
                     //Filesystem.AssertReadOnlyDirectory(dir);

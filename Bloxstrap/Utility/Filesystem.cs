@@ -146,12 +146,114 @@ namespace Bloxstrap.Utility
             }
         }
 
+        // A single-file apphost must not inherit the previous folder's hostfxr or application DLLs.
+        // Keep one recoverable directory per conversion. Never treat arbitrary user files as payload.
+        internal static void InstallSingleFile(string source, string destination)
+        {
+            var root = Path.GetDirectoryName(Path.GetFullPath(destination))!;
+            var manifest = Path.Combine(root, "Luckstrap.payload");
+            string pending = destination + "." + Guid.NewGuid().ToString("N") + ".new";
+            var retire = new List<string>();
+            if (File.Exists(manifest))
+            {
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var line in File.ReadLines(manifest))
+                {
+                    if (line.Length < 67 || line.Substring(64,2) != "  " || !line[..64].All(Uri.IsHexDigit))
+                        throw new IOException("Invalid previous desktop manifest");
+                    string name = line[66..].Replace('/', Path.DirectorySeparatorChar);
+                    if (!Allowed(name) || !names.Add(name)) throw new IOException("Invalid desktop component");
+                    if (name.Contains(Path.DirectorySeparatorChar) && !Regex.IsMatch(name, @"^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*\\[^\\]+\.resources\.dll$", RegexOptions.IgnoreCase))
+                        throw new IOException("Unexpected locale folder");
+                    if (name.Equals("Luckstrap.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                    string old = Path.Combine(root, name);
+                    if (!File.Exists(old)) continue;
+                    if (File.GetAttributes(old).HasFlag(FileAttributes.ReparsePoint) ||
+                        File.GetAttributes(Path.GetDirectoryName(old)!).HasFlag(FileAttributes.ReparsePoint))
+                        throw new IOException("Unexpected link in desktop components");
+                    if (Integrations.UpdateService.VerifyChecksum(old, line[..64])) retire.Add(name);
+                    else if (name is "hostfxr.dll" or "hostpolicy.dll" or "coreclr.dll" or "Luckstrap.dll")
+                        throw new IOException("Desktop runtime modified. Repair with the complete desktop ZIP first.");
+                }
+                if (!names.Contains("Luckstrap.exe") || !names.Contains("Luckstrap.dll")) throw new IOException("Incomplete desktop manifest");
+                retire.Add("Luckstrap.payload");
+            }
+            else if (File.Exists(Path.Combine(root, "Luckstrap.dll")) && File.Exists(Path.Combine(root, "Luckstrap.deps.json")))
+            {
+                // Legacy Lite folder builds lack a manifest; only retire the known entry files.
+                retire.AddRange(new[] { "Luckstrap.dll", "Luckstrap.deps.json", "Luckstrap.runtimeconfig.json" }
+                    .Where(n => File.Exists(Path.Combine(root, n))));
+            }
+            var moved = new Stack<(string Old, string Saved)>();
+            try
+            {
+                File.Copy(source, pending);
+                if (!SameContent(source, pending)) throw new IOException("Launcher staging failed");
+                if (retire.Count == 0) { File.Move(pending, destination, true); return; }
+                string backup = Directory.CreateDirectory(Path.Combine(root, "PreviousDesktop-" + Guid.NewGuid().ToString("N"))).FullName;
+                foreach (string name in retire)
+                {
+                    string old = Path.Combine(root, name), saved = Path.Combine(backup, name);
+                    Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+                    File.Move(old, saved);
+                    moved.Push((old, saved));
+                }
+                if (File.Exists(destination)) File.Replace(pending, destination, Path.Combine(backup, "Luckstrap.exe"));
+                else File.Move(pending, destination);
+            }
+            catch
+            {
+                while (moved.TryPop(out var item))
+                {
+                    try { File.Move(item.Saved, item.Old); }
+                    catch (Exception ex) { App.Logger.WriteLine("Upgrade", $"Recovery copy: {item.Saved} ({ex.GetType().Name})"); }
+                }
+                throw;
+            }
+            finally { try { File.Delete(pending); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        }
+
         private static bool SameContent(string a, string b)
         {
             using var left = File.OpenRead(a);
             using var right = File.OpenRead(b);
             return left.Length == right.Length && System.Security.Cryptography.SHA256.HashData(left)
                 .SequenceEqual(System.Security.Cryptography.SHA256.HashData(right));
+        }
+
+        internal static string StageDesktopUpdate(string archive, string expectedHash)
+        {
+            using var input = File.OpenRead(archive);
+            if (!Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(input)).Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Desktop package checksum mismatch");
+            input.Position = 0;
+            using var zip = new System.IO.Compression.ZipArchive(input, System.IO.Compression.ZipArchiveMode.Read);
+            string root = Path.Combine(Path.GetDirectoryName(archive)!, "Desktop-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                long remaining = 512L * 1024 * 1024;
+                if (zip.Entries.Count > 2000) throw new IOException("Too many package components");
+                foreach (var entry in zip.Entries)
+                {
+                    string name = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
+                    if ((name != "Luckstrap.payload" && !Allowed(name)) || (remaining -= entry.Length) < 0)
+                        throw new IOException("Unexpected desktop component");
+                    string destination = Path.Combine(root, name);
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                    using var output = File.Open(destination, FileMode.CreateNew, FileAccess.Write);
+                    using var source = entry.Open();
+                    source.CopyTo(output);
+                }
+                if (!File.Exists(Path.Combine(root, "Luckstrap.payload")) || GetPayload(root).Count() != zip.Entries.Count)
+                    throw new IOException("Desktop manifest mismatch");
+                return Path.Combine(root, "Luckstrap.exe");
+            }
+            catch
+            {
+                try { Directory.Delete(root, true); } catch (Exception) { /* Only this attempt's staging area. */ }
+                throw;
+            }
         }
 
         internal static bool PayloadMatches(string source, string destination)

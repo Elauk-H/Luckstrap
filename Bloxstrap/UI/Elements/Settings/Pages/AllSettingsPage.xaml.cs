@@ -217,26 +217,24 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 : Categories.First(c => c.Key == _selectedCategory).Label();
             NoMatchText.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
             _refreshDependencies.Clear();
-            RowsPanel.Children.Clear();
-            if (rows.Length > 0)
+            QuickRows.Children.Clear();
+            AdvancedRows.Children.Clear();
+            QuickCard.Visibility = rows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            AdvancedSection.Visibility = entries.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            AdvancedTitle.Text = Local("进阶设置与工具", "Advanced settings and tools");
+            AdvancedTitle.Visibility = rows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var row in rows)
             {
-                AddSection(Local("直接调整", "Quick settings"));
-                foreach (var row in rows) RowsPanel.Children.Add(BuildRow(row));
+                if (QuickRows.Children.Count > 0)
+                {
+                    var divider = new Border { Height = 1 };
+                    divider.SetResourceReference(Border.BackgroundProperty, "LsDivider");
+                    QuickRows.Children.Add(divider);
+                }
+                QuickRows.Children.Add(BuildRow(row));
             }
-            if (entries.Length > 0)
-            {
-                AddSection(Local("进阶设置与工具", "Advanced settings and tools"));
-                foreach (var entry in entries) RowsPanel.Children.Add(BuildPageLink(entry));
-            }
+            foreach (var entry in entries) AdvancedRows.Children.Add(BuildPageLink(entry));
             if (resetScroll) RowsScroll.ScrollToTop();
-        }
-
-        private void AddSection(string label)
-        {
-            var heading = Text(label, 13, "LsText2");
-            heading.FontWeight = FontWeights.SemiBold;
-            heading.Margin = new Thickness(0, RowsPanel.Children.Count == 0 ? 0 : 20, 0, 3);
-            RowsPanel.Children.Add(heading);
         }
 
         private static TextBlock Text(string value, double size, string resource)
@@ -273,13 +271,31 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private Button BuildPageLink(Entry entry)
         {
-            var arrow = new SymbolIcon { Symbol = SymbolRegular.ArrowRight24, FontSize = 17, VerticalAlignment = VerticalAlignment.Center };
-            var link = new Button
+            var icon = new SymbolIcon
             {
-                Style = (Style)FindResource("SettingLink"),
-                Padding = new Thickness(12, 10, 12, 10),
-                Content = RowLayout(entry.Title, entry.Desc, arrow)
+                Symbol = entry.Tag switch
+                {
+                    "bootstrapper" => SymbolRegular.Play24,
+                    "bloxstrap" => SymbolRegular.WrenchScrewdriver20,
+                    "mods" => SymbolRegular.AppsAddIn28,
+                    "nettest" or "servers" => SymbolRegular.Globe24,
+                    "versions" => SymbolRegular.FolderOpen24,
+                    "accounts" => SymbolRegular.PersonAccounts24,
+                    "friends" => SymbolRegular.People24,
+                    "fastflags" => SymbolRegular.Flag24,
+                    "ffprofiles" => SymbolRegular.Layer24,
+                    "fastflageditor" => SymbolRegular.EditSettings24,
+                    "logs" => SymbolRegular.DocumentText24,
+                    _ => Categories.First(c => c.Key == entry.Category).Icon
+                },
+                FontSize = 20, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0)
             };
+            icon.SetResourceReference(SymbolIcon.ForegroundProperty, "SystemAccentColorPrimaryBrush");
+            var arrow = new SymbolIcon { Symbol = SymbolRegular.ArrowRight24, FontSize = 16, VerticalAlignment = VerticalAlignment.Center };
+            var layout = new DockPanel();
+            layout.Children.Add(icon);
+            layout.Children.Add(RowLayout(entry.Title, entry.Desc, arrow));
+            var link = new Button { Style = (Style)FindResource("SettingDestination"), Content = layout };
             Identify(link, "SettingsPage_" + entry.Tag, entry.Title, entry.Desc);
             link.Click += (_, _) => (Window.GetWindow(this) as MainWindow)?.OpenLegacyPage(entry.PageType);
             return link;
@@ -352,12 +368,8 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 controls.Children.Add(toggle);
             }
 
-            var rowBorder = new Border
-            {
-                BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(12, 12, 12, 12), Child = layout
-            };
-            rowBorder.SetResourceReference(Border.BorderBrushProperty, "LsDivider");
-            return rowBorder;
+            layout.Margin = new Thickness(0, 9, 0, 9);
+            return layout;
         }
     }
 }

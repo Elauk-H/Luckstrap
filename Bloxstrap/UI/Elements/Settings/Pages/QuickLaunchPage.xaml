@@ -10,30 +10,34 @@
       Title="QuickLaunchPage"
       Scrollable="True">
 
-    <StackPanel Margin="0,0,14,14">
-        <TextBlock Text="{x:Static resources:Strings.Hub_Games_QuickLaunch}" FontSize="20" FontWeight="Medium" />
-        <TextBlock Margin="0,4,0,16"
-                   Text="{x:Static resources:Strings.QuickLaunch_Help}"
-                   FontSize="14"
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <StackPanel Margin="{StaticResource SettingsTabMargin}">
+        <TextBlock Text="{x:Static resources:Strings.Hub_Games_QuickLaunch}" Style="{StaticResource SettingsTitle}" />
+        <TextBlock Text="{x:Static resources:Strings.QuickLaunch_Help}" Style="{StaticResource SettingsDescription}" />
 
-        <TextBlock Text="{x:Static resources:Strings.Common_PickFromRecent}" FontSize="14" FontWeight="Medium" Margin="0,0,0,6" />
-        <ComboBox x:Name="RecentBox"
-                  Margin="0,0,0,14"
-                  DisplayMemberPath="DisplayText"
-                  SelectionChanged="OnRecentSelected"
-                  ToolTip="{x:Static resources:Strings.QuickLaunch_FromRecentHint}" />
-
-        <TextBlock Text="{x:Static resources:Strings.Nav_Games}" FontSize="14" FontWeight="Medium" Margin="0,0,0,6" />
-        <ui:TextBox x:Name="PlaceIdBox"
-                    PlaceholderText="{x:Static resources:Strings.Common_PlaceIdPlaceholder}"
-                    TextChanged="OnInputChanged" />
-
-        <TextBlock Text="{x:Static resources:Strings.QuickLaunch_AccessCode}" FontSize="14" FontWeight="Medium" Margin="0,14,0,6" />
-        <ui:TextBox x:Name="JobIdBox"
-                    PlaceholderText="{x:Static resources:Strings.QuickLaunch_AccessCodeHint}"
-                    TextChanged="OnInputChanged" />
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <TextBlock Text="{x:Static resources:Strings.Common_PickFromRecent}" Style="{StaticResource SettingsSection}" Margin="0,0,0,6" />
+                <ComboBox x:Name="RecentBox" DisplayMemberPath="DisplayText" SelectionChanged="OnRecentSelected"
+                          ToolTip="{x:Static resources:Strings.QuickLaunch_FromRecentHint}" />
+                <Grid Margin="0,12,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="{x:Static resources:Strings.Nav_Games}" Style="{StaticResource SettingsSection}" Margin="0,0,0,6" />
+                        <ui:TextBox x:Name="PlaceIdBox" PlaceholderText="{x:Static resources:Strings.Common_PlaceIdPlaceholder}" TextChanged="OnInputChanged" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                        <TextBlock Text="{x:Static resources:Strings.QuickLaunch_AccessCode}" Style="{StaticResource SettingsSection}" Margin="0,0,0,6" />
+                        <ui:TextBox x:Name="JobIdBox" PlaceholderText="{x:Static resources:Strings.QuickLaunch_AccessCodeHint}" TextChanged="OnInputChanged" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
 
         <TextBlock Text="{x:Static resources:Strings.QuickLaunch_Link}" FontSize="14" FontWeight="Medium" Margin="0,16,0,6" />
         <ui:TextBox x:Name="ResultBox"
@@ -68,7 +72,7 @@
         <TextBlock Margin="0,8,0,0"
                    FontSize="13"
                    TextWrapping="Wrap"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Foreground="{DynamicResource LsText2}"
                    Text="{x:Static resources:Strings.QuickLaunch_Note}" />
     </StackPanel>
 </ui:UiPage>

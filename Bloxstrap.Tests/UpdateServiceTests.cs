@@ -46,6 +46,7 @@ public class UpdateServiceTests : IDisposable
     // ── 产物名与下载地址 ──────────────────────────────────────────────
 
     [Theory]
+    [InlineData("full-folder", "Luckstrap-Desktop-win-x64.zip")]
     [InlineData("full", "Luckstrap-full.exe")]
     [InlineData("lite", "Luckstrap-lite.exe")]
     [InlineData("lite-folder", "Luckstrap-lite.exe")]

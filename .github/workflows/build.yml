@@ -293,6 +293,12 @@ jobs:
             Write-Host ("{0}  {1:N0} 字节" -f $_.Name, $_.Length)
           }
 
+      - name: Verify upgrades and relaunch from the actual release variants
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        env:
+          LUCKSTRAP_PUBLISH_ROOT: ${{ github.workspace }}
+        run: dotnet test Bloxstrap.Tests/Bloxstrap.Tests.csproj -c Release --filter "FullyQualifiedName~PublishedVariants_UpgradeAndReopenInstalledLauncher" --logger "console;verbosity=normal"
+
       - uses: actions/upload-artifact@v7
         with:
           name: Luckstrap-win-x64

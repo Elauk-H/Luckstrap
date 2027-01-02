@@ -10,7 +10,10 @@
       Title="LogsPage"
       Scrollable="False">
 
-    <Grid Margin="0,0,14,14">
+    <ui:UiPage.Resources>
+        <ResourceDictionary Source="../../../Style/Settings.xaml" />
+    </ui:UiPage.Resources>
+    <Grid Margin="{StaticResource SettingsMargin}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -18,12 +21,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="{x:Static resources:Strings.Hub_Tools_Logs}" FontSize="20" FontWeight="Medium" />
-            <TextBlock Margin="0,4,0,12"
-                       Text="{x:Static resources:Strings.Logs_Help}"
-                       FontSize="14"
-                       TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Static resources:Strings.Hub_Tools_Logs}" Style="{StaticResource SettingsTitle}" />
+            <TextBlock Text="{x:Static resources:Strings.Logs_Help}" Style="{StaticResource SettingsDescription}" />
         </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,0,0,10">
@@ -51,7 +50,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <Border Grid.Column="0" Style="{StaticResource SettingsCard}" Padding="5">
                 <ListBox x:Name="FileList"
                          BorderThickness="0"
                          Background="Transparent"
@@ -59,7 +58,8 @@
             </Border>
 
             <TextBox Grid.Column="2"
-                     x:Name="ContentBox"
+                     x:Name="ContentBox" Background="{DynamicResource LsInsetBg}" Foreground="{DynamicResource LsText1}"
+                     BorderBrush="{DynamicResource LsCardBorder}" Border.CornerRadius="12"
                      IsReadOnly="True"
                      AcceptsReturn="True"
                      TextWrapping="NoWrap"

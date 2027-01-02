@@ -7,12 +7,23 @@
         public long Id { get; set; }
 
         [JsonPropertyName("name")]
-        public string Name { get; set; } = "";
+        public string Name { get; set => field = CleanName(value); } = "";
 
         [JsonPropertyName("displayName")]
-        public string DisplayName { get; set; } = "";
+        public string DisplayName { get; set => field = CleanName(value); } = "";
 
-        public string Title => String.IsNullOrWhiteSpace(DisplayName) ? Name : DisplayName;
+        private static string CleanName(string? value)
+        {
+            // 纯零宽格式符也会显示为空白；保留正常名字内部的连接符。
+            var text = value?.Trim() ?? "";
+            return text.All(c => Char.IsWhiteSpace(c) || Char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.Control)
+                ? "" : text;
+        }
+
+        internal bool NeedsNames => Name.Length == 0 || DisplayName.Length == 0;
+
+        // 占位符只用于显示，不能写入姓名字段，否则下一轮会误认为已补齐。
+        public string Title => DisplayName.Length > 0 ? DisplayName : Name.Length > 0 ? Name : $"#{Id}";
     }
 
     /// <summary>presence/users 返回的一条。PresenceType：0 离线、1 在线、2 游戏中、3 Studio。</summary>
@@ -120,24 +131,6 @@
         };
     }
 
-    internal class UserProfileEntry
-    {
-        [JsonPropertyName("id")]
-        public long Id { get; set; }
-
-        [JsonPropertyName("name")]
-        public string? Name { get; set; }
-
-        [JsonPropertyName("displayName")]
-        public string? DisplayName { get; set; }
-    }
-
-    internal class UserProfilesResponse
-    {
-        [JsonPropertyName("data")]
-        public List<UserProfileEntry> Data { get; set; } = new();
-    }
-
     internal class PresenceResponse
     {
         [JsonPropertyName("userPresences")]
@@ -153,6 +146,11 @@
         private const string LOG_IDENT = "FriendsService";
         private const int ChunkSize = 50;
         private const int MaxPages = 5;
+
+        private static readonly JsonSerializerOptions NameJson = new() { PropertyNameCaseInsensitive = true };
+
+        internal static FriendListResponse? ParseFriendList(string json)
+            => JsonSerializer.Deserialize<FriendListResponse>(json, NameJson);
 
         /// <summary>
         /// 好友列表的候选，{0} 是 userId。按顺序试，前一条不通就换下一条。
@@ -196,7 +194,7 @@
                         break;
                     }
 
-                    var parsed = JsonSerializer.Deserialize<FriendListResponse>(json);
+                    var parsed = ParseFriendList(json);
 
                     if (parsed is null)
                     {
@@ -235,22 +233,29 @@
             throw new InvalidHTTPResponseException(lastError ?? "好友列表接口都不可用");
         }
 
-        /// <summary>
-        /// 批量补好友的名字。好友列表接口现在只返回 id，name/displayName 都是空串，
-        /// 不补的话卡片上没名字（首字母也只能显示 ?）
-        /// </summary>
+        internal static void FillMissingNames(IEnumerable<FriendEntry> friends, IEnumerable<FriendEntry> profiles)
+        {
+            // 翻页或回填结果可能含重复 ID；逐字段合并，不让一条重复记录影响整批。
+            var missing = friends.Where(x => x.Id > 0 && x.NeedsNames).ToLookup(x => x.Id);
+            foreach (var profile in profiles)
+            {
+                if (profile is null) continue;
+                foreach (var friend in missing[profile.Id])
+                {
+                    if (friend.Name.Length == 0) friend.Name = profile.Name;
+                    if (friend.DisplayName.Length == 0) friend.DisplayName = profile.DisplayName;
+                }
+            }
+        }
+
         private static async Task PopulateNamesAsync(List<FriendEntry> friends, string cookie, CancellationToken token)
         {
-            var missing = friends.Where(x => String.IsNullOrWhiteSpace(x.Name) && String.IsNullOrWhiteSpace(x.DisplayName)).ToList();
-
-            if (missing.Count == 0)
-                return;
-
+            var missing = friends.Where(x => x.Id > 0 && x.NeedsNames).ToList();
             foreach (FriendEntry[] chunk in missing.Chunk(100))
             {
                 try
                 {
-                    string body = JsonSerializer.Serialize(new { userIds = chunk.Select(x => x.Id).ToArray() });
+                    string body = JsonSerializer.Serialize(new { userIds = chunk.Select(x => x.Id).Distinct().ToArray() });
 
                     using var response = await SendAsync(() => new HttpRequestMessage(HttpMethod.Post, "https://users.roblox.com/v1/users")
                     {
@@ -263,21 +268,9 @@
                         continue;
                     }
 
-                    var parsed = JsonSerializer.Deserialize<UserProfilesResponse>(await response.Content.ReadAsStringAsync(token));
-
-                    if (parsed?.Data is null)
-                        continue;
-
-                    var byId = chunk.ToDictionary(x => x.Id);
-
-                    foreach (UserProfileEntry user in parsed.Data)
-                    {
-                        if (byId.TryGetValue(user.Id, out FriendEntry? friend))
-                        {
-                            friend.Name = user.Name ?? "";
-                            friend.DisplayName = user.DisplayName ?? "";
-                        }
-                    }
+                    var parsed = ParseFriendList(await response.Content.ReadAsStringAsync(token));
+                    if (parsed?.Data is not null)
+                        FillMissingNames(chunk, parsed.Items);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
