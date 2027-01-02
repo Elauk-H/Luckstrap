@@ -292,9 +292,18 @@ namespace Bloxstrap.Tests
                     if (PackageDir is not null) CaptureWindow(process, "15-browser", "BrowserAddress");
                     Invoke(WaitFor(process, "collapse hub", _ => PreviewControl("HideHub")));
                     WaitFor(process, "only pinned widgets remain", _ => PreviewControl("CloudQuery") is null && PreviewControl("BrowserAddress") is null && PreviewControl("TimerValue") is null && PreviewControl("LatencyBall") is not null ? PreviewControl("OverlayClock") : null);
+                    var clockRect = WaitFor(process, "clock window", _ => PreviewControl("OverlayClock")).Current.BoundingRectangle;
+                    var ballRect = WaitFor(process, "ball on right", _ => PreviewControl("LatencyBall")).Current.BoundingRectangle;
+                    Assert.True(ballRect.Top >= clockRect.Bottom + 12, $"Ball {ballRect} must clear the clock {clockRect}");
                     if (PackageDir is not null) CaptureWindow(process, "16-pinned-clock", "OverlayClock");
                     Invoke(WaitFor(process, "reopen hub", w => FindById(w, "PreviewGameOverlay")));
                     WaitFor(process, "browser returns with hub", _ => PreviewControl("BrowserAddress"));
+                    SwitchWidget("PinBrowser");
+                    Invoke(WaitFor(process, "collapse with pinned browser", _ => PreviewControl("HideHub")));
+                    WaitFor(process, "browser survives a hidden hub", _ => PreviewControl("CloseGameOverlay") is null && PreviewControl("CloudQuery") is null ? PreviewControl("BrowserAddress") : null);
+                    SwitchWidget("KeepBrowser");
+                    WaitFor(process, "browser unpinned in its own window", w => PreviewControl("BrowserAddress") is null ? FindById(w, "PreviewGameOverlay") : null);
+                    Invoke(WaitFor(process, "reopen after unpin", w => FindById(w, "PreviewGameOverlay")));
                     SwitchWidget("BrowserWidget");
                     SwitchWidget("PinBall");
                     SwitchWidget("BallWidget");

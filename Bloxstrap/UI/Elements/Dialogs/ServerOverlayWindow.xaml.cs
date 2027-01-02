@@ -22,7 +22,9 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private Point? _dragStart;
         private Rect _gameArea;
         // 保留球相对游戏右上角的偏移，展开面板时的边界修正不改变它。
-        private Vector _ballOffset = new(42, 124);
+        // Keep the initial right-hand lane below the clock (24 + 128), with a 20 DIP gap.
+        private static readonly Vector DefaultBallOffset = new(18, 172);
+        private Vector _ballOffset = DefaultBallOffset;
         internal event Action? ToggleRequested;
 
         private void BallDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -352,7 +354,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         // 区域采用 WPF 屏幕坐标（DIP），副屏的原点可以为负。
         internal void ResetBallPosition()
         {
-            _ballOffset = new Vector(42, 124);
+            _ballOffset = DefaultBallOffset;
             PositionWindow();
         }
 
