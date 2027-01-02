@@ -57,9 +57,9 @@
                          SelectionChanged="OnFileSelected" />
             </Border>
 
-            <TextBox Grid.Column="2"
-                     x:Name="ContentBox" Background="{DynamicResource LsInsetBg}" Foreground="{DynamicResource LsText1}"
-                     BorderBrush="{DynamicResource LsCardBorder}" Border.CornerRadius="12"
+            <Border Grid.Column="2" Style="{StaticResource SettingsCard}" Background="{DynamicResource LsInsetBg}" Padding="4">
+                <TextBox x:Name="ContentBox" Background="Transparent" Foreground="{DynamicResource LsText1}"
+                     BorderThickness="0"
                      IsReadOnly="True"
                      AcceptsReturn="True"
                      TextWrapping="NoWrap"
@@ -68,6 +68,7 @@
                      FontFamily="Consolas, Microsoft YaHei UI"
                      FontSize="12"
                      Padding="8" />
+            </Border>
         </Grid>
     </Grid>
 </ui:UiPage>
