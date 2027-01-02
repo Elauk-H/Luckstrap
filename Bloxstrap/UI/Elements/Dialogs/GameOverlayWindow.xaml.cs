@@ -441,12 +441,20 @@ public partial class GameOverlayWindow
     {
         if (_ending || host != item.Host) return;
         var current = new Vector(host.Left - _area.Left, host.Top - _area.Top);
+        App.Logger.WriteLine("PlayerLayout", $"Mode={(expanded ? "Library" : "Mini")}, available={_area.Size}, previous={host.ActualWidth}x{host.ActualHeight}");
         if (expanded) item.CompactOffset = current;
         var available = PlayerArea(_area, _monitorArea, expanded);
         var rect = PlayerBounds(available, _area.TopLeft + (item.CompactOffset ?? current), expanded);
         host.Place(available, rect.TopLeft, rect.Size);
         // Commit both dimensions together before focus enters the newly visible view.
         if (host.IsLoaded) host.UpdateLayout();
+        host.Dispatcher.InvokeAsync(() =>
+        {
+            if (host != item.Host || !host.IsVisible) return;
+            var hwnd = new WindowInteropHelper(host).Handle;
+            GetWindowRect(hwnd, out var native);
+            App.Logger.WriteLine("PlayerLayout", $"Requested={rect.Size}, WPF={host.Width}x{host.Height}, actual={host.ActualWidth}x{host.ActualHeight}, HWND={native.Right-native.Left}x{native.Bottom-native.Top}, mode={host.SizeToContent}");
+        }, DispatcherPriority.ContextIdle);
         if (!expanded) item.CompactOffset = null;
         Remember(item);
     }
