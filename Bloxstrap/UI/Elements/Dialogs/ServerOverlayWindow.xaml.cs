@@ -29,9 +29,10 @@ namespace Bloxstrap.UI.Elements.Dialogs
         internal event Action? ToggleRequested;
         internal event Action? PositionCommitted;
 
-        internal void AttachHub(Action remove)
+        internal void AttachHub(Action remove, Func<bool> inForeground)
         {
             _removeBall = remove;
+            _hubInForeground = inForeground;
             string hint = Local("锁定后，收起主控仍会显示性能球", "Keep the performance ball visible when the toolbar is hidden");
             KeepBall.ToolTip = hint;
             System.Windows.Automation.AutomationProperties.SetName(KeepBall, hint);
@@ -88,7 +89,9 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private readonly ActivityWatcher? _watcher;
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
         private HwndSource? _source;
-        private bool _hotkeyRegistered;
+        private Func<bool>? _hubInForeground;
+        private DispatcherTimer? _standaloneFocus;
+        private BallHotkey? _hotkey;
         private bool _measuring;
         private bool _closed;
         private bool _expanded;
@@ -334,19 +337,92 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Render(false, null);
         }
 
+        internal sealed class BallHotkey(Func<bool> register, Action release)
+        {
+            private bool _registered, _foreground, _hiddenByUser;
+            private long _retryAt;
+            internal bool StandaloneVisible => _foreground && !_hiddenByUser;
+
+            internal void Deactivate()
+            {
+                _foreground = false;
+                if (_registered) release();
+                _registered = false;
+            }
+
+            internal void Sync(bool foreground, long now)
+            {
+                if (!foreground) { Deactivate(); return; }
+                _foreground = true;
+                if (_registered || now < _retryAt) return;
+                _registered = register();
+                if (!_registered) _retryAt = now + 5000;
+            }
+
+            internal bool TryToggle(bool foreground, Action? toggleHubBall)
+            {
+                if (!foreground) Deactivate();
+                if (!_registered) return false;
+                if (toggleHubBall is not null) toggleHubBall();
+                else _hiddenByUser = !_hiddenByUser;
+                return true;
+            }
+        }
+
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            if (_preview) return;
-            _source = PresentationSource.FromVisual(this) as HwndSource;
-            if (_source is null)
-                return;
+            if (_preview || _closed) return;
+            // 主控只调用 EnsureHandle，此时窗口可能尚未挂接到可视树。
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero || HwndSource.FromHwnd(hwnd) is not { IsDisposed: false } source) return;
+            _source = source;
+            source.AddHook(HandleMessage);
+            bool warned = false;
+            _hotkey = new BallHotkey(() =>
+            {
+                bool registered = RegisterHotKey(hwnd, HotkeyId, ControlShiftNoRepeat, KeyL);
+                if (!registered && !warned)
+                {
+                    warned = true;
+                    App.Logger.WriteLine(nameof(ServerOverlayWindow), "Could not register Ctrl+Shift+L for the server overlay");
+                }
+                return registered;
+            }, () =>
+            {
+                if (!source.IsDisposed && source.Handle == hwnd) UnregisterHotKey(hwnd, HotkeyId);
+            });
+            if (_hubInForeground is not null) return;
 
-            _source.AddHook(HandleMessage);
-            // This window owns only the performance-ball shortcut.
-            _hotkeyRegistered = RegisterHotKey(_source.Handle, HotkeyId, ControlShiftNoRepeat, KeyL);
-            if (!_hotkeyRegistered)
-                App.Logger.WriteLine(nameof(ServerOverlayWindow), "Could not register Ctrl+Shift+L for the server overlay");
+            // 采样会随窗口隐藏而停止，焦点检查必须独立运行，才能在切回游戏时恢复。
+            _standaloneFocus = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+            _standaloneFocus.Tick += SyncStandalone;
+            _standaloneFocus.Start();
+            // 等启动方的首次 Show 完成再决定是否隐藏，避免在初始化中重入 Show。
+            Dispatcher.InvokeAsync(() => SyncStandalone(null, EventArgs.Empty), DispatcherPriority.Loaded);
+        }
+
+        private bool InForeground()
+        {
+            if (_hubInForeground is { } check) return check();
+            var hwnd = GetForegroundWindow();
+            if (hwnd == IntPtr.Zero || GetWindowThreadProcessId(hwnd, out int pid) == 0) return false;
+            return GameOverlayWindow.AllowPanelKey(_processId, pid, pid == Environment.ProcessId && hwnd == _source?.Handle);
+        }
+
+        internal void SyncHotkey(bool foreground)
+        {
+            if (_closed || _source is not { IsDisposed: false } || _source.Handle == IntPtr.Zero) return;
+            _hotkey?.Sync(foreground, Environment.TickCount64);
+        }
+
+        private void SyncStandalone(object? sender, EventArgs e)
+        {
+            if (_closed || _source is not { IsDisposed: false } || _source.Handle == IntPtr.Zero || _hotkey is null) return;
+            SyncHotkey(InForeground());
+            if (IsVisible == _hotkey.StandaloneVisible) return;
+            if (IsVisible) Hide();
+            else Show();
         }
 
         protected override void OnClosed(EventArgs e)
@@ -361,12 +437,15 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 _watcher.OnGameLeave -= GameChanged;
             }
 
-            if (_source is { IsDisposed: false })
+            if (_standaloneFocus is not null)
             {
-                if (_hotkeyRegistered)
-                    UnregisterHotKey(_source.Handle, HotkeyId);
-                _source.RemoveHook(HandleMessage);
+                _standaloneFocus.Stop();
+                _standaloneFocus.Tick -= SyncStandalone;
             }
+            _hotkey?.Deactivate();
+            _hotkey = null;
+            if (_source is { IsDisposed: false }) _source.RemoveHook(HandleMessage);
+            _source = null;
 
             base.OnClosed(e);
         }
@@ -432,16 +511,13 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
-            if (message == HotkeyMessage && wParam.ToInt64() == HotkeyId && IsEnabled)
-            {
-                if (ToggleRequested is { } toggle)
-                    toggle();
-                else if (IsVisible)
-                    Hide();
-                else
-                    Show();
-                handled = true;
-            }
+            if (message != HotkeyMessage || wParam.ToInt64() != HotkeyId || _closed || !IsEnabled ||
+                _source is not { IsDisposed: false } || hwnd == IntPtr.Zero || hwnd != _source.Handle || _hotkey is null)
+                return IntPtr.Zero;
+
+            // 切换前台后，旧的 WM_HOTKEY 仍可能排在定时器之前。
+            handled = _hotkey.TryToggle(InForeground(), ToggleRequested);
+            if (_hubInForeground is null) SyncStandalone(null, EventArgs.Empty);
 
             return IntPtr.Zero;
         }
@@ -665,6 +741,8 @@ namespace Bloxstrap.UI.Elements.Dialogs
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
     }
 }

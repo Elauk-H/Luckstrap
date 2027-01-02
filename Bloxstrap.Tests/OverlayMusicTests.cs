@@ -81,7 +81,11 @@ namespace Bloxstrap.Tests
                     Assert.Equal(Visibility.Visible, music.LocalPanel.Visibility);
                     Assert.Equal(Visibility.Collapsed, music.QueuePanel.Visibility);
                     music.MusicVolume.Value = 17;
+                    Click(music.MuteMusic);
+                    Assert.Equal(0d, music.MusicVolume.Value);
                     Click(music.MusicCollapse);
+                    Click(music.MuteMusic);
+                    Assert.Equal(17d, music.MusicVolume.Value);
                     Assert.Equal(Visibility.Collapsed, music.LocalPanel.Visibility);
                     Assert.Equal(Visibility.Visible, music.MusicExpand.Visibility);
                     Click(music.MusicExpand);
@@ -205,6 +209,51 @@ namespace Bloxstrap.Tests
             Assert.True(_queue.Playing);
             _queue.CycleMode();
             Assert.Equal(MusicPlaybackMode.Sequential, _queue.Mode);
+        }
+
+        [Fact]
+        public void ShufflePreviousRetracesListeningOrderAndSurvivesRemoval()
+        {
+            foreach (var name in new[] { "a.wav", "b.wav", "c.wav", "d.wav" }) _queue.Add(Track(name));
+            _queue.CycleMode();
+            _queue.CycleMode();
+            _queue.PlayAt(1);
+            _queue.PlayAt(3);
+            _queue.Move(-1);
+            Assert.Equal(1, _queue.Index);
+            _queue.Move(1);
+            int picked = _queue.Index;
+            Assert.NotEqual(1, picked);
+            _queue.Move(-1);
+            Assert.Equal(1, _queue.Index);
+            _queue.Move(1);
+            int now = _queue.Index;
+            if (now != 0) _queue.RemoveAt(0);
+            _queue.Move(-1);
+            Assert.Equal("b.wav", Path.GetFileName(_queue.Current));
+            _queue.Clear();
+            _queue.Add(Track("alone.wav"));
+            _queue.Move(-1);
+            Assert.Equal(0, _queue.Index);
+        }
+
+        [Fact]
+        public void LibraryPlayUsesTheSelectedFileEvenWhenQueueOrderDiffers()
+        {
+            var first = Track("a.wav");
+            var second = Track("b.wav");
+            _queue.Add(first); _queue.Add(second);
+            _queue.Clear();
+            Assert.True(_queue.EnqueueFromLibrary(1));
+            Assert.True(_queue.PlayFromLibrary(0));
+            Assert.Equal(first, _queue.Current);
+            Assert.True(_queue.Playing);
+            Assert.True(_queue.PlayFromLibrary(1));
+            Assert.Equal(second, _queue.Current);
+            Assert.Equal(2, _queue.Count);
+            File.Delete(first);
+            Assert.False(_queue.PlayFromLibrary(0));
+            Assert.Equal(second, _queue.Current);
         }
 
         [Fact]

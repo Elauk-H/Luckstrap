@@ -18,6 +18,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private readonly DispatcherTimer _progress = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
         private TimeSpan _duration;
+        private double _lastAudible = 50;
         private bool _syncingSeek, _dragging, _opened;
         private Button _source;
         private CancellationTokenSource? _search;
@@ -36,6 +37,10 @@ namespace Bloxstrap.UI.Elements.Dialogs
             QueueSource.Content = Local("播放队列", "Queue");
             MusicRemove.Content = Local("移出队列", "Remove");
             EnqueueButton.Content = Local("加入队列", "Add to queue");
+            PlayLibraryButton.Content = Local("播放", "Play");
+            BrowseLocal.Content = Local("打开本地曲库", "Open local library");
+            SearchHeadline.Text = Local("想听什么？", "What would you like to hear?");
+            UpdateMuteButton();
             LibraryHint.Text = Local("添加本地歌曲，自动加入队列", "Import local tracks to add them to the queue");
             LabelControl(MusicLibraryList, Local("本地曲库", "Local library"));
             UpdateMode();
@@ -89,7 +94,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private void Source_Click(object sender, RoutedEventArgs e)
         {
             if (_disposed || !IsExpanded) return;
-            _source = (Button)sender;
+            _source = sender == BrowseLocal ? LocalSource : (Button)sender;
             UpdatePanels();
             if (_source == CloudSource) CloudQuery.Focus();
         }
@@ -128,6 +133,8 @@ namespace Bloxstrap.UI.Elements.Dialogs
             SearchNotice.Visibility = Visibility.Visible;
             SearchStatus.Text = text;
             WebSearch.Visibility = offerWebSearch ? Visibility.Visible : Visibility.Collapsed;
+            var idle = !offerWebSearch && string.IsNullOrWhiteSpace(CloudQuery.Text);
+            BrowseLocal.Visibility = SearchHeadline.Visibility = SearchArt.Visibility = idle ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void ResetSearch()
@@ -137,8 +144,8 @@ namespace Bloxstrap.UI.Elements.Dialogs
             previous?.Cancel();
             QueryHint.Visibility = CloudQuery.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             CloudSearch.IsEnabled = !string.IsNullOrWhiteSpace(CloudQuery.Text);
-            ShowNotice(Local("按回车搜索，点击结果打开网易云歌曲页。",
-                "Press Enter to search. Select a result to open its NetEase page."));
+            ShowNotice(CloudSearch.IsEnabled ? Local("按回车搜索，点击结果打开网易云歌曲页。", "Press Enter to search. Results open on NetEase.")
+                : Local("搜索网易云歌曲，或直接播放本地音乐。", "Search NetEase or play music from your device."));
         }
 
         private async void Query_KeyDown(object sender, KeyEventArgs e)
@@ -225,12 +232,12 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 MusicLibraryList.ItemsSource = _queue.LibraryTitles;
                 MusicLibraryList.SelectedIndex = _queue.LibraryCount - 1;
             }
-            EnqueueButton.IsEnabled = MusicLibraryList.SelectedIndex >= 0;
+            EnqueueButton.IsEnabled = PlayLibraryButton.IsEnabled = MusicLibraryList.SelectedIndex >= 0;
             if (MusicQueueList.Items.Count != _queue.Count) MusicQueueList.ItemsSource = _queue.Titles;
             MusicQueueList.SelectedIndex = empty ? -1 : _queue.Index;
             if (!empty) MusicQueueList.ScrollIntoView(MusicQueueList.SelectedItem);
             MusicRemove.IsEnabled = !empty;
-            MiniTrackTitle.Text = empty ? Local("播放列表为空", "Empty playlist")
+            MiniTrackTitle.Text = empty ? Local("尚未选择歌曲", "No track selected")
                 : Path.GetFileNameWithoutExtension(_queue.Current!);
             MiniTrackTitle.ToolTip = empty ? null : MiniTrackTitle.Text;
             ClearButton.IsEnabled = ToggleButton.IsEnabled = !empty;
@@ -337,13 +344,33 @@ namespace Bloxstrap.UI.Elements.Dialogs
         }
 
         private void Library_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
-            EnqueueButton.IsEnabled = MusicLibraryList.SelectedIndex >= 0;
+            EnqueueButton.IsEnabled = PlayLibraryButton.IsEnabled = MusicLibraryList.SelectedIndex >= 0;
 
         private void Library_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter) return;
             e.Handled = true;
-            if (!e.IsRepeat) Enqueue_Click(sender, e);
+            if (!e.IsRepeat) PlayLibrary_Click(sender, e);
+        }
+
+        private void Library_DoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Left && e.OriginalSource is DependencyObject target &&
+                ItemsControl.ContainerFromElement(MusicLibraryList, target) is ListBoxItem { IsSelected: true })
+                PlayLibrary_Click(sender, e);
+        }
+
+        private void PlayLibrary_Click(object sender, RoutedEventArgs e)
+        {
+            if (_disposed || MusicLibraryList.SelectedIndex < 0) return;
+            var previous = _queue.Current;
+            if (!_queue.PlayFromLibrary(MusicLibraryList.SelectedIndex))
+            {
+                Refresh(Local("文件不可用，请检查文件位置。", "File unavailable. Check its location."));
+                return;
+            }
+            if (!String.Equals(previous, _queue.Current, StringComparison.OrdinalIgnoreCase)) ClosePlayer();
+            ApplyPlayback();
         }
 
         private void Enqueue_Click(object sender, RoutedEventArgs e)
@@ -440,8 +467,22 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Refresh();
         }
 
+        private void MuteMusic_Click(object sender, RoutedEventArgs e) =>
+            MusicVolume.Value = MusicVolume.Value > 0 ? 0 : _lastAudible;
+
+        private void UpdateMuteButton()
+        {
+            if (MuteMusic is null || MusicVolume is null) return;
+            bool muted = MusicVolume.Value == 0;
+            MusicWaves.Visibility = muted ? Visibility.Collapsed : Visibility.Visible;
+            MusicCross.Visibility = muted ? Visibility.Visible : Visibility.Collapsed;
+            LabelControl(MuteMusic, muted ? Local("恢复音乐音量", "Unmute music") : Local("音乐静音", "Mute music"));
+        }
+
         private void Volume_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
+            if (e.NewValue > 0) _lastAudible = e.NewValue;
+            UpdateMuteButton();
             if (_player is null) return;
             try { _player.Volume = e.NewValue / 100; }
             catch (Exception) { PlaybackFailed(); }
@@ -529,12 +570,24 @@ namespace Bloxstrap.UI.Elements.Dialogs
         public string[] LibraryTitles => _library.Select(p => Path.GetFileNameWithoutExtension(p)).ToArray();
         public MusicPlaybackMode Mode { get; private set; }
 
-        public void CycleMode() => Mode = Mode switch
+        // Queue indices distinguish repeated occurrences of the same local file.
+        private readonly List<int> _shuffleHistory = new();
+        private void RememberCurrent()
         {
-            MusicPlaybackMode.Sequential => MusicPlaybackMode.RepeatOne,
-            MusicPlaybackMode.RepeatOne => MusicPlaybackMode.Shuffle,
-            _ => MusicPlaybackMode.Sequential
-        };
+            if (_shuffleHistory.Count >= 256) _shuffleHistory.RemoveAt(0);
+            _shuffleHistory.Add(Index);
+        }
+
+        public void CycleMode()
+        {
+            _shuffleHistory.Clear();
+            Mode = Mode switch
+            {
+                MusicPlaybackMode.Sequential => MusicPlaybackMode.RepeatOne,
+                MusicPlaybackMode.RepeatOne => MusicPlaybackMode.Shuffle,
+                _ => MusicPlaybackMode.Sequential
+            };
+        }
 
         public int Count => _files.Count;
         public string[] Titles => _files.Select(p => Path.GetFileNameWithoutExtension(p)).ToArray();
@@ -559,9 +612,22 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         public bool EnqueueFromLibrary(int index) => index >= 0 && index < LibraryCount && Add(_library[index]);
 
+        public bool PlayFromLibrary(int libraryIndex)
+        {
+            if (libraryIndex < 0 || libraryIndex >= LibraryCount) return false;
+            string file = _library[libraryIndex];
+            if (!IsLocalAudio(file)) return false;
+            int index = string.Equals(Current, file, StringComparison.OrdinalIgnoreCase)
+                ? Index : _files.FindIndex(p => string.Equals(p, file, StringComparison.OrdinalIgnoreCase));
+            if (index < 0) { index = Count; _files.Add(file); }
+            PlayAt(index);
+            return true;
+        }
+
         public void PlayAt(int index)
         {
             if (index < 0 || index >= Count) return;
+            if (Mode == MusicPlaybackMode.Shuffle && Index != index) RememberCurrent();
             Playing = true;
             Select(index);
         }
@@ -570,6 +636,11 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             if (index < 0 || index >= Count) return;
             _files.RemoveAt(index);
+            for (int i = _shuffleHistory.Count - 1; i >= 0; --i)
+            {
+                if (_shuffleHistory[i] == index) _shuffleHistory.RemoveAt(i);
+                else if (_shuffleHistory[i] > index) _shuffleHistory[i]--;
+            }
             if (Count == 0) Clear();
             else if (index < Index) Index--;
             else if (index == Index) Select(Index % Count);
@@ -585,8 +656,18 @@ namespace Bloxstrap.UI.Elements.Dialogs
         public void Move(int direction)
         {
             if (Count == 0) return;
+            if (Mode == MusicPlaybackMode.Shuffle && direction < 0 && _shuffleHistory.Count > 0)
+            {
+                Index = _shuffleHistory[^1];
+                _shuffleHistory.RemoveAt(_shuffleHistory.Count - 1);
+                CheckCurrent();
+                return;
+            }
             if (Mode == MusicPlaybackMode.Shuffle && direction > 0 && Count > 1)
+            {
+                RememberCurrent();
                 direction = Random.Shared.Next(1, Count);
+            }
             Index = (Index + direction + Count) % Count;
             CheckCurrent();
         }
@@ -617,6 +698,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
         public void Clear(bool forgetLibrary = false)
         {
             if (forgetLibrary) _library.Clear();
+            _shuffleHistory.Clear();
             _files.Clear();
             Index = 0;
             Playing = Failed = false;

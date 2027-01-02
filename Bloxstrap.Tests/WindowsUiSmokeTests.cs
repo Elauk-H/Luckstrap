@@ -78,6 +78,10 @@ namespace Bloxstrap.Tests
                     }
                 }
                 Utility.Filesystem.CopyPayloadFolder(Path.GetDirectoryName(staged)!, install);
+                var preserved = new[] {
+                    Path.Combine(install, "Modifications", "ReShade.ini"),
+                    Path.Combine(Directory.CreateDirectory(Path.Combine(install, "Roblox")).FullName, "keep.txt") };
+                foreach (var marker in preserved) File.WriteAllText(marker, "unchanged");
                 // Recreate the field report: a Lite executable over a desktop install with stale dependencies.
                 File.Copy(Path.Combine(publish, "publish", "lite-app", "Luckstrap.exe"), exe, true);
                 Assert.True(Utility.Filesystem.HasMismatchedDesktopHost(install));
@@ -109,6 +113,7 @@ namespace Bloxstrap.Tests
                 }
                 using var settings = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(install, "Settings.json")));
                 Assert.True(settings.RootElement.GetProperty("ConfirmLaunches").GetBoolean());
+                foreach (var marker in preserved) Assert.Equal("unchanged", File.ReadAllText(marker));
             }
             finally
             {
@@ -248,6 +253,10 @@ namespace Bloxstrap.Tests
                     SwitchWidget("MusicWidget");
                     WaitFor(process, "clock", _ => PreviewControl("OverlayClock") is { } t && t.Current.Name.Contains(':') ? t : null);
                     VerifyMusicPlayer(process, mini: true);
+                    var musicVolume = Assert.IsType<RangeValuePattern>(WaitFor(process, "mini volume", _ => PreviewControl("MusicVolume")).GetCurrentPattern(RangeValuePattern.Pattern));
+                    musicVolume.SetValue(31);
+                    Press("MusicMute");
+                    WaitFor(process, "music muted in mini mode", _ => musicVolume.Current.Value == 0 ? PreviewControl("MusicMute") : null);
                     if (PackageDir is not null) CaptureWindow(process, "11-music-mini-dark", "MusicExpand");
                     Press("MusicExpand");
                     VerifyMusicPlayer(process, mini: false);
@@ -264,6 +273,14 @@ namespace Bloxstrap.Tests
                     }
                     var query = CloudQuery();
                     Assert.Empty(query.Current.Value);
+                    Press("MusicMute");
+                    WaitFor(process, "restore volume after expansion", _ => musicVolume.Current.Value == 31 ? PreviewControl("MusicVolume") : null);
+                    Assert.NotNull(PreviewControl("MusicBrowseLocal"));
+                    Press("MusicBrowseLocal");
+                    WaitFor(process, "open library from empty search", _ => PreviewControl("MusicAdd"));
+                    Assert.True(PreviewControl("MusicPlayLibrary") is { Current.IsEnabled: false });
+                    Press("CloudSource");
+                    query = CloudQuery();
                     Assert.True(PreviewControl("CloudSearch") is { Current.IsEnabled: false }, "空搜索框应显示禁用的搜索按钮");
                     AssertLocalControlsHidden();
                     Invoke(WaitFor(process, "start stopwatch", _ => PreviewControl("TimerStart")));

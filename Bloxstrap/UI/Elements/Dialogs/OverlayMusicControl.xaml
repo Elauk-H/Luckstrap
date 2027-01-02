@@ -14,11 +14,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Frame" CornerRadius="6" Padding="{TemplateBinding Padding}"
+                        <Border x:Name="Frame" CornerRadius="10" Padding="{TemplateBinding Padding}"
                                 Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="Round">
+                                <Setter TargetName="Frame" Property="CornerRadius" Value="18" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource LsText3}" />
                             </Trigger>
@@ -235,8 +238,19 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
                 <StackPanel x:Name="SearchNotice" VerticalAlignment="Center">
+                    <Viewbox x:Name="SearchArt" Height="36" HorizontalAlignment="Center" Margin="0,0,0,9" IsHitTestVisible="False">
+                        <Grid Width="92" Height="38">
+                            <Path Stroke="{DynamicResource LsText3}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.55"
+                                  Data="M2,18 V20 M8,14 V24 M14,17 V21 M20,11 V27 M72,11 V27 M78,15 V23 M84,13 V25 M90,18 V20" />
+                            <Path Stroke="{DynamicResource SystemAccentColorPrimaryBrush}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M26,15 V23 M32,8 V30 M39,14 V24 M46,2 V36 M53,9 V29 M60,12 V26 M66,6 V32" />
+                        </Grid>
+                    </Viewbox>
+                    <TextBlock x:Name="SearchHeadline" TextAlignment="Center" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4" Foreground="{DynamicResource LsText1}" />
                     <TextBlock x:Name="SearchStatus" AutomationProperties.LiveSetting="Polite" FontSize="13"
                                Foreground="{DynamicResource LsText2}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <Button x:Name="BrowseLocal" AutomationProperties.AutomationId="MusicBrowseLocal" HorizontalAlignment="Center"
+                            Style="{StaticResource MusicButton}" Padding="15,0" Margin="0,12,0,0" Tag="Round" Click="Source_Click" />
                     <Button x:Name="WebSearch" AutomationProperties.AutomationId="CloudWebSearch" Visibility="Collapsed"
                             Style="{StaticResource MusicButton}" Margin="0,12,0,0" Padding="12,0" HorizontalAlignment="Center"
                             Click="WebSearch_Click" />
@@ -265,14 +279,19 @@
                         <TextBlock x:Name="AddLabel" Margin="5,0,0,0" FontSize="12" Foreground="{DynamicResource LsText1}" />
                     </StackPanel>
                 </Button>
-                <Button Grid.Column="2" x:Name="EnqueueButton" AutomationProperties.AutomationId="MusicEnqueue"
-                        Style="{StaticResource MusicButton}" Margin="6,0,0,0" Padding="10,0" Click="Enqueue_Click" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="EnqueueButton" AutomationProperties.AutomationId="MusicEnqueue"
+                            Style="{StaticResource MusicButton}" Margin="6,0,0,0" Padding="10,0" Click="Enqueue_Click" />
+                    <Button x:Name="PlayLibraryButton" AutomationProperties.AutomationId="MusicPlayLibrary"
+                            Style="{StaticResource MusicButton}" Margin="6,0,0,0" Padding="16,0" Click="PlayLibrary_Click"
+                            FontWeight="SemiBold" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                </StackPanel>
             </Grid>
             <Grid Grid.Row="1" Margin="0,12">
                 <Border Background="{DynamicResource LsInsetBg}" CornerRadius="8" Padding="4">
                     <ListBox x:Name="MusicLibraryList" AutomationProperties.AutomationId="MusicLibraryList"
                              Style="{StaticResource MusicList}" SelectionChanged="Library_SelectionChanged"
-                             PreviewKeyDown="Library_KeyDown">
+                             PreviewKeyDown="Library_KeyDown" MouseDoubleClick="Library_DoubleClick">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding}" Foreground="{DynamicResource LsText1}" TextTrimming="CharacterEllipsis" />
@@ -342,7 +361,14 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center" Margin="2,0,8,0">
+                <Grid Width="38" Height="38" HorizontalAlignment="Left" IsHitTestVisible="False">
+                    <Ellipse Fill="{DynamicResource LsInsetBg}" Stroke="{DynamicResource LsCardBorder}" />
+                    <Ellipse Margin="5" Stroke="{DynamicResource LsDivider}" />
+                    <Ellipse Margin="9" Stroke="{DynamicResource LsDivider}" />
+                    <Ellipse Margin="12" Fill="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                    <Ellipse Margin="17" Fill="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                </Grid>
+                <StackPanel VerticalAlignment="Center" Margin="48,0,8,0">
                     <TextBlock x:Name="MiniTrackTitle" AutomationProperties.AutomationId="MiniTrackTitle"
                                FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource LsText1}"
                                TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
@@ -371,18 +397,18 @@
             </Grid>
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="112" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="0.8*" MaxWidth="165" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <Button x:Name="PreviousButton" AutomationProperties.AutomationId="MusicPrevious"
                             Style="{StaticResource MusicButton}" Click="Previous_Click">
                         <Path Style="{StaticResource MusicLine}" Data="M1,1 V15 M14,1 L4,8 L14,15 Z" />
                     </Button>
                     <Button x:Name="ToggleButton" AutomationProperties.AutomationId="MusicToggle"
-                            Style="{StaticResource MusicButton}" Width="36" Height="36" Margin="6,0"
+                            Style="{StaticResource MusicButton}" Width="36" Height="36" Margin="6,0" Tag="Round"
                             Background="{DynamicResource SystemAccentColorPrimaryBrush}" Click="Toggle_Click">
                         <Grid>
                             <Path x:Name="PlayIcon" Margin="2,0,0,0" Fill="{DynamicResource TextOnAccentFillColorPrimaryBrush}" Data="M0,0 L13,8 L0,16 Z" />
@@ -394,9 +420,15 @@
                         <Path Style="{StaticResource MusicLine}" Data="M14,1 V15 M1,1 L11,8 L1,15 Z" />
                     </Button>
                 </StackPanel>
-                <Path Grid.Column="1" Stroke="{DynamicResource LsText2}" StrokeThickness="1.5" StrokeLineJoin="Round"
-                      VerticalAlignment="Center" Margin="14,0,6,0" Data="M1,5 H4 L9,1 V15 L4,11 H1 Z M12,4 Q16,8 12,12" />
-                <Slider Grid.Column="2" x:Name="MusicVolume" AutomationProperties.AutomationId="MusicVolume"
+                <Button Grid.Column="1" x:Name="MuteMusic" AutomationProperties.AutomationId="MusicMute" Style="{StaticResource MusicButton}"
+                        Margin="10,0,2,0" Tag="Round" Background="Transparent" Click="MuteMusic_Click">
+                    <Grid Width="19" Height="17">
+                        <Path Style="{StaticResource MusicLine}" Data="M1,5 H4 L9,1 V15 L4,11 H1 Z" />
+                        <Path x:Name="MusicWaves" Style="{StaticResource MusicLine}" Data="M12,5 Q15,8 12,11 M15,2 Q21,8 15,14" />
+                        <Path x:Name="MusicCross" Style="{StaticResource MusicLine}" Visibility="Collapsed" Data="M12,5 L18,11 M18,5 L12,11" />
+                    </Grid>
+                </Button>
+                <Slider Grid.Column="2" x:Name="MusicVolume" AutomationProperties.AutomationId="MusicVolume" MaxWidth="165" HorizontalAlignment="Stretch"
                         Style="{StaticResource MusicSlider}" Minimum="0" Maximum="100" Value="50" SmallChange="1" LargeChange="10"
                         IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Volume_Changed" />
                 <TextBlock Grid.Column="3" Width="38" TextAlignment="Right" VerticalAlignment="Center" FontSize="12"

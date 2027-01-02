@@ -36,8 +36,8 @@
 
 | 版本 | 体积 | 适合谁 | 国内镜像下载 | GitHub 备用 |
 | --- | --- | --- | --- | --- |
-| **Lite 轻量版** | 6.7 MB（6.69 MiB） | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v1.1.1/Luckstrap-lite.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.1/Luckstrap-lite.exe) |
-| **Full 完整版** | 178 MB（177.97 MiB） | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v1.1.1/Luckstrap-full.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.1.1/Luckstrap-full.exe) |
+| **Lite 轻量版** | 约 7 MB | 体积小；没装 .NET 10 运行时会弹窗引导自动下载安装 | **[🚀 国内秒下 Lite](https://luckstrap.elauk.top/dl/v1.2.0/Luckstrap-lite.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-lite.exe) |
+| **Full 完整版** | 约 187 MB | **怕折腾、想下完双击就用**：自带运行时，不用额外装任何东西 | **[🚀 国内秒下 Full](https://luckstrap.elauk.top/dl/v1.2.0/Luckstrap-full.exe)** | [GitHub](https://github.com/Elauk-H/Luckstrap/releases/download/v1.2.0/Luckstrap-full.exe) |
 | .NET 10 桌面运行时 | 57 MB | 一般不用手动下：Lite 缺运行时会自动引导安装，也可在这里手动装一次 | **[📦 国内秒下运行时](https://luckstrap.elauk.top/dl/runtime/dotnet-10-desktop-runtime-win-x64.exe)** | [微软官网](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) |
 
 > **Lite 提示缺少 .NET 10 运行时？** v3.7.0 起 Lite 内置原生引导壳，缺运行时会弹窗确认后自动从国内镜像（失败时回退微软官方）下载并以 `/passive` 静默安装；若自动安装失败，可点上面第三行手动安装，或直接换 **Full 完整版**。
@@ -45,6 +45,8 @@
 > 版本校验文件：`SHA256SUMS.txt`（见 [Releases](https://github.com/Elauk-H/Luckstrap/releases)）。也可以去 [官网首页](https://luckstrap.elauk.top/) 查看图文说明。
 
 > **3.7.x 老用户请注意**：由于版本线重映射，已安装的 v3.7.x「自动检查更新」不会自动识别并升级到 1.1.0。请直接下载上面的 `Luckstrap-lite.exe` 或 `Luckstrap-full.exe` **覆盖安装**，安装器已做版本映射，可正常升级并保留现有配置（后续 1.1.0 系列内更新可正常自动检查）。
+
+**v1.2 使用提示**：启动器顶部的「音乐」可直接打开播放器。进入游戏后按 `Shift + ~` 打开工具条，点时间显示时钟；拖动小窗标题移动，锁定后收起工具条仍然显示。网易云搜索结果打开官方歌曲页；本地音乐可在播放器内播放。外观工坊默认按本机时间 07:00 切白底、19:00 切黑底。
 
 ## 界面预览
 

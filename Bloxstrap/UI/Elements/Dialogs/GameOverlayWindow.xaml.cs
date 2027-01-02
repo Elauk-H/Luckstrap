@@ -193,7 +193,7 @@ public partial class GameOverlayWindow
         _ball = ball;
         ball.SetGameArea(_area);
         if (_layout.Get("Ball") is { } saved) ball.BallOffset = new Vector(saved.X, saved.Y);
-        ball.AttachHub(() => BallWidget.IsChecked = false);
+        ball.AttachHub(() => BallWidget.IsChecked = false, InForeground);
         BindLock(_ballTool, ball.KeepBall);
         ball.PositionCommitted += () => Remember(_ballTool);
         ball.KeyDown += OnKey;
@@ -537,7 +537,7 @@ public partial class GameOverlayWindow
     }
     private bool InForeground()
     {
-        if (_source is null || _ending) return false;
+        if (_ending || _source is not { IsDisposed: false } || _source.Handle == IntPtr.Zero) return false;
         var hwnd = GetForegroundWindow();
         if (hwnd == IntPtr.Zero) return false;
         GetWindowThreadProcessId(hwnd, out int pid);
@@ -552,8 +552,10 @@ public partial class GameOverlayWindow
     }
     private void SyncHotkey(object? sender, EventArgs e)
     {
-        if (_source is null || _ending) return;
-        if (!InForeground())
+        bool foreground = InForeground();
+        _ball?.SyncHotkey(foreground);
+        if (_ending || _source is not { IsDisposed: false } || _source.Handle == IntPtr.Zero) return;
+        if (!foreground)
         {
             if (_registered) UnregisterHotKey(_source.Handle, PanelKey);
             _registered = false;
