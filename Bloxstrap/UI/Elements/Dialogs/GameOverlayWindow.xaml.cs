@@ -29,7 +29,8 @@ public partial class GameOverlayWindow
     private readonly DispatcherTimer _save = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(240) };
     private readonly List<Widget> _widgets = new();
     private readonly Widget _ballTool, _browserTool, _musicTool;
-    private bool _directPlayer;
+    private bool _directPlayer, _previewOpened, _songPageRequested;
+    private Rect _monitorArea = SystemParameters.WorkArea;
     private (int Width, int Height) _nativeSize;
     private HwndSource? _source;
     private ServerOverlayWindow? _ball;
@@ -274,6 +275,7 @@ public partial class GameOverlayWindow
         }
         if (item.Host is not { } host) return;
         if (item == _musicTool) _directPlayer = false;
+        if (item == _browserTool) _songPageRequested = false;
         item.Host = null;
         item.CompactOffset = null;
         if (host.Body.Content is OverlayMusicControl music) music.OpenInBrowser -= OpenSong;
@@ -313,6 +315,7 @@ public partial class GameOverlayWindow
     {
         if (_ending || !address.IsAbsoluteUri || address.Scheme != Uri.UriSchemeHttps ||
             address.Host != "music.163.com" || !address.IsDefaultPort || address.UserInfo.Length != 0) return;
+        _songPageRequested = true;
         Enable(_browserTool, lockIfHidden: true);
         if (_browserTool.Host is { } host && host.Body.Content is OverlayBrowserControl browser)
         {
@@ -347,10 +350,10 @@ public partial class GameOverlayWindow
             foreach (var item in _widgets)
             {
                 bool direct = item == _musicTool && _directPlayer;
-                bool visible = ShouldShow(_hubOpen || direct, item.Enabled, item.Locked, _foreground);
-                // A direct launcher visit must not recreate unrelated closed preview windows.
-                if (_directPlayer && !direct && item != _browserTool && item.Host is null && item != _ballTool) continue;
-                if (_directPlayer && !direct && item == _ballTool && _ball is null) continue;
+                // Until the user actually opens the preview, even saved locks are dormant.
+                // Only an explicit song selection may open a browser from the standalone player.
+                bool canRestore = _gameId != 0 || _previewOpened || (item == _browserTool && _songPageRequested);
+                bool visible = ShouldShow(_hubOpen || direct, item.Enabled, canRestore && item.Locked, _foreground);
                 try
                 {
                     if (item == _ballTool)
@@ -422,6 +425,11 @@ public partial class GameOverlayWindow
         "Volume" => new(_area.Left + 20, _area.Top + 270),
         _ => new(_area.Left + Math.Max(18, (_area.Width - item.Size.Width) / 2), _area.Top + 118)
     };
+    // On a small or partly off-screen client, a library must still have room for a
+    // searchable list, not just its title and transport bar. Other tools stay game-relative.
+    internal static Rect PlayerArea(Rect game, Rect work, bool expanded) =>
+        expanded && (game.Width < 470 || game.Height < 365) && !work.IsEmpty ? work : game;
+
     internal static Rect PlayerBounds(Rect area, Point anchor, bool expanded)
     {
         var desired = expanded ? MusicLibrary : MiniPlayer;
@@ -434,8 +442,11 @@ public partial class GameOverlayWindow
         if (_ending || host != item.Host) return;
         var current = new Vector(host.Left - _area.Left, host.Top - _area.Top);
         if (expanded) item.CompactOffset = current;
-        var rect = PlayerBounds(_area, _area.TopLeft + (item.CompactOffset ?? current), expanded);
-        host.Place(_area, rect.TopLeft, rect.Size);
+        var available = PlayerArea(_area, _monitorArea, expanded);
+        var rect = PlayerBounds(available, _area.TopLeft + (item.CompactOffset ?? current), expanded);
+        host.Place(available, rect.TopLeft, rect.Size);
+        // Commit both dimensions together before focus enters the newly visible view.
+        if (host.IsLoaded) host.UpdateLayout();
         if (!expanded) item.CompactOffset = null;
         Remember(item);
     }
@@ -445,9 +456,10 @@ public partial class GameOverlayWindow
         var point = _layout.Get(item.Id) is { } saved ? new Point(_area.Left + saved.X, _area.Top + saved.Y) : DefaultPoint(item);
         if (host.Body.Content is OverlayMusicControl music)
         {
-            var rect = PlayerBounds(_area, point, music.IsExpanded);
+            var available = PlayerArea(_area, _monitorArea, music.IsExpanded);
+            var rect = PlayerBounds(available, point, music.IsExpanded);
             item.CompactOffset = music.IsExpanded ? point - _area.TopLeft : null;
-            host.Place(_area, rect.TopLeft, rect.Size);
+            host.Place(available, rect.TopLeft, rect.Size);
             return;
         }
         host.Place(_area, point, new Size(item.Size.Width, Math.Min(item.Size.Height, Math.Max(100, _area.Height - 100))));
@@ -486,6 +498,7 @@ public partial class GameOverlayWindow
     {
         if (_ending) return;
         _directPlayer = false;
+        _previewOpened = true;
         _hubOpen = true;
         SetVisible(this, true);
         ShowWidgets();
@@ -515,6 +528,7 @@ public partial class GameOverlayWindow
         var bounds = System.Windows.Forms.Screen.FromHandle(hwnd).WorkingArea;
         var scale = target.TransformFromDevice;
         var work = new Rect(scale.Transform(new Point(bounds.Left, bounds.Top)), scale.Transform(new Point(bounds.Right, bounds.Bottom)));
+        _monitorArea = work;
         NativePoint origin = default;
         if (!GetClientRect(hwnd, out var client) || !ClientToScreen(hwnd, ref origin)) return work;
         var topLeft = scale.Transform(new Point(origin.X, origin.Y));

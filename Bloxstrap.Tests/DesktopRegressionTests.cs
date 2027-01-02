@@ -262,6 +262,17 @@ public class DesktopRegressionTests
     }
 
     [Fact]
+    public void PartiallyVisibleGameOffersEnoughSpaceForTheLibraryWithoutMovingOtherTools()
+    {
+        var work = new System.Windows.Rect(-1200, 0, 1200, 760);
+        var game = new System.Windows.Rect(-320, 560, 320, 200);
+        Assert.Equal(work, UI.Elements.Dialogs.GameOverlayWindow.PlayerArea(game, work, true));
+        Assert.Equal(game, UI.Elements.Dialogs.GameOverlayWindow.PlayerArea(game, work, false));
+        var ample = new System.Windows.Rect(-900, 50, 700, 500);
+        Assert.Equal(ample, UI.Elements.Dialogs.GameOverlayWindow.PlayerArea(ample, work, true));
+    }
+
+    [Fact]
     public void FloatingToolsUseTheGameClientBoundsAndNeverEscapeWhenTheGameMoves()
     {
         var work = new System.Windows.Rect(200, 100, 800, 600);

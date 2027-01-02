@@ -13,6 +13,9 @@ namespace Bloxstrap.Extensions
         public static Theme GetFinal(this Theme dialogTheme) =>
             ResolveTheme(dialogTheme, App.Settings.Prop.AutoDayNight, DateTime.Now, HighContrastTheme);
 
+        internal static Theme ResolveTemplate(Theme template, Settings settings, DateTime localTime, Theme? highContrast) =>
+            highContrast ?? (template == Theme.Default ? Resolve(settings, localTime, null).Theme : template);
+
         internal static (Theme Theme, string Style) Resolve(Settings settings, DateTime localTime, Theme? highContrast)
         {
             var theme = ResolveTheme(settings.Theme, settings.AutoDayNight, localTime, highContrast);

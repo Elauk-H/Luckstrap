@@ -454,6 +454,15 @@ namespace Bloxstrap.Tests
                         Assert.Equal(ToggleState.Off, volumeToggle.Current.ToggleState);
                         volumeToggle.Toggle();
                         VerifyPreviewVolume(light, "14-game-volume-light");
+                        void ToggleOnLight(string id)
+                        {
+                            var button = WaitFor(light, id, w => FindById(w, id));
+                            Assert.IsType<TogglePattern>(button.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+                        }
+                        ToggleOnLight("KeepVolume");
+                        ToggleOnLight("KeepClock");
+                        ToggleOnLight("BrowserWidget");
+                        ToggleOnLight("KeepBrowser");
                         Invoke(WaitFor(light, "关闭浅色悬浮窗", w => FindById(w, "CloseGameOverlay")));
 
                         AutomationElement? Visible(string id) => FindVisibleControl(light, id);
@@ -461,7 +470,7 @@ namespace Bloxstrap.Tests
                             Visible("CloseGameOverlay") is null && Visible("KeepMusic") is null && Visible("OverlayVolume") is null
                                 ? FindById(w, "MusicHeaderButton") : null));
                         VerifyMusicPlayer(light, mini: false);
-                        foreach (var id in new[] { "MusicWidget", "HideHub", "OverlayVolume", "OverlayClock" })
+                        foreach (var id in new[] { "MusicWidget", "HideHub", "OverlayVolume", "OverlayClock", "BrowserAddress" })
                             Assert.Null(Visible(id));
                         Invoke(WaitFor(light, "独立播放器切至本地曲库", w => FindById(w, "LocalSource")));
                         WaitFor(light, "浅色曲库", w => FindById(w, "MusicAdd"));
@@ -474,6 +483,12 @@ namespace Bloxstrap.Tests
                         WaitFor(light, "独立播放器关闭后只剩主界面", w =>
                             Visible("MusicExpand") is null && Visible("KeepMusic") is null && Visible("HideHub") is null
                                 ? FindById(w, "MusicHeaderButton") : null);
+                        foreach (var id in new[] { "OverlayVolume", "OverlayClock", "BrowserAddress" }) Assert.Null(Visible(id));
+                        Invoke(WaitFor(light, "显式打开工具条恢复已锁定窗口", w => FindById(w, "PreviewGameOverlay")));
+                        foreach (var id in new[] { "OverlayVolume", "OverlayClock", "BrowserAddress" })
+                            WaitFor(light, id, _ => Visible(id));
+                        Assert.Null(Visible("KeepMusic"));
+                        Invoke(WaitFor(light, "结束恢复验证", w => FindById(w, "CloseGameOverlay")));
                     }
                     finally
                     {
@@ -558,9 +573,21 @@ namespace Bloxstrap.Tests
         private static void VerifyMusicPlayer(Process process, bool mini, bool locked = false)
         {
             string action = mini ? "MusicExpand" : "MusicCollapse";
-            var button = WaitFor(process, action, w => FindById(w, action));
+            // UI Automation can expose the target button before the native window
+            // finishes its resize. Verify both the control and its final host bounds.
+            int width = mini ? 332 : 640, height = mini ? 176 : 460;
+            var button = WaitFor(process, $"{action} in a {width}×{height} player", w =>
+            {
+                var target = FindById(w, action);
+                if (target is not { Current.IsOffscreen: false }) return null;
+                var host = HostOf(target);
+                double scale = GetDpiForWindow(new IntPtr(host.Current.NativeWindowHandle)) / 96d;
+                var bounds = host.Current.BoundingRectangle;
+                return scale > 0 && Math.Abs(bounds.Width / scale - width) <= 10 &&
+                    Math.Abs(bounds.Height / scale - height) <= 6 ? target : null;
+            });
             var player = HostOf(button);
-            AssertOverlaySize(player, mini ? 332 : 640, mini ? 176 : 460);
+            AssertOverlaySize(player, width, height);
             var keep = WaitFor(process, "音乐窗口锁", _ => FindById(player, "KeepMusic"));
             var pin = Assert.IsType<TogglePattern>(keep.GetCurrentPattern(TogglePattern.Pattern));
             Assert.Equal(locked ? ToggleState.On : ToggleState.Off, pin.Current.ToggleState);

@@ -35,6 +35,19 @@ namespace Bloxstrap.Tests
         }
 
         [Theory]
+        [InlineData(12, Theme.Default, Theme.Light)]
+        [InlineData(0, Theme.Default, Theme.Dark)]
+        [InlineData(0, Theme.Light, Theme.Light)]
+        [InlineData(12, Theme.Dark, Theme.Dark)]
+        public void ExplicitTemplateBeatsClockButNotHighContrast(int hour, Theme xml, Theme expected)
+        {
+            var settings = new Settings { AutoDayNight = true };
+            var now = new DateTime(2027, 1, 2, hour, 0, 0);
+            Assert.Equal(expected, ThemeEx.ResolveTemplate(xml, settings, now, null));
+            Assert.Equal(Theme.Dark, ThemeEx.ResolveTemplate(xml, settings, now, Theme.Dark));
+        }
+
+        [Theory]
         [InlineData(true)]
         [InlineData(false)]
         public void HighContrast_OverridesBothScheduleAndManualPalette(bool automatic)
