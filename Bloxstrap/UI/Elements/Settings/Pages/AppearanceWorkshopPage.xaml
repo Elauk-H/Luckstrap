@@ -35,6 +35,14 @@
 
             <!-- 左列：预览窗 + 光标音效 -->
             <StackPanel Grid.Column="0">
+                <DockPanel Margin="2,0,2,12">
+                    <ui:ToggleSwitch x:Name="WorkshopDayNight" AutomationProperties.AutomationId="WorkshopDayNight" DockPanel.Dock="Right"
+                                     VerticalAlignment="Center" Click="DayNight_Click" />
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="DayNightLabel" Foreground="{DynamicResource LsText1}" FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DayNightHours" Foreground="{DynamicResource LsText2}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
                 <Border CornerRadius="14" Padding="14" MinHeight="140"
                         BorderBrush="#24FFFFFF" BorderThickness="1">
                     <Border.Background>
@@ -209,7 +217,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontSize="12.5" FontWeight="SemiBold" Text="{x:Static resources:Strings.Workshop_ThemeColors}" />
                             <TextBlock x:Name="ThemeNameLabel" FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                                       Foreground="{DynamicResource LsText2}" />
                         </StackPanel>
 
                         <ItemsControl x:Name="ThemeGrid" Margin="0,6,0,0">

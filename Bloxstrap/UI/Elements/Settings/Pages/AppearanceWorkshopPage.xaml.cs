@@ -30,6 +30,11 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             InitializeComponent();
             _appearanceViewModel = new AppearanceViewModel(this);
+            bool zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
+            DayNightLabel.Text = zh ? "自动昼夜" : "Automatic day and night";
+            DayNightHours.Text = zh ? "07:00 白色，19:00 黑色 · 本机时间" : "Light at 07:00, dark at 19:00 · Local time";
+            WorkshopDayNight.ToolTip = zh ? "选择下方配色主题可切回手动模式" : "Choose a theme to switch to manual mode";
+            System.Windows.Automation.AutomationProperties.SetName(WorkshopDayNight, DayNightLabel.Text);
 
             ThemeGrid.ItemsSource = _appearanceViewModel.Themes;
             BuildTileMap();
@@ -90,13 +95,14 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
             foreach (var (preset, tile) in _tiles)
             {
-                tile.BorderBrush = preset.Matches(App.Settings.Prop.Theme, App.Settings.Prop.AccentColor, App.Settings.Prop.ThemeStyle)
+                tile.BorderBrush = !App.Settings.Prop.AutoDayNight && preset.Matches(App.Settings.Prop.Theme, App.Settings.Prop.AccentColor, App.Settings.Prop.ThemeStyle)
                     ? accent
                     : normal;
             }
 
             bool syncing = _initializing;
             _initializing = true;
+            WorkshopDayNight.IsChecked = App.Settings.Prop.AutoDayNight;
             TintStrength.Value = Math.Clamp(App.Settings.Prop.GlassTintPercent,0,100);
             CardOpacity.Value = Math.Clamp(App.Settings.Prop.GlassCardPercent,0,100);
             _initializing = syncing;
@@ -112,16 +118,26 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             }
 
             var matched = _appearanceViewModel.Themes.FirstOrDefault(p => p.Matches(App.Settings.Prop.Theme, App.Settings.Prop.AccentColor, App.Settings.Prop.ThemeStyle));
-            if (ThemeNameLabel is not null)
-                ThemeNameLabel.Text = matched?.Name ?? Strings.Perf_CustomCurrent;
-            if (PvThemeInfo is not null)
-                PvThemeInfo.Text = String.Format(Strings.Home_CurrentProfileFormat, matched?.Name ?? Strings.Perf_CustomCurrent);
+            string selected = App.Settings.Prop.AutoDayNight ? DayNightLabel.Text : matched?.Name ?? Strings.Perf_CustomCurrent;
+            if (ThemeNameLabel is not null) ThemeNameLabel.Text = selected;
+            if (PvThemeInfo is not null) PvThemeInfo.Text = String.Format(Strings.Home_CurrentProfileFormat, selected);
             if (PvVersionText is not null)
                 PvVersionText.Text = App.DisplayVersion;
         }
 
+        private void DayNight_Click(object sender, RoutedEventArgs e)
+        {
+            if (_initializing || !IsLoaded) return;
+            App.Settings.Prop.AutoDayNight = WorkshopDayNight.IsChecked == true;
+            App.Settings.Save();
+            global::Bloxstrap.UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
+            (Window.GetWindow(this) as MainWindow)?.MarkSettingsSaved();
+            RefreshSelections();
+        }
+
         private void ResetAppearance_Click(object sender, RoutedEventArgs e)
         {
+            App.Settings.Prop.AutoDayNight = true;
             App.Settings.Prop.GlassTintPercent = 50;
             App.Settings.Prop.GlassCardPercent = 24;
             App.Settings.Prop.Theme = Theme.Dark;
@@ -164,6 +180,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
 
         private void SelectPreset(ThemePreset preset)
         {
+            App.Settings.Prop.AutoDayNight = false;
             App.Settings.Prop.Theme = preset.Theme;
             App.Settings.Prop.AccentColor = preset.Accent;
             App.Settings.Prop.ThemeStyle = preset.Style;

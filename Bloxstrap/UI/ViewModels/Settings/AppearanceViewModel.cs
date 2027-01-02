@@ -133,6 +133,7 @@ namespace Bloxstrap.UI.ViewModels.Settings
                 if (value is null)
                     return;
 
+                App.Settings.Prop.AutoDayNight = false;
                 App.Settings.Prop.Theme = value.Theme;
                 App.Settings.Prop.AccentColor = value.Accent;
                 App.Settings.Prop.ThemeStyle = value.Style;

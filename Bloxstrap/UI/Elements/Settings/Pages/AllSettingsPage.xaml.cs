@@ -95,6 +95,13 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
             new("general", "SettingsForceLanguage", Strings.Menu_Behaviour_ForceRobloxLanguage_Title, Strings.Menu_Behaviour_ForceRobloxLanguage_Description,
                 () => App.Settings.Prop.ForceRobloxLanguage, v => App.Settings.Prop.ForceRobloxLanguage = (bool)v),
 
+            new("appearance", "SettingsAutoDayNight", Local("自动昼夜", "Automatic day and night"),
+                Local("07:00 白色，19:00 黑色；关闭后使用手动主题", "White at 07:00, black at 19:00. Turn off to use your manual theme."),
+                () => App.Settings.Prop.AutoDayNight, v =>
+                {
+                    App.Settings.Prop.AutoDayNight = (bool)v;
+                    WpfUiWindow.ApplyThemeToAllWindows();
+                }),
             new("appearance", "SettingsBackdrop", Strings.Set_ThemeMode, Strings.Set_ThemeModeDesc,
                 () => App.Settings.Prop.BackdropMode.ToString(), v =>
                 {
@@ -123,7 +130,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
                 () => App.Settings.Prop.StudioCheckForUpdates, v => App.Settings.Prop.StudioCheckForUpdates = (bool)v),
 
             new("integration", "SettingsGameOverlay", Local("游戏悬浮工具条", "Game toolbar"),
-                Local("按 Shift + ~ 打开。拖动标题可移动小窗，点锁可常驻，点 × 可关闭。下次进入游戏生效。", "Shift + ~ toggles the toolbar. Drag a title to move, lock to keep visible, or use × to close. Applies next game."),
+                Local("按 Shift + ~ 切换工具条。点时间打开时钟，点小窗上的锁即可常驻。下次进入游戏生效。", "Shift + ~ toggles the toolbar. Click the time for a clock. Lock a window to keep it visible. Applies next game."),
                 () => App.Settings.Prop.ShowGameOverlay, v => App.Settings.Prop.ShowGameOverlay = (bool)v,
                 ActionLabel: Strings.Set_PreviewBtn, ActionClick: () => global::Bloxstrap.UI.Elements.Dialogs.GameOverlayWindow.ShowPreview(Window.GetWindow(this))),
             new("integration", "SettingsActivityTracking", Strings.Set_ActivityTracking, Strings.Set_ActivityTrackingDesc,

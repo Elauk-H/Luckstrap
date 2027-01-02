@@ -50,6 +50,10 @@ namespace Bloxstrap.UI.Elements.Settings
 
             InitializeComponent();
 
+            bool zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
+            MusicHeaderLabel.Text = zh ? "音乐" : "Music";
+            MusicHeaderButton.ToolTip = zh ? "打开音乐播放器" : "Open music player";
+            System.Windows.Automation.AutomationProperties.SetName(MusicHeaderButton, (string)MusicHeaderButton.ToolTip);
             App.Logger.WriteLine("MainWindow", "Initializing settings window");
 
 #if DEBUG // easier access
@@ -251,6 +255,9 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private const double DrawerThreshold = 1160;
         private bool _narrow, _drawerOpen, _friendsRailOpen, _showingFriendsPage;
+
+        private void MusicHeader_Click(object sender, RoutedEventArgs e) =>
+            global::Bloxstrap.UI.Elements.Dialogs.GameOverlayWindow.ShowPlayer(this);
 
         private void FriendsHeader_Click(object sender, RoutedEventArgs e)
         {

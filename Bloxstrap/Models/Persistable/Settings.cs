@@ -11,7 +11,10 @@ namespace Bloxstrap.Models.Persistable
         public string BootstrapperIconCustomLocation { get; set; } = "";
         public Theme Theme { get; set; } = Theme.Default;
 
-        /// <summary>强调色，十六进制。空表示跟系统</summary>
+        /// <summary>按本地时间自动切换昼夜，不改写手动主题。</summary>
+        public bool AutoDayNight { get; set; } = true;
+
+        /// <summary>强调色，十六进制。空表示自动昼夜使用默认绿色，手动主题跟随系统。</summary>
         public string AccentColor { get; set; } = "";
 
         /// <summary>UI/Style 下的配色文件名，空表示用默认的 Light/Dark</summary>

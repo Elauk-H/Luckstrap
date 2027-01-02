@@ -221,6 +221,46 @@ public class DesktopRegressionTests
         Assert.Equal(50, point.Y);
     }
 
+    [Theory]
+    [InlineData(0, 0, 0, "00:00", 60000)]
+    [InlineData(8, 3, 12, "08:03", 48000)]
+    [InlineData(23, 59, 59, "23:59", 1000)]
+    public void ToolbarClockShowsLocal24HourTimeAndWaitsForNextMinute(int h, int m, int s, string text, int wait)
+    {
+        var time = new DateTime(2027, 1, 2, h, m, s);
+        var clock = UI.Elements.Dialogs.GameOverlayWindow.ClockReading(time);
+        Assert.Equal(text, clock.Text);
+        Assert.Equal(TimeSpan.FromMilliseconds(wait), clock.Delay);
+    }
+
+    [Theory]
+    [InlineData(Enums.BackdropMode.Acrylic)]
+    [InlineData(Enums.BackdropMode.LiquidGlass)]
+    [InlineData(Enums.BackdropMode.Mica)]
+    [InlineData(Enums.BackdropMode.Solid)]
+    public void AccentNeverDyesAMonochromeBackground(Enums.BackdropMode mode)
+    {
+        foreach (var basis in new[] { Colors.White, Color.FromRgb(15, 15, 15) })
+        {
+            var glass = UI.WindowBackdropHelper.TintColor(mode, basis, Colors.Lime);
+            Assert.Equal(glass.R, glass.G);
+            Assert.Equal(glass.R, glass.B);
+            Assert.Equal(glass, UI.WindowBackdropHelper.TintColor(mode, basis, Colors.Red));
+            Assert.True(basis == Colors.White ? glass.R >= 235 : glass.R < 45);
+        }
+    }
+
+    [Fact]
+    public void SearchNearLowerRightKeepsMiniPlayerAnchorWhenCollapsed()
+    {
+        var area = new System.Windows.Rect(-1024, 0, 1024, 720);
+        var anchor = new System.Windows.Point(-340, 532);
+        var expanded = UI.Elements.Dialogs.GameOverlayWindow.PlayerBounds(area, anchor, true);
+        Assert.Equal(new System.Windows.Rect(-640, 260, 640, 460), expanded);
+        Assert.Equal(new System.Windows.Rect(-340, 532, 332, 176), UI.Elements.Dialogs.GameOverlayWindow.PlayerBounds(area, anchor, false));
+        Assert.Equal(new System.Windows.Rect(0, 0, 320, 200), UI.Elements.Dialogs.GameOverlayWindow.PlayerBounds(new System.Windows.Rect(0, 0, 320, 200), new System.Windows.Point(10, 10), true));
+    }
+
     [Fact]
     public void FloatingToolsUseTheGameClientBoundsAndNeverEscapeWhenTheGameMoves()
     {

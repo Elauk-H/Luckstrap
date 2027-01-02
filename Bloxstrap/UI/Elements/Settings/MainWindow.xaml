@@ -59,6 +59,15 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                <Button x:Name="MusicHeaderButton" Style="{StaticResource LsGhostButton}" Height="32" Padding="10,4" Margin="0,0,8,0"
+                        Click="MusicHeader_Click" AutomationProperties.AutomationId="MusicHeaderButton">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.45" StrokeLineJoin="Round"
+                              Stroke="{DynamicResource LsText1}" VerticalAlignment="Center"
+                              Data="M7,15 V5 L18,2 V12 M7,15 A2.8,2.4 0 1 1 1.4,15 A2.8,2.4 0 1 1 7,15 M18,12 A2.8,2.4 0 1 1 12.4,12 A2.8,2.4 0 1 1 18,12" />
+                        <TextBlock x:Name="MusicHeaderLabel" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <Button x:Name="FriendsHeaderButton" Style="{StaticResource LsGhostButton}" Height="32" Padding="10,4" Margin="0,0,8,0"
                         Click="FriendsHeader_Click" AutomationProperties.Name="{x:Static resources:Strings.Rail_Friends}"
                         ToolTip="{x:Static resources:Strings.Rail_Friends}">

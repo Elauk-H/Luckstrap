@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using Bloxstrap.Enums;
+using Bloxstrap.Extensions;
 using Bloxstrap.Models.Persistable;
 using Bloxstrap.Utility;
 using Xunit;
@@ -13,6 +14,68 @@ namespace Bloxstrap.Tests
         private string SettingsPath => Path.Combine(_directory.FullName, "Settings.json");
 
         public void Dispose() => _directory.Delete(recursive: true);
+
+        [Theory]
+        [InlineData(0, 0, Theme.Dark)]
+        [InlineData(6, 59, Theme.Dark)]
+        [InlineData(7, 0, Theme.Light)]
+        [InlineData(18, 59, Theme.Light)]
+        [InlineData(19, 0, Theme.Dark)]
+        [InlineData(23, 59, Theme.Dark)]
+        public void AutoDayNight_UsesLocalBoundariesWithoutReplacingManualPreset(int hour, int minute, Theme expected)
+        {
+            var settings = new Settings { Theme = Theme.Light, ThemeStyle = "Paper", AccentColor = "#0078D4" };
+            var local = new DateTime(2026, 1, 1, hour, minute, 0, DateTimeKind.Local);
+            Assert.True(settings.AutoDayNight);
+            Assert.Equal((expected, expected.ToString()), ThemeEx.Resolve(settings, local, null));
+
+            settings.AutoDayNight = false;
+            Assert.Equal((Theme.Light, "Paper"), ThemeEx.Resolve(settings, local, null));
+            Assert.Equal("#0078D4", settings.AccentColor);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void HighContrast_OverridesBothScheduleAndManualPalette(bool automatic)
+        {
+            var settings = new Settings { AutoDayNight = automatic, Theme = Theme.Dark, ThemeStyle = "Forest" };
+            Assert.Equal((Theme.Light, "Light"), ThemeEx.Resolve(settings, new DateTime(2026, 1, 1, 23, 0, 0), Theme.Light));
+        }
+
+        [Theory]
+        [InlineData("#005C4D", false)]
+        [InlineData("#68D5C2", true)]
+        [InlineData("#000000", false)]
+        [InlineData("#FFFFFF", true)]
+        public void AccentText_UsesContrastingForeground(string hex, bool blackText)
+        {
+            Assert.True(ThemeEx.TryParseAccent(hex, out var color));
+            Assert.Equal(blackText, ThemeEx.UseBlackText(color));
+        }
+
+        [Fact]
+        public async Task ApplyTo_OnlyRedrawsForExplicitAutoDayNightChanges()
+        {
+            var current = new Settings { Theme = Theme.Dark, ThemeStyle = "Forest", AccentColor = "#22C55E" };
+            foreach (var (json, redraw, enabled) in new[]
+            {
+                ("{\"AutoDayNight\":false}", true, false),
+                ("{}", false, false),
+                ("{\"AutoDayNight\":false}", false, false),
+                ("{\"AutoDayNight\":true}", true, true)
+            })
+            {
+                File.WriteAllText(SettingsPath, json);
+                var appearance = await OverlayThemeSync.ReadAsync(SettingsPath, CancellationToken.None);
+                Assert.NotNull(appearance);
+                Assert.Equal(redraw, appearance.ApplyTo(current));
+                Assert.Equal(enabled, current.AutoDayNight);
+                Assert.Equal(Theme.Dark, current.Theme);
+                Assert.Equal("Forest", current.ThemeStyle);
+                Assert.Equal("#22C55E", current.AccentColor);
+            }
+        }
 
         [Fact]
         public async Task ApplyTo_OnlyChangesAppearanceAndIgnoresRepeatedNotifications()

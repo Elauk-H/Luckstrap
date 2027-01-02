@@ -25,6 +25,7 @@ namespace Bloxstrap.Tests
             store.Set("Ball", new(true, false, 32, 27));
             store.Set("Clock", new(false, false, 8, 16));
             store.Set("Timer", new(true, true, 35, 72));
+            store.Set("Volume", new(true, true, 20, 272));
             Assert.True(store.Save());
 
             var next = new OverlayLayoutStore(Layout);
@@ -34,6 +35,7 @@ namespace Bloxstrap.Tests
             Assert.Equal(new OverlayEntry(true, false, 32, 27), next.Get("Ball"));
             Assert.Equal(new OverlayEntry(false, false, 8, 16), next.Get("Clock"));
             Assert.Equal(new OverlayEntry(true, true, 35, 72), next.Get("Timer"));
+            Assert.Equal(new OverlayEntry(true, true, 20, 272), next.Get("Volume"));
         }
 
         [Fact]

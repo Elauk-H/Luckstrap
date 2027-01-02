@@ -3563,7 +3563,7 @@ If the game needs one of them later, the client downloads it again.</value>
   <data name="Shell_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Shell_Maximize" xml:space="preserve"><value>Maximize or restore</value></data>
   <data name="Shell_GameTools" xml:space="preserve"><value>Games and servers</value></data>
-  <data name="Shell_Tint" xml:space="preserve"><value>Background tint</value></data>
+  <data name="Shell_Tint" xml:space="preserve"><value>Glass density</value></data>
   <data name="Shell_Card" xml:space="preserve"><value>Card opacity</value></data>
   <data name="Shell_CustomAccent" xml:space="preserve"><value>Choose accent color</value></data>
 </root>

@@ -159,7 +159,7 @@ namespace Bloxstrap.Tests
                     PackageDir is null ? """{"Locale":"en","CheckForUpdates":false,"ShowFriends":false}""" :
                         System.Text.Json.JsonSerializer.Serialize(new
                         {
-                            Locale = "zh-CN", CheckForUpdates = false, ShowFriends = false,
+                            Locale = "zh-CN", CheckForUpdates = false, ShowFriends = false, AutoDayNight = false,
                             Theme = Enums.Theme.Dark, ThemeStyle = "Dark", AccentColor = "#2DD4BF",
                             BackdropMode = Enums.BackdropMode.LiquidGlass
                         }));
@@ -188,17 +188,7 @@ namespace Bloxstrap.Tests
                             throw;
                         }
                     }
-                    AutomationElement? PreviewControl(string id)
-                    {
-                        var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
-                            new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
-                        foreach (AutomationElement top in windows)
-                        {
-                            var target = FindById(top, id);
-                            if (target is not null && !target.Current.IsOffscreen) return target;
-                        }
-                        return null;
-                    }
+                    AutomationElement? PreviewControl(string id) => FindVisibleControl(process, id);
                     foreach (var id in new[] { "QuickLibrary", "QuickServers", "QuickCustomProfiles" })
                         WaitFor(process, id, w => FindById(w, id));
                     var preview = WaitFor(process, "preview button", w => FindById(w, "PreviewOverlayButton"));
@@ -239,14 +229,28 @@ namespace Bloxstrap.Tests
                     }
                     void Press(string id) => Invoke(WaitFor(process, id, _ => PreviewControl(id)));
                     void ShowBar() => Invoke(WaitFor(process, "show toolbar", w => FindById(w, "PreviewGameOverlay")));
-                    WaitFor(process, "toolbar only", _ => PreviewControl("MusicWidget"));
-                    foreach (var id in new[] { "CloudQuery", "BrowserAddress", "OverlayClock", "TimerStart", "LatencyBall" })
+                    VerifyToolbar(process);
+                    foreach (var id in new[] { "KeepMusic", "MusicExpand", "CloudQuery", "BrowserAddress", "OverlayClock", "TimerStart", "LatencyBall", "OverlayVolume" })
                         Assert.Null(PreviewControl(id));
-                    if (PackageDir is not null) CaptureWindow(process, "11-toolbar", "CloseGameOverlay");
+                    if (PackageDir is not null) CaptureWindow(process, "11-toolbar-time-dark", "CloseGameOverlay");
+                    SwitchWidget("VolumeWidget");
+                    VerifyPreviewVolume(process, "11-game-volume-dark");
+                    SwitchWidget("KeepVolume");
+                    Press("HideHub");
+                    WaitFor(process, "锁定音量窗独立常驻", _ => PreviewControl("CloseGameOverlay") is null ? PreviewControl("OverlayVolume") : null);
+                    ShowBar();
+                    WaitFor(process, "恢复工具条", _ => PreviewControl("VolumeWidget"));
+                    Press("RemoveVolume");
+                    WaitFor(process, "单独关闭音量窗", _ => PreviewControl("OverlayVolume") is null ? PreviewControl("MusicWidget") : null);
+                    Assert.Equal(beforePreview, File.ReadAllBytes(settingsFile));
                     SwitchWidget("ClockWidget");
                     SwitchWidget("TimerWidget");
                     SwitchWidget("MusicWidget");
                     WaitFor(process, "clock", _ => PreviewControl("OverlayClock") is { } t && t.Current.Name.Contains(':') ? t : null);
+                    VerifyMusicPlayer(process, mini: true);
+                    if (PackageDir is not null) CaptureWindow(process, "11-music-mini-dark", "MusicExpand");
+                    Press("MusicExpand");
+                    VerifyMusicPlayer(process, mini: false);
                     ValuePattern CloudQuery()
                     {
                         var box = WaitFor(process, "CloudQuery", _ => PreviewControl("CloudQuery"));
@@ -254,8 +258,9 @@ namespace Bloxstrap.Tests
                     }
                     void AssertLocalControlsHidden()
                     {
-                        foreach (var id in new[] { "MusicAdd", "MusicToggle", "MusicQueueList" })
+                        foreach (var id in new[] { "MusicAdd", "MusicLibraryList", "MusicQueueList" })
                             Assert.Null(PreviewControl(id));
+                        Assert.True(PreviewControl("MusicToggle") is { Current.IsEnabled: false }, "云端搜索时保留空队列播放条");
                     }
                     var query = CloudQuery();
                     Assert.Empty(query.Current.Value);
@@ -265,7 +270,7 @@ namespace Bloxstrap.Tests
                     WaitFor(process, "stopwatch advanced", _ => PreviewControl("TimerValue") is { } t && t.Current.Name != "00:00:00" ? t : null);
                     if (PackageDir is not null)
                     {
-                        CaptureWindow(process, "11-music", "KeepMusic");
+                        CaptureWindow(process, "11-music-expanded-dark", "MusicCollapse");
                         CaptureWindow(process, "11-stopwatch", "KeepTimer");
                         CaptureWindow(process, "11-active-tools", "CloseGameOverlay");
                     }
@@ -278,13 +283,45 @@ namespace Bloxstrap.Tests
                     const string keyword = "星空";
                     query.SetValue(keyword);
                     WaitFor(process, "输入后启用搜索", _ => PreviewControl("CloudSearch"));
-                    Invoke(WaitFor(process, "LocalSource", _ => PreviewControl("LocalSource")));
+                    var mode = WaitFor(process, "播放模式", _ => PreviewControl("MusicMode"));
+                    string originalMode = mode.Current.Name;
+                    var modes = new HashSet<string>();
+                    for (int i = 0; i < 3; i++)
+                    {
+                        string previous = mode.Current.Name;
+                        Assert.True(modes.Add(previous), $"重复的播放模式：{previous}");
+                        Invoke(mode);
+                        WaitFor(process, "切换播放模式", _ => mode.Current.Name != previous ? mode : null);
+                    }
+                    Assert.Equal(originalMode, mode.Current.Name);
+                    Press("LocalSource");
                     WaitFor(process, "MusicAdd", _ => PreviewControl("MusicAdd"));
-                    Assert.NotNull(PreviewControl("MusicQueueList"));
+                    Assert.NotNull(PreviewControl("MusicLibraryList"));
+                    Assert.Null(PreviewControl("MusicQueueList"));
                     Assert.True(PreviewControl("MusicToggle") is { Current.IsEnabled: false }, "本地队列为空时应禁用播放按钮");
                     Assert.Null(PreviewControl("CloudQuery"));
                     Assert.Null(PreviewControl("CloudSearch"));
                     if (PackageDir is not null) CaptureWindow(process, "13-local-music", "KeepMusic");
+                    Press("QueueSource");
+                    WaitFor(process, "播放队列", _ => PreviewControl("MusicQueueList") is not null ? PreviewControl("QueueSource") : null);
+                    Assert.Null(PreviewControl("MusicLibraryList"));
+                    Assert.NotNull(PreviewControl("MusicRemove"));
+                    Assert.NotNull(PreviewControl("MusicClear"));
+                    Assert.True(PreviewControl("MusicToggle") is { Current.IsEnabled: false }, "队列页保留播放条");
+                    if (PackageDir is not null) CaptureWindow(process, "13-music-queue-dark", "KeepMusic");
+                    SwitchWidget("KeepMusic");
+                    Press("MusicCollapse");
+                    VerifyMusicPlayer(process, mini: true, locked: true);
+                    Press("HideHub");
+                    WaitFor(process, "收起主控时保留锁定的迷你播放器", _ => PreviewControl("CloseGameOverlay") is null ? PreviewControl("MusicExpand") : null);
+                    if (PackageDir is not null) CaptureWindow(process, "11-music-mini-pinned-dark", "MusicExpand");
+                    ShowBar();
+                    WaitFor(process, "恢复主控和秒表", _ => PreviewControl("TimerStart"));
+                    Press("MusicExpand");
+                    VerifyMusicPlayer(process, mini: false, locked: true);
+                    Assert.NotNull(PreviewControl("MusicQueueList"));
+                    Assert.Null(PreviewControl("MusicLibraryList"));
+                    Assert.Null(PreviewControl("CloudQuery"));
                     Invoke(WaitFor(process, "CloudSource", _ => PreviewControl("CloudSource")));
                     Assert.Equal(keyword, CloudQuery().Current.Value);
                     WaitFor(process, "切回云端后仍可搜索", _ => PreviewControl("CloudSearch"));
@@ -302,7 +339,6 @@ namespace Bloxstrap.Tests
                     if (PackageDir is not null) CaptureWindow(process, "12-locked-performance", "KeepBall");
                     Press("CollapseButton");
                     SwitchWidget("KeepClock");
-                    SwitchWidget("KeepMusic");
                     SwitchWidget("KeepTimer");
                     if (PackageDir is not null) CaptureWindow(process, "11-locked-music", "KeepMusic");
                     Invoke(WaitFor(process, "hide while music and timer pinned", _ => PreviewControl("HideHub")));
@@ -346,7 +382,7 @@ namespace Bloxstrap.Tests
                     WaitFor(process, "all tools hidden", w => PreviewControl("CloudQuery") is null && PreviewControl("OverlayClock") is null ? FindById(w, "PreviewGameOverlay") : null);
                     ShowBar();
                     Assert.Equal(keyword, CloudQuery().Current.Value);
-                    foreach (var id in new[] { "TimerStart", "BrowserAddress", "OverlayClock", "LatencyBall", "KeepBall" }) Assert.Null(PreviewControl(id));
+                    foreach (var id in new[] { "TimerStart", "BrowserAddress", "OverlayClock", "LatencyBall", "KeepBall", "OverlayVolume" }) Assert.Null(PreviewControl(id));
                     SwitchWidget("ClockWidget");
                     var clockAfter = HostOf(WaitFor(process, "reopen clock at last position", _ => PreviewControl("OverlayClock"))).Current.BoundingRectangle;
                     Assert.InRange(Math.Abs(clockBefore.X-clockAfter.X) + Math.Abs(clockBefore.Y-clockAfter.Y), 0, 2);
@@ -379,16 +415,25 @@ namespace Bloxstrap.Tests
                 {
                     File.WriteAllText(Path.Combine(directory, "Settings.json"), System.Text.Json.JsonSerializer.Serialize(new
                     {
-                        Locale = "zh-CN", CheckForUpdates = false, ShowFriends = false,
+                        Locale = "zh-CN", CheckForUpdates = false, ShowFriends = false, AutoDayNight = false,
                         Theme = Enums.Theme.Light, ThemeStyle = "Paper", AccentColor = "#0078D4",
                         BackdropMode = Enums.BackdropMode.Solid
                     }));
                     using var light = StartLauncher(Path.Combine(directory, "Luckstrap.exe"));
                     try
                     {
-                        Invoke(WaitFor(light, "浅色悬浮窗入口", w => FindById(w, "PreviewGameOverlay")));
-                        var restored = WaitFor(light, "last open music window on relaunch", w => FindById(w, "CloudQuery"));
+                        var preview = WaitFor(light, "浅色悬浮窗入口", w => FindById(w, "PreviewGameOverlay"));
+                        CaptureWindow(light, "14-home-light");
+                        Invoke(preview);
+                        VerifyToolbar(light);
+                        VerifyMusicPlayer(light, mini: true);
+                        CaptureWindow(light, "14-toolbar-time-light", "CloseGameOverlay");
+                        CaptureWindow(light, "14-music-mini-light", "MusicExpand");
+                        Invoke(WaitFor(light, "重新展开音乐窗", w => FindById(w, "MusicExpand")));
+                        VerifyMusicPlayer(light, mini: false);
+                        var restored = WaitFor(light, "重启后恢复云端默认页", w => FindById(w, "CloudQuery"));
                         Assert.Empty(Assert.IsType<ValuePattern>(restored.GetCurrentPattern(ValuePattern.Pattern)).Current.Value);
+                        CaptureWindow(light, "14-music-expanded-light", "MusicCollapse");
                         var layout = Path.Combine(directory, "OverlayLayout.preview.json");
                         var remembered = new Utility.OverlayLayoutStore(layout);
                         Assert.True(remembered.Get("Music")?.Enabled);
@@ -404,9 +449,31 @@ namespace Bloxstrap.Tests
                         var restoredBounds = movedClock.Current.BoundingRectangle;
                         Assert.InRange(Math.Abs(restoredBounds.X - area.Left - rememberedClock.X), 0, 3);
                         Assert.InRange(Math.Abs(restoredBounds.Y - area.Top - rememberedClock.Y), 0, 3);
-                        CaptureWindow(light, "14-toolbar-light", "CloseGameOverlay");
-                        CaptureWindow(light, "14-music-light-solid", "KeepMusic");
+                        var volumeSwitch = WaitFor(light, "浅色音量入口", w => FindById(w, "VolumeWidget"));
+                        var volumeToggle = Assert.IsType<TogglePattern>(volumeSwitch.GetCurrentPattern(TogglePattern.Pattern));
+                        Assert.Equal(ToggleState.Off, volumeToggle.Current.ToggleState);
+                        volumeToggle.Toggle();
+                        VerifyPreviewVolume(light, "14-game-volume-light");
                         Invoke(WaitFor(light, "关闭浅色悬浮窗", w => FindById(w, "CloseGameOverlay")));
+
+                        AutomationElement? Visible(string id) => FindVisibleControl(light, id);
+                        Invoke(WaitFor(light, "结束预览后从标题栏打开播放器", w =>
+                            Visible("CloseGameOverlay") is null && Visible("KeepMusic") is null && Visible("OverlayVolume") is null
+                                ? FindById(w, "MusicHeaderButton") : null));
+                        VerifyMusicPlayer(light, mini: false);
+                        foreach (var id in new[] { "MusicWidget", "HideHub", "OverlayVolume", "OverlayClock" })
+                            Assert.Null(Visible(id));
+                        Invoke(WaitFor(light, "独立播放器切至本地曲库", w => FindById(w, "LocalSource")));
+                        WaitFor(light, "浅色曲库", w => FindById(w, "MusicAdd"));
+                        Assert.NotNull(Visible("MusicLibraryList"));
+                        CaptureWindow(light, "14-music-library-standalone-light", "MusicCollapse");
+                        Invoke(WaitFor(light, "缩小独立播放器", w => FindById(w, "MusicCollapse")));
+                        VerifyMusicPlayer(light, mini: true);
+                        Assert.Null(Visible("HideHub"));
+                        Invoke(WaitFor(light, "关闭独立播放器", w => FindById(w, "RemoveMusic")));
+                        WaitFor(light, "独立播放器关闭后只剩主界面", w =>
+                            Visible("MusicExpand") is null && Visible("KeepMusic") is null && Visible("HideHub") is null
+                                ? FindById(w, "MusicHeaderButton") : null);
                     }
                     finally
                     {
@@ -428,6 +495,92 @@ namespace Bloxstrap.Tests
                 Registry.CurrentUser.DeleteSubKeyTree(App.UninstallKey, throwOnMissingSubKey: false);
                 Directory.Delete(directory, recursive: true);
             }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        private static void AssertOverlaySize(AutomationElement window, int width, int height)
+        {
+            double scale = GetDpiForWindow(new IntPtr(window.Current.NativeWindowHandle)) / 96d;
+            var bounds = window.Current.BoundingRectangle;
+            Assert.True(Math.Abs(bounds.Width / scale - width) <= 10 && Math.Abs(bounds.Height / scale - height) <= 6,
+                $"{window.Current.Name} 应约为 {width}×{height} DIP，实际为 {bounds}，缩放 {scale}");
+        }
+
+        private static void VerifyToolbar(Process process)
+        {
+            var clock = WaitFor(process, "工具条显示当前 HH:mm", w =>
+            {
+                var button = FindById(w, "ClockWidget");
+                if (button is null) return null;
+                // WPF 有时会把模板中的文本合并进复选框的自动化节点。
+                var time = FindById(button, "ToolbarTime");
+                var value = time?.Current.Name ?? button.Current.HelpText;
+                return time?.Current.IsOffscreen != true && value == DateTime.Now.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) ? button : null;
+            });
+            var bar = HostOf(clock);
+            Assert.Contains("Luckstrap", bar.Current.Name);
+            AssertOverlaySize(bar, 330, 38);
+            var row = clock.Current.BoundingRectangle;
+            double center = row.Top + row.Height / 2;
+            foreach (var id in new[] { "MusicWidget", "BrowserWidget", "BallWidget", "TimerWidget", "VolumeWidget", "ResetLayout", "HideHub", "CloseGameOverlay" })
+            {
+                var control = WaitFor(process, id, _ => FindById(bar, id));
+                var rect = control.Current.BoundingRectangle;
+                Assert.True(rect.Top < center && rect.Bottom > center && rect.Width > 0, $"{id} 未与时钟同行：{rect}");
+                Assert.False(String.IsNullOrWhiteSpace(control.Current.Name), $"{id} 缺少无障碍名称");
+            }
+        }
+
+        private static void VerifyPreviewVolume(Process process, string shot)
+        {
+            var slider = WaitFor(process, "独立游戏音量", w => FindById(w, "OverlayVolume"));
+            var window = HostOf(slider);
+            AssertOverlaySize(window, 260, 112);
+            Assert.Equal(ControlType.Slider, slider.Current.ControlType);
+            var volume = Assert.IsType<RangeValuePattern>(slider.GetCurrentPattern(RangeValuePattern.Pattern));
+            Assert.Equal(0, volume.Current.Minimum);
+            Assert.Equal(100, volume.Current.Maximum);
+            void CheckValue(int value) => WaitFor(process, $"预览音量 {value}%", _ =>
+                volume.Current.Value == value && FindById(window, "OverlayVolumePercent")?.Current.Name == $"{value}%" ? slider : null);
+            var mute = WaitFor(process, "预览静音", _ => FindById(window, "OverlayVolumeMute"));
+            var press = Assert.IsType<InvokePattern>(mute.GetCurrentPattern(InvokePattern.Pattern));
+            volume.SetValue(37);
+            CheckValue(37);
+            press.Invoke();
+            CheckValue(0);
+            press.Invoke();
+            CheckValue(37);
+            if (PackageDir is not null) CaptureWindow(process, shot, "OverlayVolume");
+        }
+
+        private static void VerifyMusicPlayer(Process process, bool mini, bool locked = false)
+        {
+            string action = mini ? "MusicExpand" : "MusicCollapse";
+            var button = WaitFor(process, action, w => FindById(w, action));
+            var player = HostOf(button);
+            AssertOverlaySize(player, mini ? 332 : 640, mini ? 176 : 460);
+            var keep = WaitFor(process, "音乐窗口锁", _ => FindById(player, "KeepMusic"));
+            var pin = Assert.IsType<TogglePattern>(keep.GetCurrentPattern(TogglePattern.Pattern));
+            Assert.Equal(locked ? ToggleState.On : ToggleState.Off, pin.Current.ToggleState);
+            if (mini)
+            {
+                foreach (var id in new[] { "MusicCollapse", "CloudSource", "LocalSource", "QueueSource", "CloudQuery", "CloudSearch", "MusicQueueList", "MusicLibraryList", "MusicAdd", "MusicMode" })
+                    Assert.False(FindById(player, id) is { Current.IsOffscreen: false }, $"迷你模式不应显示 {id}");
+            }
+            else
+            {
+                Assert.False(FindById(player, "MusicExpand") is { Current.IsOffscreen: false });
+                foreach (var id in new[] { "CloudSource", "LocalSource", "QueueSource", "MusicMode" })
+                    WaitFor(process, id, _ => FindById(player, id));
+            }
+            var title = WaitFor(process, "常驻曲名", _ => FindById(player, "MiniTrackTitle"));
+            Assert.False(String.IsNullOrWhiteSpace(title.Current.Name));
+            Assert.True(FindById(player, "MusicSeek") is { Current.IsOffscreen: false, Current.IsEnabled: false } seek &&
+                seek.Current.ControlType == ControlType.Slider, "空队列应显示禁用的进度条");
+            Assert.True(FindById(player, "MusicToggle") is { Current.IsOffscreen: false, Current.IsEnabled: false }, "空队列应显示禁用的播放按钮");
+            WaitFor(process, "播放器音量", _ => FindById(player, "MusicVolume"));
         }
 
         // Drive the published Chinese app, not the WPF views in the test process.
@@ -523,6 +676,8 @@ namespace Bloxstrap.Tests
             Click(Visible("BackToSettings"));
             Visible("SettingsLanguage");
             Click(Visible("SettingsCategory_appearance"));
+            var autoDayNight = Assert.IsType<TogglePattern>(Visible("SettingsAutoDayNight").GetCurrentPattern(TogglePattern.Pattern));
+            Assert.Equal(ToggleState.Off, autoDayNight.Current.ToggleState);
             Visible("SettingsShowFriends");
             Click(Visible("SettingsCategory_integration"));
             Visible("SettingsActivityTracking");
@@ -593,7 +748,13 @@ namespace Bloxstrap.Tests
             var window = AutomationElement.FromHandle(handle);
             Assert.Equal(process.Id, window.Current.ProcessId);
             var bounds = window.Current.BoundingRectangle;
-            if (controlId == "CloseGameOverlay") Assert.True(bounds.Width is >= 360 and <= 640 && bounds.Height is >= 40 and <= 90 && window.Current.Name.Contains("Luckstrap"), $"Expected a toolbar, got {bounds}");
+            if (controlId == "CloseGameOverlay")
+            {
+                Assert.Contains("Luckstrap", window.Current.Name);
+                AssertOverlaySize(window, 330, 38);
+            }
+            else if (controlId is "MusicCollapse" or "KeepMusic") AssertOverlaySize(window, 640, 460);
+            else if (controlId == "MusicExpand") AssertOverlaySize(window, 332, 176);
             else if (controlId == "BrowserAddress") Assert.InRange(bounds.Width, 500, 1100);
             else if (controlId is not null) Assert.InRange(bounds.Width, 48, controlId == "LatencyBall" ? 130 : 600);
             using var image = new System.Drawing.Bitmap((int)bounds.Width, (int)bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
@@ -604,11 +765,16 @@ namespace Bloxstrap.Tests
                 finally { graphics.ReleaseHdc(dc); }
             }
             image.Save(Path.Combine(folder, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
-            if (name == "01-home")
+            if (name is "01-home" or "14-home-light" || controlId is "CloseGameOverlay" or "MusicExpand" or "MusicCollapse" or "KeepMusic" or "OverlayVolume")
             {
-                // The middle of the unoccupied title bar must stay dark over a white desktop.
-                var background = image.GetPixel(image.Width / 2, 24);
-                Assert.True(background.GetBrightness() < .32f, $"Dark glass washed out: {background}");
+                // 标题栏中央是空白拖动区；单行工具条则采样图标上方，避开按钮强调色。
+                int y = controlId == "CloseGameOverlay" ? image.Height / 16 : 24;
+                var background = image.GetPixel(image.Width / 2, y);
+                bool light = name.EndsWith("-light", StringComparison.Ordinal);
+                Assert.True(light ? background.GetBrightness() > .70f : background.GetBrightness() < .32f,
+                    $"{name} 主背景明暗异常：{background}");
+                int spread = Math.Max(background.R, Math.Max(background.G, background.B)) - Math.Min(background.R, Math.Min(background.G, background.B));
+                Assert.True(spread <= 16, $"{name} 主背景偏色：{background}");
             }
         }
 
@@ -678,6 +844,18 @@ namespace Bloxstrap.Tests
             }
 
             throw new TimeoutException($"Could not find {description}. Last window title: '{windowTitle}'.");
+        }
+
+        private static AutomationElement? FindVisibleControl(Process process, string id)
+        {
+            var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
+                new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
+            foreach (AutomationElement top in windows)
+            {
+                var target = FindById(top, id);
+                if (target is not null && !target.Current.IsOffscreen) return target;
+            }
+            return null;
         }
 
         private static AutomationElement? FindById(AutomationElement root, string id) =>

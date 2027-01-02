@@ -22,10 +22,15 @@ public partial class GameOverlayWindow
     private readonly int _gameId;
     private readonly ActivityWatcher? _activity;
     private readonly OverlayLayoutStore _layout;
+    private const double ToolbarWidth = 330, ToolbarHeight = 38;
+    private static readonly Size MiniPlayer = new(332, 176), MusicLibrary = new(640, 460);
+    private readonly DispatcherTimer _minute = new(DispatcherPriority.Background);
     private readonly DispatcherTimer _focus = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private readonly DispatcherTimer _save = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(240) };
     private readonly List<Widget> _widgets = new();
-    private readonly Widget _ballTool, _browserTool;
+    private readonly Widget _ballTool, _browserTool, _musicTool;
+    private bool _directPlayer;
+    private (int Width, int Height) _nativeSize;
     private HwndSource? _source;
     private ServerOverlayWindow? _ball;
     private IntPtr _gameWindow;
@@ -44,6 +49,8 @@ public partial class GameOverlayWindow
         internal bool Enabled => Button.IsChecked == true;
         internal bool Locked;
         internal OverlayWidgetWindow? Host;
+        // Expanding a player near an edge may temporarily move it. Preserve its small-window anchor.
+        internal Vector? CompactOffset;
     }
 
     internal GameOverlayWindow(int gameId, ActivityWatcher? activity = null)
@@ -57,14 +64,56 @@ public partial class GameOverlayWindow
         Describe(ResetLayout, Local("重置窗口位置", "Reset window positions"));
         Describe(HideHub, Local("收起工具条，保留锁定窗口", "Hide toolbar and keep locked windows") + "  (Shift + ~ / Esc)");
         Describe(CloseGameOverlay, Local("结束预览", "End preview"));
+        DragGrip.ToolTip = Local("拖动工具条", "Drag toolbar");
         if (gameId != 0) CloseGameOverlay.Visibility = Visibility.Collapsed;
-        Add("Music", MusicWidget, Local("音乐", "Music"), 470, 380);
+        Add("Volume", VolumeWidget, Local("游戏音量", "Game volume"), 260, 112);
+        _musicTool = Add("Music", MusicWidget, Local("音乐", "Music"), MiniPlayer.Width, MiniPlayer.Height);
         _browserTool = Add("Browser", BrowserWidget, Local("浏览器", "Browser"), 780, 540);
         _ballTool = Add("Ball", BallWidget, Local("性能球", "Stats"), 72, 72);
         Add("Clock", ClockWidget, Local("时钟", "Clock"), 216, 128);
         Add("Timer", TimerWidget, Local("秒表", "Timer"), 230, 148);
         _save.Tick += (_, _) => FlushLayout();
+        _minute.Tick += (_, _) => RefreshClock();
+        IsVisibleChanged += (_, _) => RefreshClock();
+        Loaded += (_, _) => ShapeToolbar();
+        SizeChanged += (_, _) => ShapeToolbar();
+        DpiChanged += (_, _) => Dispatcher.InvokeAsync(ShapeToolbar, DispatcherPriority.Loaded);
         ArrangeArea(_area);
+    }
+
+    internal static (string Text, TimeSpan Delay) ClockReading(DateTime now) =>
+        (now.ToString("HH:mm", CultureInfo.InvariantCulture),
+         TimeSpan.FromTicks(TimeSpan.TicksPerMinute - now.Ticks % TimeSpan.TicksPerMinute));
+
+    private void RefreshClock()
+    {
+        _minute.Stop();
+        if (_ending || !IsVisible) return;
+        var reading = ClockReading(DateTime.Now);
+        ToolbarTime.Text = reading.Text;
+        AutomationProperties.SetHelpText(ClockWidget, reading.Text);
+        _minute.Interval = reading.Delay + TimeSpan.FromMilliseconds(20);
+        _minute.Start();
+    }
+
+    // Clip this HWND, including its DWM material, rather than just painting
+    // a rounded rectangle over an opaque native window. Coordinates are pixels.
+    private void ShapeToolbar()
+    {
+        if (_ending || !IsLoaded) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var rect)) return;
+        int width = rect.Right - rect.Left, height = rect.Bottom - rect.Top;
+        if (width < 1 || height < 1 || _nativeSize == (width, height)) return;
+        var region = CreateRoundRectRgn(0, 0, width + 1, height + 1, height, height);
+        if (region == IntPtr.Zero) return;
+        _nativeSize = (width, height);
+        // Windows takes ownership on success only.
+        if (SetWindowRgn(hwnd, region, true) == 0)
+        {
+            _nativeSize = default;
+            DeleteObject(region);
+        }
     }
 
     private static void Describe(FrameworkElement element, string label)
@@ -77,7 +126,7 @@ public partial class GameOverlayWindow
     {
         var item = new Widget(id, button, title, new Size(width, height));
         _widgets.Add(item);
-        button.Content = title;
+        // Content is the vector glyph (or the live time), not a second row of text.
         Describe(button, title);
         var saved = _layout.Get(id);
         bool defaultBall = id == "Ball" && _gameId > 0 && App.Settings.Prop.ShowServerOverlay;
@@ -88,15 +137,32 @@ public partial class GameOverlayWindow
         return item;
     }
 
-    internal static void ShowPreview(Window? owner)
+    private static GameOverlayWindow ForLauncher(Window owner)
     {
-        if (owner is null) return;
-        if (_preview is { } current) { current.OpenHub(); return; }
+        if (_preview is { } current) return current;
         var window = new GameOverlayWindow(0) { Owner = owner, _foreground = true };
         _preview = window;
         owner.PreviewKeyDown += window.OnPreviewShortcut;
         window.Closed += (_, _) => { owner.PreviewKeyDown -= window.OnPreviewShortcut; _preview = null; };
-        window.OpenHub();
+        return window;
+    }
+
+    internal static void ShowPreview(Window? owner)
+    {
+        if (owner is not null) ForLauncher(owner).OpenHub();
+    }
+
+    // Reuse one player in the launcher. Opening music must not also reveal the
+    // toolbar or a previously open set of widgets from the preview layout.
+    internal static void ShowPlayer(Window owner)
+    {
+        var session = ForLauncher(owner);
+        session._directPlayer = !session._hubOpen;
+        session.Enable(session._musicTool, lockIfHidden: false);
+        if (session._musicTool.Host is not { } host || host.Body.Content is not OverlayMusicControl player) return;
+        player.SetExpanded(true);
+        host.Activate();
+        if (player.CloudQuery.IsVisible) player.CloudQuery.Focus();
     }
 
     private void OnPreviewShortcut(object sender, KeyEventArgs e)
@@ -166,15 +232,25 @@ public partial class GameOverlayWindow
         {
             host.Body.Content = item.Id switch
             {
+                "Volume" => new OverlayVolumeControl(_gameId),
                 "Music" => new OverlayMusicControl(),
                 "Browser" => new OverlayBrowserControl(),
                 "Clock" => new OverlayTimeControl(false),
                 "Timer" => new OverlayTimeControl(true),
                 _ => throw new ArgumentOutOfRangeException(nameof(item))
             };
-            if (host.Body.Content is OverlayMusicControl music) music.OpenInBrowser += OpenSong;
+            if (host.Body.Content is OverlayMusicControl music)
+            {
+                music.OpenInBrowser += OpenSong;
+                music.ExpandedChanged += expanded => ResizePlayer(item, host, expanded);
+            }
             BindLock(item, host.Keep);
-            host.PositionCommitted += () => Remember(item);
+            host.PositionCommitted += () =>
+            {
+                if (item.CompactOffset.HasValue)
+                    item.CompactOffset = new Vector(host.Left - _area.Left, host.Top - _area.Top);
+                Remember(item);
+            };
             host.KeyDown += OnKey;
             PlaceHost(item, host);
             item.Host = host;
@@ -197,7 +273,9 @@ public partial class GameOverlayWindow
             return;
         }
         if (item.Host is not { } host) return;
+        if (item == _musicTool) _directPlayer = false;
         item.Host = null;
+        item.CompactOffset = null;
         if (host.Body.Content is OverlayMusicControl music) music.OpenInBrowser -= OpenSong;
         (host.Body.Content as IDisposable)?.Dispose();
         host.EndSession();
@@ -219,7 +297,7 @@ public partial class GameOverlayWindow
         if (item.Host is { IsVisible: true } host)
         {
             host.Activate();
-            if (host.Body.Content is OverlayMusicControl music) music.CloudQuery.Focus();
+            if (host.Body.Content is OverlayMusicControl music && !music.IsExpanded) music.MusicExpand.Focus();
             if (host.Body.Content is OverlayBrowserControl browser) browser.BrowserAddress.Focus();
         }
     }
@@ -268,7 +346,11 @@ public partial class GameOverlayWindow
         {
             foreach (var item in _widgets)
             {
-                bool visible = ShouldShow(_hubOpen, item.Enabled, item.Locked, _foreground);
+                bool direct = item == _musicTool && _directPlayer;
+                bool visible = ShouldShow(_hubOpen || direct, item.Enabled, item.Locked, _foreground);
+                // A direct launcher visit must not recreate unrelated closed preview windows.
+                if (_directPlayer && !direct && item != _browserTool && item.Host is null && item != _ballTool) continue;
+                if (_directPlayer && !direct && item == _ballTool && _ball is null) continue;
                 try
                 {
                     if (item == _ballTool)
@@ -302,7 +384,10 @@ public partial class GameOverlayWindow
         if (item == _ballTool && _ball is { } ball)
             _layout.Set(item.Id, new(item.Enabled, item.Locked, ball.BallOffset.X, ball.BallOffset.Y));
         else if (item.Host is { } host)
-            _layout.Set(item.Id, new(item.Enabled, item.Locked, host.Left - _area.Left, host.Top - _area.Top));
+        {
+            var offset = item.CompactOffset ?? new Vector(host.Left - _area.Left, host.Top - _area.Top);
+            _layout.Set(item.Id, new(item.Enabled, item.Locked, offset.X, offset.Y));
+        }
         else return;
         ScheduleSave();
     }
@@ -333,19 +418,45 @@ public partial class GameOverlayWindow
     {
         "Clock" => new(_area.Right - item.Size.Width - 18, _area.Top + 24),
         "Timer" => new(_area.Right - item.Size.Width - 18, _area.Bottom - item.Size.Height - 20),
-        "Music" => new(_area.Left + 20, _area.Top + 94),
+        "Music" => new(_area.Left + 20, _area.Top + 76),
+        "Volume" => new(_area.Left + 20, _area.Top + 270),
         _ => new(_area.Left + Math.Max(18, (_area.Width - item.Size.Width) / 2), _area.Top + 118)
     };
+    internal static Rect PlayerBounds(Rect area, Point anchor, bool expanded)
+    {
+        var desired = expanded ? MusicLibrary : MiniPlayer;
+        var size = new Size(Math.Min(area.Width, desired.Width), Math.Min(area.Height, desired.Height));
+        return new Rect(Fit(area, anchor.X, anchor.Y, size.Width, size.Height), size);
+    }
+
+    private void ResizePlayer(Widget item, OverlayWidgetWindow host, bool expanded)
+    {
+        if (_ending || host != item.Host) return;
+        var current = new Vector(host.Left - _area.Left, host.Top - _area.Top);
+        if (expanded) item.CompactOffset = current;
+        var rect = PlayerBounds(_area, _area.TopLeft + (item.CompactOffset ?? current), expanded);
+        host.Place(_area, rect.TopLeft, rect.Size);
+        if (!expanded) item.CompactOffset = null;
+        Remember(item);
+    }
+
     private void PlaceHost(Widget item, OverlayWidgetWindow host)
     {
         var point = _layout.Get(item.Id) is { } saved ? new Point(_area.Left + saved.X, _area.Top + saved.Y) : DefaultPoint(item);
+        if (host.Body.Content is OverlayMusicControl music)
+        {
+            var rect = PlayerBounds(_area, point, music.IsExpanded);
+            item.CompactOffset = music.IsExpanded ? point - _area.TopLeft : null;
+            host.Place(_area, rect.TopLeft, rect.Size);
+            return;
+        }
         host.Place(_area, point, new Size(item.Size.Width, Math.Min(item.Size.Height, Math.Max(100, _area.Height - 100))));
     }
     private void ArrangeArea(Rect area, bool reset = false)
     {
         _area = area;
-        Width = Math.Min(480, area.Width);
-        Height = Math.Min(60, area.Height);
+        Width = Math.Min(ToolbarWidth - (_gameId == 0 ? 0 : 26), area.Width);
+        Height = Math.Min(ToolbarHeight, area.Height);
         var saved = reset ? null : _layout.Get("Hub");
         var pos = Fit(area, area.Left + (saved?.X ?? (area.Width - Width) / 2), area.Top + (saved?.Y ?? 16), Width, Height);
         Left = pos.X;
@@ -374,6 +485,7 @@ public partial class GameOverlayWindow
     private void OpenHub()
     {
         if (_ending) return;
+        _directPlayer = false;
         _hubOpen = true;
         SetVisible(this, true);
         ShowWidgets();
@@ -499,6 +611,7 @@ public partial class GameOverlayWindow
     {
         _ending = true;
         _focus.Stop();
+        _minute.Stop();
         FlushLayout();
         if (_source is { IsDisposed: false })
         {
@@ -512,6 +625,10 @@ public partial class GameOverlayWindow
     }
     [StructLayout(LayoutKind.Sequential)] private struct NativePoint { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)] private struct NativeRect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int width, int height);
+    [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr hwnd, IntPtr region, bool redraw);
+    [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr handle);
     [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr hwnd, out NativeRect rect);
     [DllImport("user32.dll")] private static extern bool ClientToScreen(IntPtr hwnd, ref NativePoint point);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();

@@ -33,7 +33,7 @@ namespace Bloxstrap.Utility
             _changed.Add(id);
         }
 
-        private static bool IsKnown(string id) => id is "Hub" or "Music" or "Browser" or "Ball" or "Clock" or "Timer";
+        private static bool IsKnown(string id) => id is "Hub" or "Music" or "Browser" or "Ball" or "Clock" or "Timer" or "Volume";
 
         private static OverlayEntry? Normalize(OverlayEntry? entry)
         {
@@ -53,7 +53,7 @@ namespace Bloxstrap.Utility
             try
             {
                 using var stream = File.OpenRead(path);
-                // 六个窗口仅需几百字节，不把异常大文件读入内存。
+                // 布局仅需几百字节，不把异常大文件读入内存。
                 if (stream.Length > 64 * 1024)
                 {
                     damaged = true;

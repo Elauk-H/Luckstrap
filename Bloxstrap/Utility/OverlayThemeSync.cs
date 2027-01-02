@@ -94,20 +94,23 @@ namespace Bloxstrap.Utility
         }
 
         internal sealed record Appearance(Theme? Theme, string? ThemeStyle, string? AccentColor,
-            BackdropMode? BackdropMode, int? GlassTintPercent, int? GlassCardPercent)
+            BackdropMode? BackdropMode, int? GlassTintPercent, int? GlassCardPercent, bool? AutoDayNight)
         {
             internal bool ApplyTo(Settings current)
             {
+                bool automatic = AutoDayNight ?? current.AutoDayNight;
                 var theme = Theme is { } t && Enum.IsDefined(t) ? t : current.Theme;
                 var mode = BackdropMode is { } m && Enum.IsDefined(m) ? m : current.BackdropMode;
                 string style = ThemeStyle ?? current.ThemeStyle;
                 string accent = AccentColor ?? current.AccentColor;
                 int tint = GlassTintPercent is { } a ? Math.Clamp(a, 0, 100) : current.GlassTintPercent;
                 int card = GlassCardPercent is { } b ? Math.Clamp(b, 0, 100) : current.GlassCardPercent;
-                if (current.Theme == theme && current.BackdropMode == mode && current.ThemeStyle == style &&
-                    current.AccentColor == accent && current.GlassTintPercent == tint && current.GlassCardPercent == card)
+                if (current.AutoDayNight == automatic && current.Theme == theme && current.BackdropMode == mode &&
+                    current.ThemeStyle == style && current.AccentColor == accent &&
+                    current.GlassTintPercent == tint && current.GlassCardPercent == card)
                     return false;
 
+                current.AutoDayNight = automatic;
                 current.Theme = theme;
                 current.ThemeStyle = style;
                 current.AccentColor = accent;
