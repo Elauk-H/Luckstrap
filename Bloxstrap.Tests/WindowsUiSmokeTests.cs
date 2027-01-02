@@ -250,7 +250,6 @@ namespace Bloxstrap.Tests
                     VerifyMusicPlayer(process, mini: true);
                     if (PackageDir is not null) CaptureWindow(process, "11-music-mini-dark", "MusicExpand");
                     Press("MusicExpand");
-                    if (PackageDir is not null) CaptureWindow(process, "11-view-transition", "MiniTrackTitle");
                     VerifyMusicPlayer(process, mini: false);
                     ValuePattern CloudQuery()
                     {
@@ -608,7 +607,9 @@ namespace Bloxstrap.Tests
             Assert.True(FindById(player, "MusicSeek") is { Current.IsOffscreen: false, Current.IsEnabled: false } seek &&
                 seek.Current.ControlType == ControlType.Slider, "空队列应显示禁用的进度条");
             Assert.True(FindById(player, "MusicToggle") is { Current.IsOffscreen: false, Current.IsEnabled: false }, "空队列应显示禁用的播放按钮");
-            WaitFor(process, "播放器音量", _ => FindById(player, "MusicVolume"));
+            var volume = WaitFor(process, "播放器音量", _ => FindById(player, "MusicVolume"));
+            Assert.True(player.Current.BoundingRectangle.Contains(volume.Current.BoundingRectangle),
+                "Player controls must remain inside the actual native window after switching views");
         }
 
         // Drive the published Chinese app, not the WPF views in the test process.
@@ -781,7 +782,6 @@ namespace Bloxstrap.Tests
                 Assert.Contains("Luckstrap", window.Current.Name);
                 AssertOverlaySize(window, 330, 38);
             }
-            else if (controlId == "MiniTrackTitle") Console.WriteLine($"Transition host: {bounds}");
             else if (controlId is "MusicCollapse" or "KeepMusic") AssertOverlaySize(window, 640, 460);
             else if (controlId == "MusicExpand") AssertOverlaySize(window, 332, 176);
             else if (controlId == "BrowserAddress") Assert.InRange(bounds.Width, 500, 1100);

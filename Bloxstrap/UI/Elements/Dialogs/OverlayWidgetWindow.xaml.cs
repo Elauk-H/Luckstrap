@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 
 namespace Bloxstrap.UI.Elements.Dialogs;
 
@@ -52,7 +54,25 @@ public partial class OverlayWidgetWindow
         var pt = GameOverlayWindow.Fit(bounds, desired.X, desired.Y, Width, Height);
         Left = pt.X;
         Top = pt.Y;
+        // The non-resizable chrome can keep the original HWND bounds even when
+        // WPF has accepted a new Width and Height. Synchronize our own HWND only.
+        if (!IsLoaded || !IsVisible || PresentationSource.FromVisual(this) is not HwndSource { CompositionTarget: { } target } source) return;
+        var device = target.TransformToDevice;
+        var pixels = device.Transform(new Vector(Width, Height));
+        int w = (int)Math.Round(pixels.X), h = (int)Math.Round(pixels.Y);
+        if (w <= 0 || h <= 0 || !GetWindowRect(source.Handle, out var native)) return;
+        if (Math.Abs(native.Right - native.Left - w) <= 1 && Math.Abs(native.Bottom - native.Top - h) <= 1) return;
+        const uint noMove = 0x0002, noZOrder = 0x0004, noActivate = 0x0010;
+        if (!SetWindowPos(source.Handle, IntPtr.Zero, 0, 0, w, h, noMove | noZOrder | noActivate))
+            App.Logger.WriteLine(nameof(OverlayWidgetWindow), $"Could not resize floating window: {Marshal.GetLastWin32Error()}");
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeBounds { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hwnd, out NativeBounds rect);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
 
     private void DragHeader(object sender, MouseButtonEventArgs e)
     {
