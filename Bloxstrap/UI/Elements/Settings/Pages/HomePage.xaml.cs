@@ -16,7 +16,7 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         public HomePage()
         {
             InitializeComponent();
-            PreviewGameOverlay.Content = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "游戏悬浮窗" : "Game overlay";
+            PreviewGameOverlay.Content = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "游戏主控" : "Game controls";
             StudioPage.ObserveInstallation(this, RefreshStudio);
             Unloaded += (_, _) => ++_recentGeneration;
             Loaded += (_, _) =>

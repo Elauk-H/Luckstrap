@@ -1,120 +1,92 @@
-<Window x:Class="Bloxstrap.UI.Elements.Dialogs.GameOverlayWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:dialogs="clr-namespace:Bloxstrap.UI.Elements.Dialogs"
-        Title="Luckstrap" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True" Width="800" Height="438"
-        WindowStartupLocation="Manual" UseLayoutRounding="True" KeyboardNavigation.TabNavigation="Cycle"
-        PreviewKeyDown="OnKey" Foreground="#F3F8FF" FontFamily="Segoe UI, Microsoft YaHei UI">
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="VisibleIf" />
-        <Style x:Key="Action" TargetType="Button">
-            <Setter Property="Background" Value="#253442" />
-            <Setter Property="Foreground" Value="#EDF5F9" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Padding" Value="16,9" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Frame" CornerRadius="9" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderBrush="Transparent" BorderThickness="1">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#82E9D2" /></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="White" /></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value="0.68" /></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="Widget" TargetType="CheckBox">
-            <Setter Property="Margin" Value="0,0,8,0" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Foreground" Value="#C4D6E2" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Pill" Background="#1D2B38" BorderThickness="1" BorderBrush="Transparent" CornerRadius="16" Padding="12,6">
-                            <StackPanel Orientation="Horizontal">
-                                <Path x:Name="Mark" Stroke="{TemplateBinding Foreground}" Data="M0,5 H10 M5,0 V10" StrokeThickness="1.6" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                <ContentPresenter />
-                            </StackPanel>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Mark" Property="Data" Value="M0,5 L4,9 L11,1" />
-                                <Setter TargetName="Pill" Property="Background" Value="#193D3C" />
-                                <Setter Property="Foreground" Value="#86F4D5" />
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="#69D7BE" /></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="White" /></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
-        <Border Width="782" Height="420" CornerRadius="24" Padding="24,18,24,17" Background="#FA0E1720" BorderThickness="1" BorderBrush="#46596C">
-            <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" x:Name="CloseGameOverlay" Click="Dismiss_Click" Style="{StaticResource Action}" Padding="12,10">
-                        <Path Data="M0,0 L12,12 M0,12 L12,0" Stroke="#E8F1F6" StrokeThickness="1.6" />
-                    </Button>
-                    <Border DockPanel.Dock="Right" Margin="10,0,12,0" Padding="10,4" Background="#1D2A35" CornerRadius="7" VerticalAlignment="Center">
-                        <TextBlock x:Name="Shortcut" Text="Shift + ~" FontSize="12" Foreground="#DAE9F1" />
-                    </Border>
-                    <StackPanel Orientation="Horizontal" Background="Transparent" MouseLeftButtonDown="MoveWindow">
-                        <Path Data="M1,3 L1,18 L13,18 M7,1 L7,12 L18,12" Stroke="#75E6C9" StrokeLineJoin="Round" StrokeThickness="3" VerticalAlignment="Center" />
-                        <TextBlock Text="Luckstrap" Margin="10,0,14,0" FontSize="18" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
-                        <TextBlock x:Name="WindowLabel" FontSize="13" Foreground="#B3C7D4" VerticalAlignment="Center" />
-                    </StackPanel>
-                </DockPanel>
-                <Grid Grid.Row="1" Margin="0,18,0,16">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <Border x:Name="MusicPanel" CornerRadius="16" Padding="6" Background="#17232D"
-                            Visibility="{Binding IsChecked, ElementName=MusicWidget, Converter={StaticResource VisibleIf}}">
-                        <dialogs:OverlayMusicControl x:Name="Music" />
-                    </Border>
-                    <Border x:Name="EmptyMusic" Visibility="Collapsed" Background="#17232D" CornerRadius="16" Padding="24">
-                        <Button Click="AddMusicWidget" Style="{StaticResource Action}" VerticalAlignment="Center" HorizontalAlignment="Center" x:Name="ShowMusic" />
-                    </Border>
-                    <StackPanel Grid.Column="1" Width="244" Margin="14,0,0,0" x:Name="TimeColumn">
-                        <Border CornerRadius="16" Height="124" Padding="17,15" x:Name="ClockCard"
-                                Visibility="{Binding IsChecked, ElementName=ClockWidget, Converter={StaticResource VisibleIf}}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#16453F" Offset="0" /><GradientStop Color="#1B303F" Offset="1" /></LinearGradientBrush>
-                            </Border.Background>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="OverlayDate" Foreground="#9DE5D7" FontSize="14" />
-                                <TextBlock x:Name="OverlayClock" Foreground="White" FontSize="41" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
-                            </StackPanel>
-                        </Border>
-                        <Border CornerRadius="16" Margin="0,12,0,0" Background="#192631" Padding="17,13" x:Name="TimerCard"
-                                Visibility="{Binding IsChecked, ElementName=TimerWidget, Converter={StaticResource VisibleIf}}">
-                            <StackPanel>
-                                <TextBlock x:Name="TimerTitle" FontSize="13" Foreground="#B9CDDA" />
-                                <TextBlock x:Name="TimerValue" FontSize="27" Text="00:00:00" Margin="0,2,0,9" FontWeight="SemiBold" Foreground="White" Typography.NumeralAlignment="Tabular" />
-                                <UniformGrid Columns="2">
-                                    <Button Style="{StaticResource Action}" x:Name="TimerStart" Click="ToggleTimer" Background="#7CE9CC" Foreground="#0A2825" Margin="0,0,5,0" />
-                                    <Button Style="{StaticResource Action}" x:Name="TimerReset" Click="ResetTimer" Margin="5,0,0,0" />
-                                </UniformGrid>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </Grid>
-                <DockPanel Grid.Row="2">
-                    <TextBlock x:Name="WidgetLabel" VerticalAlignment="Center" FontSize="13" Foreground="#B9CDDA" Margin="0,0,14,0" />
-                    <CheckBox Style="{StaticResource Widget}" x:Name="MusicWidget" IsChecked="True" Checked="WidgetsChanged" Unchecked="WidgetsChanged" />
-                    <CheckBox Style="{StaticResource Widget}" x:Name="ClockWidget" IsChecked="True" Checked="WidgetsChanged" Unchecked="WidgetsChanged" />
-                    <CheckBox Style="{StaticResource Widget}" x:Name="TimerWidget" IsChecked="True" Checked="WidgetsChanged" Unchecked="WidgetsChanged" />
-                    <TextBlock x:Name="Footer" Foreground="#A8BDC9" FontSize="12" VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" />
-                </DockPanel>
-            </Grid>
-        </Border>
-    </Viewbox>
-</Window>
+<base:WpfUiWindow x:Class="Bloxstrap.UI.Elements.Dialogs.GameOverlayWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:base="clr-namespace:Bloxstrap.UI.Elements.Base" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:dialogs="clr-namespace:Bloxstrap.UI.Elements.Dialogs"
+ Title="Luckstrap" Width="820" Height="480" MinWidth="0" MinHeight="0" ShowInTaskbar="False" Topmost="True"
+ WindowStartupLocation="Manual" ExtendsContentIntoTitleBar="True" WindowBackdropType="Disable" ResizeMode="NoResize"
+ FontFamily="{StaticResource AppFontFamily}" Background="{ui:ThemeResource ApplicationBackgroundBrush}"
+ KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="OnKey" UseLayoutRounding="True">
+ <base:WpfUiWindow.Resources>
+  <Style TargetType="CheckBox" x:Key="Tool">
+   <Setter Property="FontSize" Value="13"/><Setter Property="Height" Value="34"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Foreground" Value="{DynamicResource LsText2}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <Border x:Name="Box" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="7,0">
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Ellipse x:Name="Led" Width="7" Height="7" Stroke="{DynamicResource LsText3}" HorizontalAlignment="Left"/>
+      <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+     </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Led" Property="Fill" Value="{DynamicResource SystemAccentColorPrimaryBrush}"/><Setter TargetName="Led" Property="Stroke" Value="{DynamicResource SystemAccentColorPrimaryBrush}"/><Setter Property="Foreground" Value="{DynamicResource LsText1}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{DynamicResource LsInsetBg}"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox" x:Key="Pin">
+   <Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+     <Border x:Name="Box" Background="Transparent" CornerRadius="6" BorderBrush="Transparent" BorderThickness="1">
+      <Path x:Name="Icon" Data="M5,1 H13 M6,1 L6,7 L3,10 V11 H15 V10 L12,7 V1 M9,11 V17" Stroke="{DynamicResource LsText3}" StrokeThickness="1.45" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="{DynamicResource SystemAccentColorPrimaryBrush}"/><Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource LsText2}"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource LsText1}"/></Trigger>
+     </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.32"/></Trigger></Style.Triggers>
+  </Style>
+ </base:WpfUiWindow.Resources>
+ <Grid x:Name="OverlayRoot">
+  <Grid Margin="20,10,20,18">
+   <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" x:Name="CloseGameOverlay" Style="{StaticResource LsCloseButton}" Click="Dismiss_Click"><ui:SymbolIcon Symbol="Dismiss24" FontSize="15"/></Button>
+    <Button DockPanel.Dock="Right" Style="{StaticResource LsGhostButton}" x:Name="HideHub" Click="Hide_Click" Padding="12,5" FontSize="12" Margin="0,5,10,5"/>
+    <Button DockPanel.Dock="Right" x:Name="ResetLayout" Style="{StaticResource LsWinButton}" Click="ResetLayout_Click" Margin="0,0,8,0"><ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="16"/></Button>
+    <StackPanel Orientation="Horizontal" MouseLeftButtonDown="MoveWindow" Background="Transparent">
+     <TextBlock Text="Luckstrap" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource LsText1}"/>
+     <TextBlock x:Name="WindowLabel" Margin="12,1,0,0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource LsText3}"/>
+    </StackPanel>
+   </DockPanel>
+   <Grid Grid.Row="1" Margin="0,11,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="208"/></Grid.ColumnDefinitions>
+    <Border Style="{StaticResource LsCard}" CornerRadius="12" Padding="6,4" Margin="0,0,18,0">
+     <Grid>
+      <ContentControl x:Name="MusicSlot" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"><dialogs:OverlayMusicControl x:Name="Music"/></ContentControl>
+      <Button x:Name="ShowMusic" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Click="ShowMusic_Click" Style="{StaticResource LsGhostButton}" />
+     </Grid>
+    </Border>
+    <Grid Grid.Column="1">
+     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,1,0,6">
+       <DockPanel Margin="8,0,7,5"><TextBlock x:Name="PinLabel" DockPanel.Dock="Right" Foreground="{DynamicResource LsText3}" FontSize="12"/><TextBlock x:Name="WidgetLabel" FontSize="12" Foreground="{DynamicResource LsText3}"/></DockPanel>
+       <DockPanel Margin="0,1"><CheckBox DockPanel.Dock="Right" x:Name="PinMusic" Style="{StaticResource Pin}"/><CheckBox x:Name="MusicWidget" IsChecked="True" Style="{StaticResource Tool}"/></DockPanel>
+       <DockPanel Margin="0,1"><CheckBox DockPanel.Dock="Right" x:Name="PinBrowser" Style="{StaticResource Pin}"/><CheckBox x:Name="BrowserWidget" Style="{StaticResource Tool}"/></DockPanel>
+       <DockPanel Margin="0,1"><CheckBox DockPanel.Dock="Right" x:Name="PinBall" Style="{StaticResource Pin}"/><CheckBox x:Name="BallWidget" Style="{StaticResource Tool}"/></DockPanel>
+       <DockPanel Margin="0,1"><CheckBox DockPanel.Dock="Right" x:Name="PinClock" Style="{StaticResource Pin}"/><CheckBox x:Name="ClockWidget" IsChecked="True" Style="{StaticResource Tool}"/></DockPanel>
+       <DockPanel Margin="0,1"><CheckBox DockPanel.Dock="Right" x:Name="PinTimer" Style="{StaticResource Pin}"/><CheckBox x:Name="TimerWidget" IsChecked="True" Style="{StaticResource Tool}"/></DockPanel>
+      </StackPanel>
+     </ScrollViewer>
+     <StackPanel Grid.Row="1" Margin="7,0,0,0">
+      <ContentControl x:Name="ClockSlot" HorizontalContentAlignment="Stretch">
+       <StackPanel x:Name="ClockBody" Margin="0,5,0,8">
+        <TextBlock x:Name="OverlayDate" Foreground="{DynamicResource LsText3}" FontSize="12"/>
+        <TextBlock x:Name="OverlayClock" FontWeight="SemiBold" FontSize="30" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource LsText1}"/>
+       </StackPanel>
+      </ContentControl>
+      <ContentControl x:Name="TimerSlot" HorizontalContentAlignment="Stretch">
+       <StackPanel x:Name="TimerBody" Margin="0,4,0,0">
+        <TextBlock x:Name="TimerValue" FontSize="20" Foreground="{DynamicResource LsText1}" Typography.NumeralAlignment="Tabular"/>
+        <UniformGrid Columns="2" Margin="0,7,0,0"><Button x:Name="TimerStart" Style="{StaticResource LsPrimaryButton}" Click="ToggleTimer" Padding="6,6" Margin="0,0,4,0"/><Button x:Name="TimerReset" Click="ResetTimer" Padding="6,6" Margin="4,0,0,0" Style="{StaticResource LsGhostButton}"/></UniformGrid>
+       </StackPanel>
+      </ContentControl>
+     </StackPanel>
+    </Grid>
+   </Grid>
+  </Grid>
+ </Grid>
+</base:WpfUiWindow>

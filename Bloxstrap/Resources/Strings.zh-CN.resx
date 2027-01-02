@@ -3110,7 +3110,7 @@ Luckstrap 只在外部修改，不往游戏里注入任何内容。封号一般�
     <value>服务器悬浮球</value>
   </data>
   <data name="Overlay_SettingDescription" xml:space="preserve">
-    <value>显示帧率、延迟和服务器信息。Ctrl + Shift + L 显示或隐藏悬浮球，不影响音乐悬浮窗。</value>
+    <value>进入游戏后默认常驻。Ctrl + Shift + L 显示或隐藏。延迟、地区和重进需要游戏活动跟踪。</value>
   </data>
   <data name="Overlay_Source" xml:space="preserve">
     <value>数据来源：对 Roblox 客户端日志中的服务器地址进行 ICMP 往返测量。</value>

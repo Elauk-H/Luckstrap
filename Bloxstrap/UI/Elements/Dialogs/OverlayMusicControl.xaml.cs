@@ -1,13 +1,18 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
+using Bloxstrap.Integrations;
 using Microsoft.Win32;
 
 namespace Bloxstrap.UI.Elements.Dialogs
 {
     public partial class OverlayMusicControl : UserControl, IDisposable
     {
+        internal event Action<Uri>? OpenInBrowser;
+
+        private CancellationTokenSource? _search;
         private readonly OverlayMusicQueue _queue = new();
         private MediaPlayer? _player;
         private bool _disposed, _syncingQueue;
@@ -17,6 +22,20 @@ namespace Bloxstrap.UI.Elements.Dialogs
         public OverlayMusicControl()
         {
             InitializeComponent();
+            CloudSource.Content = Local("网易云音乐", "NetEase Music");
+            LocalSource.Content = Local("本地音乐", "Local music");
+            CloudSearch.Content = Local("搜索", "Search");
+            WebSearch.Content = Local("在网易云网页版搜索", "Search on NetEase Music");
+            QueryHint.Text = Local("搜索歌曲或歌手", "Search by song or artist");
+            LabelControl(CloudQuery, QueryHint.Text);
+            AutomationProperties.SetName(CloudResults, Local("搜索结果，按回车打开歌曲网页", "Results. Press Enter to open the song page."));
+            CloudQuery.TextChanged += (_, _) => ResetSearch();
+            CloudPanel.IsVisibleChanged += (_, _) =>
+            {
+                if (!CloudPanel.IsVisible && _search is not null) ResetSearch();
+            };
+            ResetSearch();
+
             AddLabel.Text = Local("添加", "Add");
             QueueHint.Text = Local("添加本地歌曲，开始播放", "Add local tracks to get started");
             LabelControl(MusicQueueList, Local("播放列表", "Playlist"));
@@ -26,6 +45,99 @@ namespace Bloxstrap.UI.Elements.Dialogs
             LabelControl(NextButton, Local("下一首", "Next track"));
             LabelControl(MusicVolume, Local("音乐音量", "Music volume"));
             Refresh();
+        }
+
+        private void Source_Click(object sender, RoutedEventArgs e)
+        {
+            bool cloud = sender == CloudSource;
+            CloudSource.Tag = cloud ? "Active" : null;
+            LocalSource.Tag = cloud ? null : "Active";
+            CloudPanel.Visibility = cloud ? Visibility.Visible : Visibility.Collapsed;
+            LocalPanel.Visibility = cloud ? Visibility.Collapsed : Visibility.Visible;
+            if (cloud) CloudQuery.Focus();
+        }
+
+        private void ShowNotice(string text, bool offerWebSearch = false)
+        {
+            CloudResults.ItemsSource = null;
+            SearchNotice.Visibility = Visibility.Visible;
+            SearchStatus.Text = text;
+            WebSearch.Visibility = offerWebSearch ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void ResetSearch()
+        {
+            var previous = _search;
+            _search = null;
+            previous?.Cancel();
+            QueryHint.Visibility = CloudQuery.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            CloudSearch.IsEnabled = !string.IsNullOrWhiteSpace(CloudQuery.Text);
+            ShowNotice(Local("按回车搜索，点击结果打开网易云歌曲页。",
+                "Press Enter to search. Select a result to open its NetEase page."));
+        }
+
+        private async void Query_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            if (!e.IsRepeat) await SearchAsync();
+        }
+
+        private async void Search_Click(object sender, RoutedEventArgs e) => await SearchAsync();
+
+        private async Task SearchAsync()
+        {
+            if (_disposed || !CloudPanel.IsVisible || !CloudSearch.IsEnabled) return;
+            using var request = new CancellationTokenSource();
+            _search = request;
+            CloudSearch.IsEnabled = false;
+            ShowNotice(Local("正在搜索…", "Searching…"));
+            try
+            {
+                var songs = await CloudMusicSearch.SearchAsync(CloudQuery.Text, request.Token);
+                if (_search != request) return;
+                if (songs.Count == 0)
+                {
+                    ShowNotice(Local("没找到歌曲，试试其他关键词。", "No songs found. Try another keyword."), true);
+                    return;
+                }
+                SearchNotice.Visibility = Visibility.Collapsed;
+                CloudResults.ItemsSource = songs;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException)
+            {
+                if (_search == request)
+                    ShowNotice(Local("搜索失败，请重试或改用网页版。", "Search failed. Retry or search on the web."), true);
+            }
+            finally
+            {
+                // 旧请求结束时，不能覆盖新搜索的状态。
+                if (_search == request)
+                {
+                    _search = null;
+                    CloudSearch.IsEnabled = true;
+                }
+            }
+        }
+
+        private void Result_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (!_disposed && e.OriginalSource is DependencyObject target &&
+                ItemsControl.ContainerFromElement(CloudResults, target) is ListBoxItem { Content: CloudSong song, IsSelected: true })
+                OpenInBrowser?.Invoke(song.Page);
+        }
+
+        private void Result_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (_disposed || e.Key != Key.Enter || CloudResults.SelectedItem is not CloudSong song) return;
+            e.Handled = true;
+            if (!e.IsRepeat) OpenInBrowser?.Invoke(song.Page);
+        }
+
+        private void WebSearch_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_disposed && !string.IsNullOrWhiteSpace(CloudQuery.Text))
+                OpenInBrowser?.Invoke(CloudMusicSearch.WebSearchUri(CloudQuery.Text));
         }
 
         private static void LabelControl(Control control, string label)
@@ -182,6 +294,8 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             if (_disposed) return;
             _disposed = true;
+            OpenInBrowser = null;
+            ResetSearch();
             ClosePlayer();
             _queue.Clear();
             Refresh();

@@ -1,28 +1,29 @@
 <UserControl x:Class="Bloxstrap.UI.Elements.Dialogs.OverlayMusicControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Focusable="False" UseLayoutRounding="True">
+             Focusable="False" UseLayoutRounding="True" Foreground="{DynamicResource LsText1}">
     <UserControl.Resources>
-        <SolidColorBrush x:Key="MusicAccent" Color="#63DFC4" />
         <Style x:Key="MusicButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Width" Value="32" />
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="Padding" Value="0" />
             <Setter Property="Height" Value="32" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="#263541" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
+            <Setter Property="Background" Value="{DynamicResource LsInsetBg}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Frame" CornerRadius="9" Background="{TemplateBinding Background}"
-                                BorderThickness="2" BorderBrush="Transparent">
+                        <Border x:Name="Frame" CornerRadius="6" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource MusicAccent}" />
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource LsText3}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Frame" Property="BorderBrush" Value="White" />
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource LsText1}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Frame" Property="Opacity" Value="0.7" />
@@ -35,9 +36,143 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="MusicSource" TargetType="Button" BasedOn="{StaticResource MusicButton}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource LsText2}" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="Active">
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="MusicList" TargetType="ListBox">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Row" CornerRadius="5" BorderThickness="1" BorderBrush="Transparent"
+                                            Background="Transparent" Padding="10,8">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource LsCardBg}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource LsCardBg}" />
+                                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource LsText1}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
-    <Border Background="#17232D" CornerRadius="12" Padding="12,10">
-        <Grid>
+    <Grid Margin="12,8,12,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <Grid>
+                <Button x:Name="CloudSource" AutomationProperties.AutomationId="CloudSource" Tag="Active"
+                        Style="{StaticResource MusicSource}" Click="Source_Click" />
+                <Border Height="2" Margin="6,0" VerticalAlignment="Bottom" IsHitTestVisible="False"
+                        Background="{DynamicResource SystemAccentColorPrimaryBrush}" Visibility="{Binding Visibility, ElementName=CloudPanel}" />
+            </Grid>
+            <Grid Margin="10,0,0,0">
+                <Button x:Name="LocalSource" AutomationProperties.AutomationId="LocalSource"
+                        Style="{StaticResource MusicSource}" Click="Source_Click" />
+                <Border Height="2" Margin="6,0" VerticalAlignment="Bottom" IsHitTestVisible="False"
+                        Background="{DynamicResource SystemAccentColorPrimaryBrush}" Visibility="{Binding Visibility, ElementName=LocalPanel}" />
+            </Grid>
+        </StackPanel>
+
+        <Grid x:Name="CloudPanel" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="CloudQuery" AutomationProperties.AutomationId="CloudQuery" MaxLength="120"
+                         Height="36" FontSize="14" VerticalContentAlignment="Center" Padding="10,0"
+                         Foreground="{DynamicResource LsText1}" CaretBrush="{DynamicResource LsText1}"
+                         Background="{DynamicResource LsInsetBg}" BorderBrush="{DynamicResource LsCardBorder}"
+                         PreviewKeyDown="Query_KeyDown">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border x:Name="Box" Background="{TemplateBinding Background}" BorderThickness="1"
+                                    BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="6">
+                                <ScrollViewer x:Name="PART_ContentHost" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+                <TextBlock x:Name="QueryHint" Margin="11,0" VerticalAlignment="Center" Foreground="{DynamicResource LsText3}"
+                           TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+                <Button Grid.Column="1" x:Name="CloudSearch" AutomationProperties.AutomationId="CloudSearch"
+                        Style="{StaticResource MusicButton}" Height="36" Padding="18,0" Margin="8,0,0,0" FontWeight="SemiBold"
+                        Background="{DynamicResource SystemAccentColorPrimaryBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                        IsEnabled="False" Click="Search_Click" />
+            </Grid>
+            <Grid Grid.Row="1" Margin="0,12,0,0">
+                <ListBox x:Name="CloudResults" AutomationProperties.AutomationId="CloudResults" Style="{StaticResource MusicList}"
+                         PreviewMouseLeftButtonUp="Result_Click" PreviewKeyDown="Result_KeyDown">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Title}" ToolTip="{Binding Album}" FontSize="14" Foreground="{DynamicResource LsText1}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding Artists}" ToolTip="{Binding Artists}" FontSize="13" Margin="12,0"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource LsText2}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2" Text="{Binding Duration}" FontSize="12" Typography.NumeralAlignment="Tabular"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource LsText3}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel x:Name="SearchNotice" VerticalAlignment="Center">
+                    <TextBlock x:Name="SearchStatus" AutomationProperties.LiveSetting="Polite" FontSize="13"
+                               Foreground="{DynamicResource LsText2}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <Button x:Name="WebSearch" AutomationProperties.AutomationId="CloudWebSearch" Visibility="Collapsed"
+                            Style="{StaticResource MusicButton}" Margin="0,12,0,0" Padding="12,0" HorizontalAlignment="Center"
+                            Click="WebSearch_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="LocalPanel" Grid.Row="1" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -50,56 +185,42 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
-                    <TextBlock x:Name="Heading" Foreground="{StaticResource MusicAccent}" FontSize="12"
+                    <TextBlock x:Name="Heading" Foreground="{DynamicResource LsText2}" FontSize="12"
                                FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock x:Name="TrackTitle" Margin="0,3,0,0" Foreground="White" FontSize="13"
+                    <TextBlock x:Name="TrackTitle" Margin="0,3,0,0" Foreground="{DynamicResource LsText1}" FontSize="14"
                                TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
                 <Button Grid.Column="1" x:Name="AddButton" AutomationProperties.AutomationId="MusicAdd"
                         Width="62" Style="{StaticResource MusicButton}" Click="Add_Click">
                     <StackPanel Orientation="Horizontal">
-                        <Path Stroke="{StaticResource MusicAccent}" StrokeThickness="1.8" VerticalAlignment="Center"
+                        <Path Stroke="{DynamicResource LsText1}" StrokeThickness="1.8" VerticalAlignment="Center"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,6 H11 M6,1 V11" />
-                        <TextBlock x:Name="AddLabel" Margin="5,0,0,0" FontSize="12" Foreground="White" />
+                        <TextBlock x:Name="AddLabel" Margin="5,0,0,0" FontSize="12" Foreground="{DynamicResource LsText1}" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="2" x:Name="ClearButton" AutomationProperties.AutomationId="MusicClear"
                         Style="{StaticResource MusicButton}" Margin="6,0,0,0" Click="Clear_Click">
-                    <Path Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round"
+                    <Path Stroke="{DynamicResource LsText1}" StrokeThickness="1.5" StrokeLineJoin="Round"
                           Data="M0,3 H16 M5,3 V1 H11 V3 M2,3 L3,15 H13 L14,3 M6,6 V12 M10,6 V12" />
                 </Button>
             </Grid>
-            <Grid Grid.Row="1" Margin="0,14,0,13">
-                <Border Background="#101C26" CornerRadius="11" Padding="6">
-                    <ListBox x:Name="MusicQueueList" Background="Transparent" Foreground="#D9E8F2" BorderThickness="0"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="ChooseTrack">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Foreground" Value="#D4E3ED" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="Row" CornerRadius="7" Background="Transparent" Padding="12,7">
-                                                <TextBlock Text="{Binding}" Foreground="{TemplateBinding Foreground}" TextTrimming="CharacterEllipsis" />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#203644" /></Trigger>
-                                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#1F4240" /><Setter Property="Foreground" Value="#8BEFD3" /></Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
+            <Grid Grid.Row="1" Margin="0,12">
+                <Border Background="{DynamicResource LsInsetBg}" CornerRadius="8" Padding="4">
+                    <ListBox x:Name="MusicQueueList" AutomationProperties.AutomationId="MusicQueueList"
+                             Style="{StaticResource MusicList}" SelectionChanged="ChooseTrack">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Foreground="{DynamicResource LsText1}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
                     </ListBox>
                 </Border>
                 <StackPanel x:Name="EmptyQueue" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
-                    <Path HorizontalAlignment="Center" Stroke="#80DCC1" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0,14 V24 M7,8 V30 M14,13 V25 M21,1 V37 M28,10 V28 M35,6 V32 M42,13 V25 M49,10 V28 M56,15 V23" />
-                    <TextBlock x:Name="QueueHint" FontSize="13" Margin="0,10,0,5" TextAlignment="Center" Foreground="#D6E5ED" />
-                    <TextBlock Text="MP3   ·   WAV   ·   FLAC   ·   M4A" Foreground="#9EB4C1" TextAlignment="Center" FontSize="11" />
+                    <TextBlock x:Name="QueueHint" FontSize="13" Margin="0,0,0,5" TextAlignment="Center" Foreground="{DynamicResource LsText2}" />
+                    <TextBlock Text="MP3   ·   WAV   ·   FLAC   ·   M4A" Foreground="{DynamicResource LsText3}" TextAlignment="Center" FontSize="12" />
                 </StackPanel>
             </Grid>
-            <Grid Grid.Row="2" Margin="0,2,0,0">
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -109,30 +230,30 @@
                 <StackPanel Orientation="Horizontal">
                     <Button x:Name="PreviousButton" AutomationProperties.AutomationId="MusicPrevious"
                             Style="{StaticResource MusicButton}" Click="Previous_Click">
-                        <Path Fill="White" Data="M0,0 H2 V14 H0 Z M14,0 L3,7 L14,14 Z" />
+                        <Path Fill="{DynamicResource LsText1}" Data="M0,0 H2 V14 H0 Z M14,0 L3,7 L14,14 Z" />
                     </Button>
                     <Button x:Name="ToggleButton" AutomationProperties.AutomationId="MusicToggle"
                             Style="{StaticResource MusicButton}" Width="36" Height="36" Margin="6,0"
-                            Background="{StaticResource MusicAccent}" Click="Toggle_Click">
+                            Background="{DynamicResource SystemAccentColorPrimaryBrush}" Click="Toggle_Click">
                         <Grid>
-                            <Path x:Name="PlayIcon" Margin="2,0,0,0" Fill="#0D2624" Data="M0,0 L13,8 L0,16 Z" />
-                            <Path x:Name="PauseIcon" Fill="#0D2624" Data="M0,0 H5 V16 H0 Z M9,0 H14 V16 H9 Z" />
+                            <Path x:Name="PlayIcon" Margin="2,0,0,0" Fill="{DynamicResource TextOnAccentFillColorPrimaryBrush}" Data="M0,0 L13,8 L0,16 Z" />
+                            <Path x:Name="PauseIcon" Fill="{DynamicResource TextOnAccentFillColorPrimaryBrush}" Data="M0,0 H5 V16 H0 Z M9,0 H14 V16 H9 Z" />
                         </Grid>
                     </Button>
                     <Button x:Name="NextButton" AutomationProperties.AutomationId="MusicNext"
                             Style="{StaticResource MusicButton}" Click="Next_Click">
-                        <Path Fill="White" Data="M12,0 H14 V14 H12 Z M0,0 L11,7 L0,14 Z" />
+                        <Path Fill="{DynamicResource LsText1}" Data="M12,0 H14 V14 H12 Z M0,0 L11,7 L0,14 Z" />
                     </Button>
                 </StackPanel>
-                <Path Grid.Column="1" Stroke="#D8E6EF" StrokeThickness="1.5" StrokeLineJoin="Round"
+                <Path Grid.Column="1" Stroke="{DynamicResource LsText2}" StrokeThickness="1.5" StrokeLineJoin="Round"
                       VerticalAlignment="Center" Margin="14,0,6,0" Data="M1,5 H4 L9,1 V15 L4,11 H1 Z M12,4 Q16,8 12,12" />
                 <Slider Grid.Column="2" x:Name="MusicVolume" AutomationProperties.AutomationId="MusicVolume"
                         VerticalAlignment="Center" Minimum="0" Maximum="100" Value="50" SmallChange="1" LargeChange="10"
                         IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1"
-                        Foreground="{StaticResource MusicAccent}" ValueChanged="Volume_Changed" />
+                        Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" ValueChanged="Volume_Changed" />
                 <TextBlock Grid.Column="3" Width="38" TextAlignment="Right" VerticalAlignment="Center" FontSize="12"
-                           Foreground="#D8E6EF" Text="{Binding ElementName=MusicVolume, Path=Value, StringFormat={}{0:0}%}" />
+                           Foreground="{DynamicResource LsText2}" Text="{Binding ElementName=MusicVolume, Path=Value, StringFormat={}{0:0}%}" />
             </Grid>
         </Grid>
-    </Border>
+    </Grid>
 </UserControl>

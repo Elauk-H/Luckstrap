@@ -167,6 +167,7 @@ namespace Bloxstrap.Tests
                 using (var key = Registry.CurrentUser.CreateSubKey(App.UninstallKey))
                     key.SetValue("InstallLocation", directory);
 
+                static void Invoke(AutomationElement button) => Assert.IsType<InvokePattern>(button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
                 using var process = StartLauncher(PackageDir is null ? null : Path.Combine(directory, "Luckstrap.exe"));
                 try
                 {
@@ -191,7 +192,6 @@ namespace Bloxstrap.Tests
                         }
                         return null;
                     }
-                    void Invoke(AutomationElement button) => Assert.IsType<InvokePattern>(button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
                     foreach (var id in new[] { "QuickLibrary", "QuickServers", "QuickCustomProfiles" })
                         WaitFor(process, id, w => FindById(w, id));
                     var preview = WaitFor(process, "preview button", w => FindById(w, "PreviewOverlayButton"));
@@ -212,36 +212,89 @@ namespace Bloxstrap.Tests
                     Assert.NotNull(apply);
                     Assert.False(apply.Current.IsEnabled);
                     Invoke(WaitFor(process, "preview mute", _ => PreviewControl("MuteButton")));
-                    if (PackageDir is not null) CaptureWindow(process, "10-overlay", true);
+                    if (PackageDir is not null) CaptureWindow(process, "10-overlay", "CollapseButton");
                     Assert.Equal(beforePreview, File.ReadAllBytes(settingsFile));
+                    Assert.Null(PreviewControl("CloudQuery"));
                     Assert.Null(PreviewControl("MusicAdd"));
                     Assert.Null(PreviewControl("ToolsTab"));
                     Invoke(collapse);
                     var ball = WaitFor(process, "latency ball", _ => PreviewControl("LatencyBall"));
-                    if (PackageDir is not null) CaptureWindow(process, "12-ball", true);
+                    if (PackageDir is not null) CaptureWindow(process, "12-ball", "LatencyBall");
                     Invoke(ball);
                     WaitFor(process, "frame cap retained", _ => PreviewControl("CapValue") is { Current.Name: "144 FPS" } label ? label : null);
                     Invoke(WaitFor(process, "preview close", _ => PreviewControl("DismissOverlay")));
                     var standalone = WaitFor(process, "game overlay without ball", w => PreviewControl("DismissOverlay") is null && PreviewControl("LatencyBall") is null ? FindById(w, "PreviewGameOverlay") : null);
                     Invoke(standalone);
                     WaitFor(process, "clock", _ => PreviewControl("OverlayClock") is { } t && t.Current.Name.Contains(':') ? t : null);
-                    WaitFor(process, "music picker", _ => PreviewControl("MusicAdd"));
-                    Assert.False(PreviewControl("MusicToggle")!.Current.IsEnabled);
+                    ValuePattern CloudQuery()
+                    {
+                        var box = WaitFor(process, "CloudQuery", _ => PreviewControl("CloudQuery"));
+                        return Assert.IsType<ValuePattern>(box.GetCurrentPattern(ValuePattern.Pattern));
+                    }
+                    void AssertLocalControlsHidden()
+                    {
+                        foreach (var id in new[] { "MusicAdd", "MusicToggle", "MusicQueueList" })
+                            Assert.Null(PreviewControl(id));
+                    }
+                    var query = CloudQuery();
+                    Assert.Empty(query.Current.Value);
+                    Assert.True(PreviewControl("CloudSearch") is { Current.IsEnabled: false }, "空搜索框应显示禁用的搜索按钮");
+                    AssertLocalControlsHidden();
                     Invoke(WaitFor(process, "start stopwatch", _ => PreviewControl("TimerStart")));
                     WaitFor(process, "stopwatch advanced", _ => PreviewControl("TimerValue") is { } t && t.Current.Name != "00:00:00" ? t : null);
-                    if (PackageDir is not null) CaptureWindow(process, "11-music-clock", true);
+                    if (PackageDir is not null) CaptureWindow(process, "11-music-clock", "CloseGameOverlay");
                     Invoke(WaitFor(process, "reset stopwatch", _ => PreviewControl("TimerReset")));
                     WaitFor(process, "stopwatch reset", _ => PreviewControl("TimerValue") is { Current.Name: "00:00:00" } t ? t : null);
                     Assert.Null(PreviewControl("LatencyBall"));
                     Assert.Null(PreviewControl("Cap144"));
+
+                    // 只编辑查询和检查可用状态，不提交联网搜索。
+                    const string keyword = "星空";
+                    query.SetValue(keyword);
+                    WaitFor(process, "输入后启用搜索", _ => PreviewControl("CloudSearch"));
+                    Invoke(WaitFor(process, "LocalSource", _ => PreviewControl("LocalSource")));
+                    WaitFor(process, "MusicAdd", _ => PreviewControl("MusicAdd"));
+                    Assert.NotNull(PreviewControl("MusicQueueList"));
+                    Assert.True(PreviewControl("MusicToggle") is { Current.IsEnabled: false }, "本地队列为空时应禁用播放按钮");
+                    Assert.Null(PreviewControl("CloudQuery"));
+                    Assert.Null(PreviewControl("CloudSearch"));
+                    if (PackageDir is not null) CaptureWindow(process, "13-local-music", "CloseGameOverlay");
+                    Invoke(WaitFor(process, "CloudSource", _ => PreviewControl("CloudSource")));
+                    Assert.Equal(keyword, CloudQuery().Current.Value);
+                    WaitFor(process, "切回云端后仍可搜索", _ => PreviewControl("CloudSearch"));
+                    AssertLocalControlsHidden();
+
                     var hideClock = WaitFor(process, "toggle clock", _ => PreviewControl("ClockWidget"));
                     var toggle = Assert.IsType<TogglePattern>(hideClock.GetCurrentPattern(TogglePattern.Pattern));
                     toggle.Toggle();
-                    WaitFor(process, "clock hidden independently", _ => PreviewControl("OverlayClock") is null ? PreviewControl("MusicAdd") : null);
+                    WaitFor(process, "clock hidden independently", _ => PreviewControl("OverlayClock") is null ? PreviewControl("CloudQuery") : null);
                     toggle.Toggle();
                     WaitFor(process, "clock restored", _ => PreviewControl("OverlayClock"));
+                    void SwitchWidget(string id)
+                    {
+                        var button = WaitFor(process, id, _ => PreviewControl(id));
+                        Assert.IsType<TogglePattern>(button.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+                    }
+                    SwitchWidget("BallWidget");
+                    WaitFor(process, "ball enabled in hub", _ => PreviewControl("LatencyBall"));
+                    SwitchWidget("PinBall");
+                    SwitchWidget("PinClock");
+                    SwitchWidget("BrowserWidget");
+                    WaitFor(process, "browser toolbar", _ => PreviewControl("BrowserAddress"));
+                    if (PackageDir is not null) CaptureWindow(process, "15-browser", "BrowserAddress");
+                    Invoke(WaitFor(process, "collapse hub", _ => PreviewControl("HideHub")));
+                    WaitFor(process, "only pinned widgets remain", _ => PreviewControl("CloudQuery") is null && PreviewControl("BrowserAddress") is null && PreviewControl("TimerValue") is null && PreviewControl("LatencyBall") is not null ? PreviewControl("OverlayClock") : null);
+                    if (PackageDir is not null) CaptureWindow(process, "16-pinned-clock", "OverlayClock");
+                    Invoke(WaitFor(process, "reopen hub", w => FindById(w, "PreviewGameOverlay")));
+                    WaitFor(process, "browser returns with hub", _ => PreviewControl("BrowserAddress"));
+                    SwitchWidget("BrowserWidget");
+                    SwitchWidget("PinBall");
+                    SwitchWidget("BallWidget");
+                    SwitchWidget("PinClock");
+                    WaitFor(process, "clock reattached", _ => PreviewControl("OverlayClock"));
+                    Assert.Equal(keyword, CloudQuery().Current.Value);
                     Invoke(WaitFor(process, "dismiss music window", _ => PreviewControl("CloseGameOverlay")));
-                    WaitFor(process, "preview dismissed", w => PreviewControl("MusicAdd") is null && PreviewControl("LatencyBall") is null ? FindById(w, "QuickPerfButton") : null);
+                    WaitFor(process, "preview dismissed", w => PreviewControl("CloseGameOverlay") is null && PreviewControl("LatencyBall") is null ? FindById(w, "QuickPerfButton") : null);
                     var performance = WaitFor(process, "performance shortcut",
                         window => FindById(window, "QuickPerfButton"));
                     Assert.IsType<InvokePattern>(performance.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
@@ -255,6 +308,29 @@ namespace Bloxstrap.Tests
                 finally
                 {
                     StopLauncher(process);
+                }
+
+                // 原测试进程退出后才改动临时配置，避免影响其他页面及深色截图。
+                if (PackageDir is not null && Environment.GetEnvironmentVariable("LUCKSTRAP_UI_SHOTS") is { Length: > 0 })
+                {
+                    File.WriteAllText(Path.Combine(directory, "Settings.json"), System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        Locale = "zh-CN", CheckForUpdates = false, ShowFriends = false,
+                        Theme = Enums.Theme.Light, ThemeStyle = "Paper", AccentColor = "#0078D4",
+                        BackdropMode = Enums.BackdropMode.Solid
+                    }));
+                    using var light = StartLauncher(Path.Combine(directory, "Luckstrap.exe"));
+                    try
+                    {
+                        Invoke(WaitFor(light, "浅色悬浮窗入口", w => FindById(w, "PreviewGameOverlay")));
+                        WaitFor(light, "浅色音乐搜索框", w => FindById(w, "CloudQuery"));
+                        CaptureWindow(light, "14-music-light-solid", "CloseGameOverlay");
+                        Invoke(WaitFor(light, "关闭浅色悬浮窗", w => FindById(w, "CloseGameOverlay")));
+                    }
+                    finally
+                    {
+                        StopLauncher(light);
+                    }
                 }
             }
             catch (TimeoutException ex)
@@ -375,7 +451,7 @@ namespace Bloxstrap.Tests
             var tracking = Assert.IsType<TogglePattern>(Visible("SettingsActivityTracking").GetCurrentPattern(TogglePattern.Pattern));
             bool wasTracking = tracking.Current.ToggleState == ToggleState.On;
             if (wasTracking) tracking.Toggle();
-            WaitFor(process, "music enabled without tracking", w => FindById(w, "SettingsServerOverlay") is { Current.IsEnabled: false } ? FindById(w, "SettingsGameOverlay") : null);
+            WaitFor(process, "music and FPS enabled independently of server tracking", w => FindById(w, "SettingsServerOverlay") is { Current.IsEnabled: true } && FindById(w, "SettingsShowServerDetails") is { Current.IsEnabled: false } ? FindById(w, "SettingsGameOverlay") : null);
             Assert.Equal(ToggleState.On, separateToggle.Current.ToggleState);
             if (wasTracking) tracking.Toggle();
             CaptureWindow(process, "09-integrations");
@@ -410,18 +486,17 @@ namespace Bloxstrap.Tests
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
 
-        private static void CaptureWindow(Process process, string name, bool overlay = false)
+        private static void CaptureWindow(Process process, string name, string? controlId = null)
         {
             if (Environment.GetEnvironmentVariable("LUCKSTRAP_UI_SHOTS") is not { Length: > 0 } folder) return;
             Directory.CreateDirectory(folder);
             Thread.Sleep(400); // Let the 220 ms page transition and layout complete.
             process.Refresh();
             var handle = process.MainWindowHandle;
-            if (overlay)
+            if (controlId is not null)
             {
                 var windows = AutomationElement.RootElement.FindAll(TreeScope.Children,
                     new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id));
-                string controlId = name switch { "12-ball" => "LatencyBall", "11-music-clock" => "CloseGameOverlay", _ => "CollapseButton" };
                 var target = windows.Cast<AutomationElement>().Single(w => FindById(w, controlId) is { Current.IsOffscreen: false });
                 // The owned WPF popup may be a descendant of the owner in the UIA tree.
                 var control = FindById(target, controlId)!;
@@ -434,8 +509,9 @@ namespace Bloxstrap.Tests
             var window = AutomationElement.FromHandle(handle);
             Assert.Equal(process.Id, window.Current.ProcessId);
             var bounds = window.Current.BoundingRectangle;
-            if (name == "11-music-clock") Assert.True(bounds.Width >= 700 && window.Current.Name.Contains("Luckstrap"));
-            else if (overlay) Assert.InRange(bounds.Width, 48, name == "12-ball" ? 130 : 600);
+            if (controlId == "CloseGameOverlay") Assert.True(bounds.Width >= 700 && bounds.Height >= 400 && window.Current.Name.Contains("Luckstrap"));
+            else if (controlId == "BrowserAddress") Assert.InRange(bounds.Width, 500, 1100);
+            else if (controlId is not null) Assert.InRange(bounds.Width, 48, controlId == "LatencyBall" ? 130 : 600);
             using var image = new System.Drawing.Bitmap((int)bounds.Width, (int)bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
             using (var graphics = System.Drawing.Graphics.FromImage(image))
             {

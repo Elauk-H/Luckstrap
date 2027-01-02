@@ -7,14 +7,37 @@
         Title="Luckstrap" SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"
         Background="Transparent" AllowsTransparency="True" ShowInTaskbar="False" ShowActivated="False" Topmost="True">
     <Window.Resources>
-        <SolidColorBrush x:Key="SystemAccentColorPrimaryBrush" Color="#76E2CD" />
-        <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#102722" />
-        <Style x:Key="OverlayChoice" TargetType="RadioButton" BasedOn="{StaticResource LsProfPill}">
+        <Style x:Key="OverlayChoice" TargetType="RadioButton">
             <Setter Property="Margin" Value="2,0" />
             <Setter Property="Padding" Value="2,5" />
             <Setter Property="MinHeight" Value="30" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="#EEF4F8FA" />
+            <Setter Property="Foreground" Value="{DynamicResource LsText1}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Pill" Padding="{TemplateBinding Padding}" CornerRadius="9" BorderThickness="1"
+                                BorderBrush="{DynamicResource LsCardBorder}" Background="{DynamicResource LsInsetBg}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource LsText1}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.6" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
     <Grid Margin="6">
@@ -24,29 +47,27 @@
             <Button.Template>
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Grid>
-                        <Ellipse Fill="#F4111D25" Stroke="#5378959A" StrokeThickness="1">
+                        <Ellipse Fill="{DynamicResource LsDrawerBg}" Stroke="{DynamicResource LsCardBorder}" StrokeThickness="1">
                             <Ellipse.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.55" Color="Black" /></Ellipse.Effect>
                         </Ellipse>
-                        <Ellipse x:Name="Ring" Margin="4" StrokeThickness="2.5">
-                            <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#83F4CE" Offset="0" /><GradientStop Color="#4391BA" Offset="1" /></LinearGradientBrush></Ellipse.Stroke>
-                        </Ellipse>
+                        <Ellipse x:Name="Ring" Margin="4" StrokeThickness="2.5" Stroke="{DynamicResource SystemAccentColorPrimaryBrush}" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="#96FFE9" /></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="White" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="StrokeThickness" Value="3.5" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource LsText1}" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
             <StackPanel>
-                <TextBlock x:Name="BallValue" Text="—" FontSize="17" FontWeight="SemiBold" Foreground="White" TextAlignment="Center" />
-                <TextBlock x:Name="BallUnit" Text="FPS" FontSize="9.5" Margin="0,-1,0,0" Foreground="#D4FFFFFF" TextAlignment="Center" />
+                <TextBlock x:Name="BallValue" Text="—" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource LsText1}" TextAlignment="Center" />
+                <TextBlock x:Name="BallUnit" Text="FPS" FontSize="9.5" Margin="0,-1,0,0" Foreground="{DynamicResource LsText2}" TextAlignment="Center" />
             </StackPanel>
         </Button>
 
-        <!-- 展开的玻璃面板 -->
-        <Border x:Name="DetailsPanel" Width="368" Padding="17,15" Background="#FC0E171F"
-                BorderBrush="#5365B9A9" BorderThickness="1" CornerRadius="20" Visibility="Collapsed">
+        <!-- 展开的快捷面板 -->
+        <Border x:Name="DetailsPanel" Width="368" Padding="17,15" Background="{DynamicResource LsDrawerBg}"
+                BorderBrush="{DynamicResource LsCardBorder}" BorderThickness="1" CornerRadius="20" Visibility="Collapsed">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="32" ShadowDepth="10" Opacity="0.5" Color="Black" />
             </Border.Effect>
@@ -58,34 +79,34 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock x:Name="PanelHeading" FontSize="13.5" FontWeight="SemiBold" Foreground="White" />
-                        <TextBlock x:Name="ConnectionText" Margin="0,3,0,0" FontSize="11" Foreground="#ADFFFFFF" TextWrapping="Wrap" />
+                        <TextBlock x:Name="PanelHeading" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource LsText1}" />
+                        <TextBlock x:Name="ConnectionText" Margin="0,3,0,0" FontSize="11" Foreground="{DynamicResource LsText2}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                        <Button x:Name="CollapseButton" Style="{StaticResource LsGhostButton}" Foreground="White" Padding="6,3" Margin="0,0,4,0"
+                        <Button x:Name="CollapseButton" Style="{StaticResource LsGhostButton}" Foreground="{DynamicResource LsText1}" Padding="6,3" Margin="0,0,4,0"
                                 Click="TogglePanel_Click">
                             <ui:SymbolIcon Symbol="ChevronUp24" FontSize="13" />
                         </Button>
-                        <Button x:Name="DismissOverlay" Style="{StaticResource LsGhostButton}" Foreground="White" Padding="6,3" Click="Dismiss_Click" AutomationProperties.Name="{x:Static resources:Strings.Common_Close}">
+                        <Button x:Name="DismissOverlay" Style="{StaticResource LsGhostButton}" Foreground="{DynamicResource LsText1}" Padding="6,3" Click="Dismiss_Click" AutomationProperties.Name="{x:Static resources:Strings.Common_Close}">
                             <ui:SymbolIcon Symbol="Dismiss24" FontSize="13" />
                         </Button>
                     </StackPanel>
                 </Grid>
 
                 <StackPanel>
-                <Border CornerRadius="12" Background="#182D34" Padding="12,10" Margin="0,10,0,0">
+                <Border CornerRadius="12" Background="{DynamicResource LsInsetBg}" Padding="12,10" Margin="0,10,0,0">
                     <StackPanel>
                         <DockPanel>
-                            <TextBlock x:Name="FpsText" Foreground="#8AE6D4" FontSize="15" FontWeight="SemiBold" />
-                            <TextBlock x:Name="LatencyText" Margin="6,0,0,0" VerticalAlignment="Center" TextAlignment="Right" Foreground="#F1FFFFFF" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock x:Name="FpsText" Foreground="{DynamicResource LsText1}" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock x:Name="LatencyText" Margin="6,0,0,0" VerticalAlignment="Center" TextAlignment="Right" Foreground="{DynamicResource LsText1}" FontSize="12" TextWrapping="Wrap" />
                         </DockPanel>
-                        <TextBlock x:Name="RegionText" Margin="0,4,0,0" Foreground="#D7FFFFFF" FontSize="12" TextWrapping="Wrap" />
-                        <TextBlock x:Name="FrameHint" Margin="0,4,0,0" FontSize="11" Foreground="#CAD8E1" TextWrapping="Wrap" />
+                        <TextBlock x:Name="RegionText" Margin="0,4,0,0" Foreground="{DynamicResource LsText2}" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock x:Name="FrameHint" Margin="0,4,0,0" FontSize="11" Foreground="{DynamicResource LsText3}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
                 <DockPanel Margin="0,12,0,6">
-                    <TextBlock Text="{x:Static resources:Strings.Home_FpsLimit}" FontSize="12" Foreground="#D7FFFFFF" />
-                    <TextBlock x:Name="CapValue" Foreground="White" TextAlignment="Right" FontSize="12" />
+                    <TextBlock Text="{x:Static resources:Strings.Home_FpsLimit}" FontSize="12" Foreground="{DynamicResource LsText2}" />
+                    <TextBlock x:Name="CapValue" Foreground="{DynamicResource LsText1}" TextAlignment="Right" FontSize="12" />
                 </DockPanel>
                 <UniformGrid Columns="5" x:Name="CapChoices" Margin="-2,0">
                     <RadioButton x:Name="Cap60" GroupName="Cap" Tag="60" Content="60" Style="{StaticResource OverlayChoice}" Checked="CapChanged" />
@@ -94,19 +115,19 @@
                     <RadioButton x:Name="Cap240" GroupName="Cap" Tag="240" Content="240" Style="{StaticResource OverlayChoice}" Checked="CapChanged" />
                     <RadioButton x:Name="CapDefault" GroupName="Cap" Tag="0" Style="{StaticResource OverlayChoice}" Checked="CapChanged" />
                 </UniformGrid>
-                <TextBlock x:Name="ProfileTitle" FontSize="12" Margin="0,11,0,6" Foreground="#D7FFFFFF" />
+                <TextBlock x:Name="ProfileTitle" FontSize="12" Margin="0,11,0,6" Foreground="{DynamicResource LsText2}" />
                 <DockPanel>
                     <Button x:Name="OverlayApply" DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource LsPrimaryButton}" Click="Apply_Click" FontSize="12" Padding="12,5" IsEnabled="False" Content="{x:Static resources:Strings.Menu_Save}" />
                     <ComboBox x:Name="OverlayProfile" Height="33" DisplayMemberPath="Name" SelectionChanged="ProfileChanged" />
                 </DockPanel>
-                <TextBlock x:Name="ProfileNote" Margin="0,6,0,0" TextWrapping="Wrap" FontSize="11.5" Foreground="#CAD8E1" AutomationProperties.LiveSetting="Polite" />
-                <TextBlock x:Name="VolumeText" Margin="0,11,0,0" FontSize="12" Foreground="#D7FFFFFF" TextWrapping="Wrap" />
+                <TextBlock x:Name="ProfileNote" Margin="0,6,0,0" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource LsText3}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="VolumeText" Margin="0,11,0,0" FontSize="12" Foreground="{DynamicResource LsText2}" TextWrapping="Wrap" />
                 <DockPanel Margin="0,4,0,0">
-                    <Button x:Name="MuteButton" DockPanel.Dock="Left" Click="Mute_Click" Padding="8,3" Margin="0,0,8,0" Style="{StaticResource LsGhostButton}" Foreground="White" FontSize="11.5" />
+                    <Button x:Name="MuteButton" DockPanel.Dock="Left" Click="Mute_Click" Padding="8,3" Margin="0,0,8,0" Style="{StaticResource LsGhostButton}" Foreground="{DynamicResource LsText1}" FontSize="11.5" />
                     <Slider x:Name="GameVolume" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
-                            IsEnabled="False" VerticalAlignment="Center" ValueChanged="Volume_Changed" Foreground="#68D5C2" />
+                            IsEnabled="False" VerticalAlignment="Center" ValueChanged="Volume_Changed" Foreground="{DynamicResource SystemAccentColorPrimaryBrush}" />
                 </DockPanel>
-                <TextBlock x:Name="OpacityTitle" FontSize="12" Margin="0,10,0,6" Foreground="#D7FFFFFF" />
+                <TextBlock x:Name="OpacityTitle" FontSize="12" Margin="0,10,0,6" Foreground="{DynamicResource LsText2}" />
                 <UniformGrid Columns="3" Margin="-2,0">
                     <RadioButton x:Name="Opacity78" GroupName="Alpha" Content="78%" Tag="78" Checked="OpacityChanged" Style="{StaticResource OverlayChoice}" />
                     <RadioButton x:Name="Opacity90" GroupName="Alpha" Content="90%" Tag="90" Checked="OpacityChanged" Style="{StaticResource OverlayChoice}" />
@@ -125,10 +146,10 @@
                 </Grid>
 
                 </StackPanel>
-                <Border Margin="0,12,0,0" Padding="0,9,0,0" BorderThickness="0,1,0,0" BorderBrush="#17FFFFFF">
+                <Border Margin="0,12,0,0" Padding="0,9,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LsDivider}">
                     <StackPanel>
-                        <TextBlock x:Name="SourceText" FontSize="10.5" Foreground="#BDFFFFFF" TextWrapping="Wrap" />
-                        <TextBlock x:Name="ShortcutNote" Margin="0,4,0,0" FontSize="10.5" Foreground="#BDFFFFFF" TextWrapping="Wrap"
+                        <TextBlock x:Name="SourceText" FontSize="10.5" Foreground="{DynamicResource LsText3}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ShortcutNote" Margin="0,4,0,0" FontSize="10.5" Foreground="{DynamicResource LsText3}" TextWrapping="Wrap"
                                    Text="{x:Static resources:Strings.Overlay_HotkeyHint}" />
                     </StackPanel>
                 </Border>

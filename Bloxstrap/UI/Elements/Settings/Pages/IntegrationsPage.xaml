@@ -39,8 +39,7 @@
 
         <controls:OptionControl
             Header="{x:Static resources:Strings.Overlay_Title}"
-            Description="{x:Static resources:Strings.Overlay_SettingDescription}"
-            IsEnabled="{Binding InnerContent.IsChecked, ElementName=ActivityTrackingOption, Mode=OneWay}">
+            Description="{x:Static resources:Strings.Overlay_SettingDescription}">
             <ui:ToggleSwitch IsChecked="{Binding ServerOverlayEnabled, Mode=TwoWay}" />
         </controls:OptionControl>
 

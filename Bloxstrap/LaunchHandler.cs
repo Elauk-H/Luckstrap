@@ -291,26 +291,39 @@ namespace Bloxstrap
 
             var watcher = new Watcher();
             GameOverlayWindow? workspace = null;
-            if (App.Settings.Prop.ShowGameOverlay && watcher.GameProcessId > 0)
+            ServerOverlayWindow? overlay = null;
+            OverlayThemeSync? appearance = null;
+            if (watcher.GameProcessId > 0 && (App.Settings.Prop.ShowGameOverlay || App.Settings.Prop.ShowServerOverlay))
             {
-                workspace = new GameOverlayWindow(watcher.GameProcessId);
-                workspace.Listen();
-            }
-            UI.Elements.Dialogs.ServerOverlayWindow? overlay = null;
-            if (App.Settings.Prop.ShowServerOverlay && watcher.ActivityWatcher is { } activityWatcher)
-            {
-                overlay = new(activityWatcher, watcher.GameProcessId);
-                overlay.Show();
+                if (App.Settings.Prop.ShowGameOverlay)
+                {
+                    workspace = new GameOverlayWindow(watcher.GameProcessId, watcher.ActivityWatcher);
+                    workspace.Listen();
+                }
+                else
+                {
+                    UI.Elements.Base.WpfUiWindow.RefreshThemeResources();
+                    overlay = new ServerOverlayWindow(watcher.ActivityWatcher, watcher.GameProcessId);
+                    overlay.Show();
+                }
+                appearance = new OverlayThemeSync(() =>
+                {
+                    if (workspace is null) UI.Elements.Base.WpfUiWindow.RefreshThemeResources();
+                    else UI.Elements.Base.WpfUiWindow.ApplyThemeToAllWindows();
+                });
             }
 
             Task.Run(watcher.Run).ContinueWith(t => 
             {
                 App.Logger.WriteLine(LOG_IDENT, "Watcher task has finished");
 
-                if (workspace is not null)
-                    workspace.Dispatcher.Invoke(workspace.EndSession);
-                if (overlay is not null)
-                    overlay.Dispatcher.Invoke(overlay.Close);
+                if (workspace is not null || overlay is not null)
+                    System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        appearance?.Dispose();
+                        workspace?.EndSession();
+                        overlay?.Close();
+                    });
 
                 watcher.Dispose();
 

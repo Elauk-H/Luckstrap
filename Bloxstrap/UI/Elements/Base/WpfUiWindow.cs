@@ -43,18 +43,20 @@ namespace Bloxstrap.UI.Elements.Base
             }
         }
 
-        public void ApplyTheme()
+        internal static void RefreshThemeResources() => ApplyThemeResources(new ThemeService());
+
+        private static void ApplyThemeResources(IThemeService themeService)
         {
             const int customThemeIndex = 2; // index for CustomTheme merged dictionary
 
             bool isDark = App.Settings.Prop.Theme.GetFinal() == Enums.Theme.Dark;
 
-            _themeService.SetTheme(isDark ? ThemeType.Dark : ThemeType.Light);
-            _themeService.SetSystemAccent();
+            themeService.SetTheme(isDark ? ThemeType.Dark : ThemeType.Light);
+            themeService.SetSystemAccent();
 
             // 预设主题自带强调色，覆盖系统那份。空着就保持系统色
             if (ThemeEx.TryParseAccent(App.Settings.Prop.AccentColor, out Color accent))
-                _themeService.SetAccent(accent);
+                themeService.SetAccent(accent);
 
             string baseStyle = isDark ? "Dark" : "Light";
             string styleName = String.IsNullOrEmpty(App.Settings.Prop.ThemeStyle) ? baseStyle : App.Settings.Prop.ThemeStyle;
@@ -86,7 +88,12 @@ namespace Bloxstrap.UI.Elements.Base
             SetBrush("LsDivider",isDark ? Color.FromArgb(29,255,255,255) : Color.FromArgb(36,31,46,60));
             SetBrush("LsOkFg",isDark ? Color.FromRgb(94,214,155) : Color.FromRgb(15,98,64));
 
-            var (bgColor, _) = ResolveCurrentBackgroundColor();
+        }
+
+        public void ApplyTheme()
+        {
+            ApplyThemeResources(_themeService);
+            var (bgColor, isDark) = ResolveCurrentBackgroundColor();
             Enums.BackdropMode mode = App.Settings.Prop.BackdropMode;
 
             // 设属性触发我们自己的 OnBackdropTypeChanged（若尚未 Loaded 则由 Loaded 事件兜底）

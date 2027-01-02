@@ -201,6 +201,26 @@ public class DesktopRegressionTests
     public void BacktickShortcutOnlyClaimsTheActiveGameOrItsPanel(int game, int foreground, bool panel, bool expected)
         => Assert.Equal(expected, UI.Elements.Dialogs.GameOverlayWindow.AllowPanelKey(game, foreground, panel));
 
+    [Theory]
+    [InlineData(true, true, false, true, true)]
+    [InlineData(false, true, false, true, false)]
+    [InlineData(false, true, true, true, true)]
+    [InlineData(false, false, true, true, false)]
+    [InlineData(true, false, true, true, false)]
+    [InlineData(true, true, true, false, false)]
+    [InlineData(false, true, true, false, false)]
+    public void PinsSurviveTheHubButNotLeavingTheGame(bool hub, bool enabled, bool pin, bool foreground, bool expected)
+        => Assert.Equal(expected, UI.Elements.Dialogs.GameOverlayWindow.ShouldShow(hub, enabled, pin, foreground));
+
+    [Fact]
+    public void DetachedPanelsStayOnTheirMonitorAfterDragging()
+    {
+        var bounds = new System.Windows.Rect(-1440, 50, 1440, 850);
+        var point = UI.Elements.Dialogs.GameOverlayWindow.Fit(bounds, -200, -50, 480, 240);
+        Assert.Equal(-480, point.X);
+        Assert.Equal(50, point.Y);
+    }
+
     [Fact]
     public void MixedLiteOverDesktopRetiresOnlyMatchingPayloadAndKeepsSettings()
     {

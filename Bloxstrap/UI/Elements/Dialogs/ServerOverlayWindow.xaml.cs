@@ -19,7 +19,11 @@ namespace Bloxstrap.UI.Elements.Dialogs
         private const uint ControlShiftNoRepeat = 0x4006;
         private const uint KeyL = 0x4C;
         private bool _dragged;
-        private Point? _dragStart, _anchor;
+        private Point? _dragStart;
+        private Rect _gameArea;
+        // 保留球相对游戏右上角的偏移，展开面板时的边界修正不改变它。
+        private Vector _ballOffset = new(42, 124);
+        internal event Action? ToggleRequested;
 
         private void BallDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
@@ -33,10 +37,9 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Vector delta = e.GetPosition(this) - start;
             if (!_dragged && Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             _dragged = true;
-            var work = SystemParameters.WorkArea;
-            Left = Math.Clamp(Left + delta.X, work.Left, Math.Max(work.Left, work.Right - ActualWidth));
-            Top = Math.Clamp(Top + delta.Y, work.Top, Math.Max(work.Top, work.Bottom - ActualHeight));
-            _anchor = new Point(Left + ActualWidth, Top);
+            Left = Math.Clamp(Left + delta.X, _gameArea.Left, Math.Max(_gameArea.Left, _gameArea.Right - ActualWidth));
+            Top = Math.Clamp(Top + delta.Y, _gameArea.Top, Math.Max(_gameArea.Top, _gameArea.Bottom - ActualHeight));
+            _ballOffset = new Vector(_gameArea.Right - Left - ActualWidth, Top - _gameArea.Top);
         }
 
         private void BallUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -48,7 +51,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
             e.Handled = true;
         }
 
-        private readonly ActivityWatcher _watcher;
+        private readonly ActivityWatcher? _watcher;
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
         private HwndSource? _source;
         private bool _hotkeyRegistered;
@@ -77,17 +80,18 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             if (owner is null) return;
             if (_openPreview is { } existing) { existing.Close(); return; }
-            var preview = new ServerOverlayWindow { Owner = owner };
+            var preview = new ServerOverlayWindow(expanded: true) { Owner = owner };
             preview.Closed += (_, _) => _openPreview = null;
             preview.Show();
             _openPreview = preview;
         }
 
-        // Do not attach to the watcher, game audio or global shortcuts in preview mode.
-        private ServerOverlayWindow()
+        internal static ServerOverlayWindow CreateBallPreview() => new(expanded: false);
+
+        // 预览不连接活动监视器、游戏音量或全局快捷键。
+        private ServerOverlayWindow(bool expanded)
         {
             _preview = true;
-            _watcher = null!;
             InitializeComponent();
             Title = Strings.Home_PreviewOverlay;
             PanelHeading.Text = Strings.Overlay_Demo;
@@ -110,17 +114,14 @@ namespace Bloxstrap.UI.Elements.Dialogs
             GameVolume.IsEnabled = true;
             System.Windows.Automation.AutomationProperties.SetName(GameVolume, Strings.Overlay_Volume);
             GameVolume.Value = 64;
-            _expanded = true;
-            DetailsPanel.Visibility = Visibility.Visible;
-            LatencyBall.Visibility = Visibility.Collapsed;
-            SizeChanged += (_, _) => PositionWindow();
+            SetExpanded(expanded);
             PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(); };
         }
 
         private void InitializeControls()
         {
-            DetailsPanel.MaxHeight = Math.Max(220, SystemParameters.WorkArea.Height - 50);
-            DetailsPanel.MaxWidth = Math.Max(240, SystemParameters.WorkArea.Width - 24);
+            SetGameArea(SystemParameters.WorkArea);
+            SizeChanged += (_, _) => PositionWindow();
             if (!_preview) KeyDown += (_, args) =>
             {
                 if (args.Key != System.Windows.Input.Key.Escape || !_expanded || OverlayProfile.IsDropDownOpen) return;
@@ -248,7 +249,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
             else TogglePanel_Click(sender,e);
         }
 
-        public ServerOverlayWindow(ActivityWatcher watcher, int processId)
+        public ServerOverlayWindow(ActivityWatcher? watcher, int processId)
         {
             _watcher = watcher;
             _processId = processId;
@@ -260,12 +261,16 @@ namespace Bloxstrap.UI.Elements.Dialogs
             CollapseButton.ToolTip = Strings.Overlay_Collapse;
             System.Windows.Automation.AutomationProperties.SetName(CollapseButton, Strings.Overlay_Collapse);
             DismissOverlay.Visibility = Visibility.Collapsed;
-            SourceText.Text = Strings.Overlay_Source;
+            SourceText.Text = watcher is null
+                ? Local("活动跟踪已关闭，无法查看服务器信息或重新加入。", "Activity tracking is off. Server details and rejoining are unavailable.")
+                : Strings.Overlay_Source;
             RejoinButton.Content = Strings.ContextMenu_GameHistory_Rejoin;
-            SizeChanged += (_, _) => PositionWindow();
             _timer.Tick += (_, _) => Refresh();
-            _watcher.OnGameJoin += GameChanged;
-            _watcher.OnGameLeave += GameChanged;
+            if (_watcher is not null)
+            {
+                _watcher.OnGameJoin += GameChanged;
+                _watcher.OnGameLeave += GameChanged;
+            }
             IsVisibleChanged += (_, _) =>
             {
                 if (IsVisible && !_closed)
@@ -273,7 +278,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
                     _frames ??= new GameFrameRate(_processId);
                     _fpsTimer.Start();
                     if (_expanded) LoadPreferences();
-                    Render(_watcher.InGame, null);
+                    Render(_watcher?.InGame == true, null);
                     Refresh();
                     _timer.Start();
                 }
@@ -303,8 +308,11 @@ namespace Bloxstrap.UI.Elements.Dialogs
             _fpsTimer.Stop();
             if (_preview) { base.OnClosed(e); return; }
             StopMonitoring();
-            _watcher.OnGameJoin -= GameChanged;
-            _watcher.OnGameLeave -= GameChanged;
+            if (_watcher is not null)
+            {
+                _watcher.OnGameJoin -= GameChanged;
+                _watcher.OnGameLeave -= GameChanged;
+            }
 
             if (_source is not null)
             {
@@ -341,19 +349,35 @@ namespace Bloxstrap.UI.Elements.Dialogs
             System.Windows.Automation.AutomationProperties.SetName(LatencyBall, summary);
         }
 
+        // 区域采用 WPF 屏幕坐标（DIP），副屏的原点可以为负。
+        internal void SetGameArea(Rect area)
+        {
+            if (area.IsEmpty || area.Width <= 0 || area.Height <= 0 ||
+                !double.IsFinite(area.Left) || !double.IsFinite(area.Top) ||
+                !double.IsFinite(area.Right) || !double.IsFinite(area.Bottom))
+                area = SystemParameters.WorkArea;
+            if (_gameArea == area) return;
+            _gameArea = area;
+            DetailsPanel.MaxHeight = Math.Max(0, area.Height - 24);
+            DetailsPanel.MaxWidth = Math.Max(0, area.Width - 24);
+            PositionWindow();
+        }
+
         private void PositionWindow()
         {
-            Rect workArea = SystemParameters.WorkArea;
-            var anchor = _anchor ?? new Point(workArea.Right - 42, workArea.Top + 124);
-            Left = Math.Clamp(anchor.X - ActualWidth, workArea.Left, Math.Max(workArea.Left, workArea.Right - ActualWidth));
-            Top = Math.Clamp(anchor.Y, workArea.Top, Math.Max(workArea.Top, workArea.Bottom - ActualHeight - 10));
+            double right = Math.Max(_gameArea.Left, _gameArea.Right - ActualWidth);
+            double bottom = Math.Max(_gameArea.Top, _gameArea.Bottom - ActualHeight);
+            Left = Math.Clamp(right - _ballOffset.X, _gameArea.Left, right);
+            Top = Math.Clamp(_gameArea.Top + _ballOffset.Y, _gameArea.Top, bottom);
         }
 
         private IntPtr HandleMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             if (message == HotkeyMessage && wParam.ToInt64() == HotkeyId && IsEnabled)
             {
-                if (IsVisible)
+                if (ToggleRequested is { } toggle)
+                    toggle();
+                else if (IsVisible)
                     Hide();
                 else
                     Show();
@@ -363,11 +387,16 @@ namespace Bloxstrap.UI.Elements.Dialogs
             return IntPtr.Zero;
         }
 
+        private void SetExpanded(bool expanded)
+        {
+            _expanded = expanded;
+            DetailsPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+            LatencyBall.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         private void TogglePanel_Click(object sender, RoutedEventArgs e)
         {
-            _expanded = !_expanded;
-            DetailsPanel.Visibility = _expanded ? Visibility.Visible : Visibility.Collapsed;
-            LatencyBall.Visibility = _expanded ? Visibility.Collapsed : Visibility.Visible;
+            SetExpanded(!_expanded);
             if (_expanded)
             {
                 if (!_preview) LoadPreferences();
@@ -389,13 +418,14 @@ namespace Bloxstrap.UI.Elements.Dialogs
         {
             if (MuteButton is not null) MuteButton.Content = e.NewValue == 0 ? Local("恢复", "Unmute") : Local("静音", "Mute");
             if (_preview) { if (VolumeText is not null) VolumeText.Text = Strings.Overlay_Volume + $": {e.NewValue:0}%"; return; }
-            if (!_readingVolume && _expanded && GameVolume.IsEnabled && IsCurrentActivity(_watcher.Data))
+            if (!_readingVolume && _expanded && GameVolume.IsEnabled)
                 UpdateVolume((float)(e.NewValue / 100));
         }
 
         private void UpdateVolume(float? requested)
         {
-            float? value = IsCurrentActivity(_watcher.Data)
+            // 音量按游戏进程读取，不依赖活动跟踪提供服务器信息。
+            float? value = !_preview && !_closed && IsVisible && (_watcher is null || _watcher.InGame)
                 ? global::Bloxstrap.Utility.GameSessionVolume.Access(_processId, requested) : null;
             _readingVolume = true;
             try
@@ -441,7 +471,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private async void Rejoin_Click(object sender, RoutedEventArgs e)
         {
-            if (_preview || _saving || _rejoining || !_expanded) return;
+            if (_preview || _watcher is null || _saving || _rejoining || !_expanded) return;
             var activity = _watcher.Data;
             if (!IsCurrentActivity(activity) || RejoinStart(Paths.Process, activity) is not { } request) return;
             _rejoining = true;
@@ -472,7 +502,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
             {
                 if (!_closed && IsVisible)
                 {
-                    Render(_watcher.InGame, null);
+                    Render(_watcher?.InGame == true, null);
                     Refresh();
                 }
             });
@@ -484,18 +514,19 @@ namespace Bloxstrap.UI.Elements.Dialogs
             if (_closed || !IsVisible)
                 return;
 
-            ActivityData activity = _watcher.Data;
-            RejoinButton.IsEnabled = !_rejoining && !_saving && IsCurrentActivity(activity) && RejoinStart(Paths.Process, activity) is not null;
             if (_expanded)
                 UpdateVolume(null);
-            if (!_watcher.InGame)
+            if (_watcher is not { InGame: true })
             {
+                RejoinButton.IsEnabled = false;
                 _regionActivity = null;
                 _region = null;
                 Render(false, null);
                 return;
             }
 
+            ActivityData activity = _watcher.Data;
+            RejoinButton.IsEnabled = !_rejoining && !_saving && IsCurrentActivity(activity) && RejoinStart(Paths.Process, activity) is not null;
             if (_expanded && App.Settings.Prop.ShowServerDetails && !ReferenceEquals(_regionActivity, activity))
             {
                 _regionActivity = activity;
@@ -546,12 +577,13 @@ namespace Bloxstrap.UI.Elements.Dialogs
         }
 
         private bool IsCurrentActivity(ActivityData activity) =>
-            !_closed && IsVisible && _watcher.InGame && ReferenceEquals(_watcher.Data, activity);
+            !_closed && IsVisible && _watcher is { InGame: true } && ReferenceEquals(_watcher.Data, activity);
 
         private void Render(bool connected, long? milliseconds)
         {
             _lastPing = connected ? milliseconds : null;
-            ConnectionText.Text = connected ? Strings.Overlay_Connected : Strings.Overlay_NotConnected;
+            ConnectionText.Text = _watcher is null ? Strings.Overlay_Unavailable
+                : connected ? Strings.Overlay_Connected : Strings.Overlay_NotConnected;
             LatencyText.Text = string.Format(CultureInfo.CurrentCulture, Strings.Overlay_Latency,
                 _lastPing.HasValue ? $"{_lastPing} ms" : Strings.Overlay_Unavailable);
             RenderRegion();
@@ -560,7 +592,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
         private void RenderRegion()
         {
-            string? region = ReferenceEquals(_regionActivity, _watcher.Data) && _watcher.InGame && App.Settings.Prop.ShowServerDetails
+            string? region = _watcher is { InGame: true } && ReferenceEquals(_regionActivity, _watcher.Data) && App.Settings.Prop.ShowServerDetails
                 ? _region
                 : null;
             RegionText.Text = string.Format(CultureInfo.CurrentCulture, Strings.Overlay_Region, region ?? Strings.Overlay_Unavailable);
